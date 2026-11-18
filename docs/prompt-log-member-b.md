@@ -1,4 +1,4 @@
-# Prompt log — Edvard
+# Prompt log — Member B
 
 ## 2026-10-22 — Problem candidates for Compulsory 2
 
@@ -56,7 +56,7 @@ The agent recommended **P1, the municipal hearings digest**, as having the most 
 >
 > Lastly, what model context window size will be necessary for the summarisation to work as intended?
 >
-> Append this conversation to "\docs\prompt-log-edvard.md" and "\docs\prompt-log.md" in the repository. Do not commit changes yet.
+> Append this conversation to "\docs\prompt-log-member-b.md" and "\docs\prompt-log.md" in the repository. Do not commit changes yet.
 
 ### What the agent did
 

@@ -21,7 +21,7 @@ To improve:
 
 Name removal measured directly (18.11), four synthetic, realistic-looking names:
 
-| Planted name | list + patterns (`eval-baseline`) | + NER (task 013, Edvard) |
+| Planted name | list + patterns (`eval-baseline`) | + NER (task 013, Member B) |
 |---|---|---|
 | after a cue, first name in the list | removed | removed |
 | no cue, first name not in the list | **leaks** | removed |

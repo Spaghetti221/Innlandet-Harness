@@ -1,5 +1,5 @@
 # Meeting 4 (Week 44)
-Tor Einar Skarderud and Edvard, 29.10.26.
+Member A and Member B, 29.10.26.
 
 ## Choice of problem
 We compared these candidates against the brief and the grading (live demo, evaluation harness,
@@ -7,10 +7,10 @@ stress testing, novelty, local fit):
 
 | Candidate | Source | Outcome |
 |---|---|---|
-| Municipal hearings digest (Edvard, 22.10) | Hamar kommune announcements and Elements meeting calendar | Strong, but no feed, and we could not confirm that automated access is allowed. |
+| Municipal hearings digest (Member B, 22.10) | Hamar kommune announcements and Elements meeting calendar | Strong, but no feed, and we could not confirm that automated access is allowed. |
 | Hazard digest for Hamar | NVE flood/landslide + MET alerts (open APIs) | Built and tested first, then dropped: real warnings were all green on 29.10, so the demo and test set would be mostly synthetic. |
 | Public transport disruptions | Entur SIRI-SX, Innlandstrafikk (open, 15 active situations on 29.10, Norwegian only) | Strong, but a narrower need and little judgement for the agent. |
-| Rubbish collection (Edvard) | Sirkula | Largely solved already (app, SMS, PDF); no open API. |
+| Rubbish collection (Member B) | Sirkula | Largely solved already (app, SMS, PDF); no open API. |
 | Jobs for international students, public tenders, football fixtures | NAV feed, Doffin, fotball.no | Personal data in job ads, beta API with key, unclear reuse terms. |
 | Meeting places against loneliness | Volunteer centre, library, clubs | Important, but no machine-readable sources; would need organisers' consent first. |
 

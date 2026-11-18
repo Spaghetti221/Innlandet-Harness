@@ -1,11 +1,11 @@
 # Meeting 2 (Week 42)
 Met at the lecture on 15.10.26.
-Present: Tor Einar Skarderud, Edvard Ulven Refsdal.
+Present: Member A, Member B.
 
 ## Since the last meeting (week 41, study week)
 - The first probe source was changed from Entur to the weather forecast from MET Norway for
   Hamar, the same source as the lecture's demo.
-- Tor added task 001 on 07.10 (commit `75301a3`): `tasks/001-probe.md` describes a probe that
+- Member A added task 001 on 07.10 (commit `75301a3`): `tasks/001-probe.md` describes a probe that
   fetches the MET Locationforecast for Hamar and writes `out/probe.json`; `eval/check_probe.py`
   is the acceptance check, committed while it still fails ("red first"); and
   `Edit(/eval/**)` was added to the deny list so the agent cannot change the check.

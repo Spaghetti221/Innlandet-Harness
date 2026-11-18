@@ -1,4 +1,4 @@
-# Prompt log — Tor
+# Prompt log — Member A
 
 This log records how I worked with coding agents on the project: the prompt, what the agent
 did, how the result was verified, and where agent output was **corrected**, **challenged** or
@@ -131,7 +131,7 @@ lecturer; fallback is saved snapshots).
 >    the report in the NeurIPS preprint template: English, 3–4 pages, with problem, definition of
 >    success, architecture, a schedule working back from the demo in weeks 46–47, risks and the
 >    repository link.
-> Do not edit `eval/`. Do not commit. Log this session in `docs/prompt-log-tor.md`.
+> Do not edit `eval/`. Do not commit. Log this session in `docs/prompt-log-member-a.md`.
 
 ---
 
@@ -216,7 +216,7 @@ summary, and retries that stop and flag. Replay with the mock model: 10/10.
 ### Outcome
 
 Run 2 archived in `out/archive/2026-11-03_run2_llama3.2-3b/`. Next: a third real run with the
-retry loop. Choice of model: open, to be decided with Edvard.
+retry loop. Choice of model: open, to be decided with Member B.
 
 ### Better prompt (in hindsight)
 
@@ -366,7 +366,7 @@ agent re-checked it instead of rebuilding it.
 >    site's robots.txt and terms.
 > 3. Add a code-only output check (exit 0/1) with failing test cases, fill in SPEC.md, and draft
 >    the report in the NeurIPS preprint template [...]. Do not edit eval/. Do not commit. Log this
->    session in docs/prompt-log-tor.md.
+>    session in docs/prompt-log-member-a.md.
 
 > Run 1 with llama3.2:3b passed 6/11 (output below). Before changing anything, archive the run.
 > Then read every summary, including those that passed, and list problems the check missed. For
@@ -474,7 +474,7 @@ honest Level 2 result in the report.
 
 ### Prompt (translated)
 
-> Yes, and update prompt-log-tor.md and the report.
+> Yes, and update prompt-log-member-a.md and the report.
 
 This answered the agent's proposal after the previous session: a language check, a check of the
 responsible body, cleaned source data instead of raw HTML, and an honest Level 2 result in the report.

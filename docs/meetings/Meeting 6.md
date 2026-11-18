@@ -1,7 +1,5 @@
 # Meeting 6 (Week 47)
-Working session, 17.–18.11.26. Present: Tor Einar Skarderud, with Claude (Claude app) and Claude
-Code as tools. Edvard was not present; he was told by message, and the open points below are for
-our next meeting.
+Working session, 17.–18.11.26. 
 
 ## Topics discussed
 The Compulsory 2 feedback:
@@ -32,18 +30,18 @@ after: `docs/c2-feedback-plan.md`, tasks 008–012 and 015–017, checks in `eva
 
 ## Status of the project the same day
 - **Task 010 done** (PR #1, merged): failing summaries are withheld (no bullets, title, dates and
-  link kept, model text only in `attempts/`); `--mock-bad` added. After rebasing on Edvard's
+  link kept, model text only in `attempts/`); `--mock-bad` added. After rebasing on Member B's
   tasks 013 and 014: 119 tests; `--mock-bad` 10/10 withheld; `--mock` 10/10 pass. The agent rewrote
   the setup of 8 existing tests; the diff was read and no assertion was removed or weakened.
 - **Task 008 done** (PR #2, merged): every number in a summary must be in the source; deadline and
   case number in the header come from code. 125 tests. Real model (`out/run6`): the number check
   caught an invented "500 million NOK" in HØP and the retry fixed it; Level 1 8/10, the two
   failures are untranslated glossary terms ("sentrumsplan", "bestemmelse", "kulturmiljø").
-- Both pull requests conflicted with Edvard's tasks 013 and 014 in `check.py`, `store.py`,
+- Both pull requests conflicted with Member B's tasks 013 and 014 in `check.py`, `store.py`,
   `summarise.py` and the tests. Resolved by keeping both sides; the fake failing model got the
   `hints` parameter the pipeline now passes.
-- Tor merged both pull requests himself after reading the diffs and running every check, because
-  Edvard could not be reached; Edvard is asked to look at the conflict resolution in `check.py`.
+- Member A merged both pull requests himself after reading the diffs and running every check, because
+  Member B could not be reached; Member B is asked to look at the conflict resolution in `check.py`.
 - Found in the real run: the title "Offentlig ettersyn mindre endring av sentrumsplanen" was
   flagged as containing a person's name in all three attempts (likely an NER false alarm), so the
   Norwegian title was kept.
@@ -57,8 +55,8 @@ after: `docs/c2-feedback-plan.md`, tasks 008–012 and 015–017, checks in `eva
 ## Action points
 | What | Who | When |
 |---|---|---|
-| Pull `main`; check the conflict resolution in `check.py` | Edvard | next session |
-| Real-model run on `main` (`out/run7`) to accept tasks 008 and 010; set their status | Tor | 19.11 |
+| Pull `main`; check the conflict resolution in `check.py` | Member B | next session |
+| Real-model run on `main` (`out/run7`) to accept tasks 008 and 010; set their status | Member A | 19.11 |
 | Answer keys for task 006, split between us | Both | to agree |
 | Tasks 017 (reject cases) and 011 (replay cleans inputs) | to agree | to agree |
 | Task 016 (kill switch) and task 012 (stress test, `eval-baseline` vs `main`) | to agree | to agree |

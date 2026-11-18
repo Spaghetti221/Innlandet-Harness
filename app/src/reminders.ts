@@ -20,7 +20,11 @@ export function reminderDate(deadline: string): Date | null {
   return day > now ? day : null;
 }
 
+// Notifications are not available on web (browser demo).
+const isWeb = Platform.OS === 'web';
+
 export async function hasReminder(slug: string): Promise<boolean> {
+  if (isWeb) return false;
   const all = await Notifications.getAllScheduledNotificationsAsync();
   return all.some((r) => r.identifier === idFor(slug));
 }
@@ -28,7 +32,7 @@ export async function hasReminder(slug: string): Promise<boolean> {
 /** Returns false when the user has not allowed notifications. */
 export async function scheduleReminder(notice: Notice, title: string, body: string): Promise<boolean> {
   const date = notice.deadline && reminderDate(notice.deadline);
-  if (!date) return false;
+  if (!date || isWeb) return false;
   const { granted } = await Notifications.requestPermissionsAsync();
   if (!granted) return false;
   if (Platform.OS === 'android') {
@@ -46,5 +50,6 @@ export async function scheduleReminder(notice: Notice, title: string, body: stri
 }
 
 export function cancelReminder(slug: string): Promise<void> {
+  if (isWeb) return Promise.resolve();
   return Notifications.cancelScheduledNotificationAsync(idFor(slug));
 }

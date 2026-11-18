@@ -1,6 +1,6 @@
 # Meeting 1 (Week 40)
 Kick-off lecture, 01.10.26, followed by a short meeting on 02.10.26.
-Present: Tor Einar Skarderud, Edvard Ulven Refsdal.
+Present: Member A, Member B.
 
 ## What we did
 - Set up the shared GitHub repository `Spaghetti221/Innlandet-Harness` on 01.10 and gave both

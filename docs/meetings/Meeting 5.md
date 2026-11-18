@@ -1,6 +1,6 @@
 # Meeting 5 (Week 45)
 Supervision meeting on Teams with Changkyu Choi (lecturer), 03.11.26, about one hour.
-Present: Tor Einar Skarderud, Edvard Ulven Refsdal, Changkyu Choi.
+Present: Member A, Member B, Changkyu Choi.
 
 ## Topics discussed
 We went through the candidates we have worked on so far:
@@ -10,7 +10,7 @@ We went through the candidates we have worked on so far:
 | Public transport disruptions (Entur, Innlandstrafikk) | Researched in week 44; open data, but a narrow need |
 | Hazard warnings for Hamar (NVE, MET) | Built and tested in week 44, then dropped: all warnings were green, so the demo would be mostly synthetic |
 | Culture calendar ("What's On in Innlandet") | Prototype built in week 44 from Hamar Kulturhus; every date, time and place must quote its evidence from the page, checked by code. We think it compares well with existing calendars |
-| Hamar kommune "Lokaldemokrati" news | Edvard's scraper and local-model summariser from 29.10, now the walking skeleton |
+| Hamar kommune "Lokaldemokrati" news | Member B's scraper and local-model summariser from 29.10, now the walking skeleton |
 
 ## What we learned
 - **Build a digital prototype.** Something that runs and can be shown says more than a plan.
@@ -49,7 +49,7 @@ things"), but the C2 skeleton is built around this one path.
 ## Action points
 | What | Who | When |
 |---|---|---|
-| Third real run with the retry loop; record pass rate and extra calls | Tor | 05.11 |
+| Third real run with the retry loop; record pass rate and extra calls | Member A | 05.11 |
 | Decide on Ollama only, or Ollama plus Claude API | Both | 05.11 |
 | Read and rewrite the C2 report in our own words; fill in the human decisions in the prompt log | Both | 05.11 |
 | Commit, push and submit Compulsory 2 | Both | 06.11 |
