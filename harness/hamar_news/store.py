@@ -12,7 +12,7 @@ from dataclasses import asdict
 from datetime import datetime
 from pathlib import Path
 
-from .check import case_numbers_from_source
+from .check import EXPIRES_FIELD, case_numbers_from_source
 from .export import deadline_from_source
 from .extract import Article
 from .fetch import anonymous_slug, digest
@@ -105,7 +105,7 @@ class Store:
             lines.append(f"- **Original title:** {article.title}")
         lines.append(f"- **Published:** {article.published[:10] or 'unknown'}")
         if article.expires:
-            lines.append(f"- **Expires / deadline:** {article.expires[:10]}")
+            lines.append(f"- **{EXPIRES_FIELD}:** {article.expires[:10]}")
         # Task 008: key facts taken from the source by code, never by the model.
         deadline = deadline_from_source(article.text, article.published[:10])
         case_numbers = case_numbers_from_source(article.text)

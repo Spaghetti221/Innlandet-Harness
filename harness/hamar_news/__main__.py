@@ -1,16 +1,20 @@
-"""CLI: python -m harness.hamar_news [--once] [--mock | --mock-bad] [--replay DIR] [--profile test|prod] [--language X]"""
+"""CLI: python -m harness.hamar_news [--once] [--mock | --mock-bad] [--replay DIR] [--profile test|prod]
+[--language X | --set-language X] [--model M | --set-model M] [--think on|off|unset]"""
 
 import argparse
 import logging
 import sys
 from pathlib import Path
 
-from .config import CONFIG_PATH, REPO_ROOT, interval_for, load_config, set_language
+from .config import CONFIG_PATH, REPO_ROOT, interval_for, load_config, set_language, set_model, set_think
 from .fetch import Fetcher
 from .names import require_ner
 from .pipeline import run_forever, run_once, run_replay
 from .store import Store
 from .summarise import MockBadSummariser, MockSummariser, OllamaSummariser
+
+
+THINK_CHOICES = {"on": True, "off": False, "unset": None}
 
 
 def parse_args(argv=None) -> argparse.Namespace:
@@ -30,6 +34,10 @@ def parse_args(argv=None) -> argparse.Namespace:
     p.add_argument("--interval", type=int, help="override the polling interval in seconds")
     p.add_argument("--language", help="set the summary language (saved to config.json), then run")
     p.add_argument("--set-language", metavar="LANGUAGE", help="save the summary language and exit")
+    p.add_argument("--model", help="set the Ollama model, e.g. qwen3.5:9b-q4_K_M (saved to config.json), then run")
+    p.add_argument("--set-model", metavar="MODEL", help="save the Ollama model and exit")
+    p.add_argument("--think", choices=THINK_CHOICES,
+                   help="save the model's thinking mode: on, off (faster, for Qwen 3.x) or unset (not sent)")
     p.add_argument("--config", type=Path, default=CONFIG_PATH, help="path to config.json")
     p.add_argument("--out", type=Path, default=REPO_ROOT / "out", help="output directory")
     return p.parse_args(argv)
@@ -45,12 +53,20 @@ def main(argv=None) -> int:
     )
     log = logging.getLogger("hamar_news")
 
+    # Save every setting given first, so "--set-model M --think off" works in one call.
     new_language = args.set_language or args.language
     if new_language:
         set_language(new_language, args.config)
         log.info("Summary language saved: %s", new_language)
-        if args.set_language:
-            return 0
+    new_model = args.set_model or args.model
+    if new_model:
+        set_model(new_model, args.config)
+        log.info("Model saved: %s", new_model)
+    if args.think:
+        set_think(THINK_CHOICES[args.think], args.config)
+        log.info("Thinking mode saved: %s", args.think)
+    if args.set_language or args.set_model:
+        return 0
 
     if not args.mock:
         try:
@@ -66,10 +82,12 @@ def main(argv=None) -> int:
     elif args.mock:
         summariser = MockSummariser()
     else:
-        summariser = OllamaSummariser(config["ollama_url"], config["model"], config["num_ctx"])
+        summariser = OllamaSummariser(config["ollama_url"], config["model"], config["num_ctx"],
+                                      think=config.get("think"))
     mock = args.mock or args.mock_bad
-    log.info("Mode: %s | profile: %s | language: %s",
-             summariser.name if mock else f"ollama {config['model']}", args.profile, config["language"])
+    think = "" if mock or config.get("think") is None else f" (think {'on' if config['think'] else 'off'})"
+    log.info("Mode: %s%s | profile: %s | language: %s",
+             summariser.name if mock else f"ollama {config['model']}", think, args.profile, config["language"])
 
     print(f"Article fetch requests are delayed by {config['request_delay_seconds']} seconds to adhere to hamar.kommune.no's robots.txt rules.")
     fetcher = Fetcher(delay_seconds=config["request_delay_seconds"])

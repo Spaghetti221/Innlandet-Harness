@@ -8,7 +8,7 @@ import requests
 
 from harness.hamar_news import __main__ as cli
 from harness.hamar_news import names, pipeline, summarise
-from harness.hamar_news.config import interval_for, load_config, set_language
+from harness.hamar_news.config import interval_for, load_config, set_language, set_model
 from harness.hamar_news.pipeline import run_forever, run_once, run_replay
 from harness.hamar_news.store import Store
 from harness.hamar_news.summarise import MockSummariser, OllamaSummariser, truncate
@@ -31,6 +31,17 @@ def test_config_defaults_and_language_is_saved(tmp_path):
         set_language("   ", path)
 
 
+def test_model_is_saved_and_language_does_not_add_keys(tmp_path):
+    path = tmp_path / "config.json"
+    path.write_text(json.dumps({"language": "English", "model": "llama3.2:3b"}), encoding="utf-8")
+    set_language("Ukrainian", path)
+    assert "think" not in json.loads(path.read_text(encoding="utf-8"))  # only the key that changed
+    set_model(" qwen3.5:9b-q4_K_M ", path)
+    assert load_config(path)["model"] == "qwen3.5:9b-q4_K_M"
+    with pytest.raises(ValueError):
+        set_model("  ", path)
+
+
 def test_interval_for_known_and_unknown_profile(tmp_path):
     config = load_config(tmp_path / "none.json")
     assert interval_for(config, "test") == 30
@@ -51,6 +62,47 @@ def test_set_language_saves_and_exits(tmp_path):
     assert cli.main(["--set-language", "Norwegian", "--config", str(config), "--out", str(tmp_path / "out")]) == 0
     assert load_config(config)["language"] == "Norwegian"
     assert not (tmp_path / "out" / "mock").exists()  # nothing was run
+
+
+def test_set_model_and_think_save_and_exit(tmp_path):
+    config = tmp_path / "config.json"
+    out = tmp_path / "out"
+    assert cli.main(["--set-model", "qwen3.5:9b-q4_K_M", "--think", "off",
+                     "--config", str(config), "--out", str(out)]) == 0
+    saved = load_config(config)
+    assert saved["model"] == "qwen3.5:9b-q4_K_M" and saved["think"] is False
+    assert not (out / "mock").exists()  # nothing was run
+    assert cli.main(["--set-model", "llama3.2:3b", "--think", "unset", "--config", str(config),
+                     "--out", str(out)]) == 0
+    assert load_config(config)["think"] is None
+
+
+def test_model_flag_saves_then_runs(tmp_path):
+    config = tmp_path / "config.json"
+    out = tmp_path / "out"
+    assert cli.main(["--replay", str(FIXTURES), "--mock", "--model", "qwen3.5:9b-q4_K_M",
+                     "--config", str(config), "--out", str(out)]) == 0
+    assert load_config(config)["model"] == "qwen3.5:9b-q4_K_M"
+    assert list((out / "mock" / "summaries").glob("2*.md"))  # and the run went ahead
+
+
+def test_real_run_passes_model_and_think_to_ollama(tmp_path, monkeypatch):
+    config = tmp_path / "config.json"
+    config.write_text(json.dumps({"model": "qwen3.5:9b-q4_K_M", "think": False}), encoding="utf-8")
+    made = {}
+
+    class Stop(Exception):
+        pass
+
+    def fake(url, model, num_ctx, think=None):
+        made.update(model=model, think=think)
+        raise Stop
+
+    monkeypatch.setattr(cli, "require_ner", lambda: None)
+    monkeypatch.setattr(cli, "OllamaSummariser", fake)
+    with pytest.raises(Stop):
+        cli.main(["--once", "--config", str(config), "--out", str(tmp_path / "out")])
+    assert made == {"model": "qwen3.5:9b-q4_K_M", "think": False}
 
 
 def test_mock_replay_from_the_command_line(tmp_path):
@@ -136,6 +188,27 @@ def test_ollama_request(monkeypatch):
     roles = [m["role"] for m in body["messages"]]
     assert roles == ["system", "user", "assistant", "user"]  # retry: previous answer + problems
     assert "Hint." in body["messages"][1]["content"] and "x: y" in body["messages"][3]["content"]
+    assert "think" not in body  # not sent unless configured
+
+
+def test_ollama_think_flag_and_reasoning_is_stripped(monkeypatch):
+    sent = {}
+
+    class Response:
+        def raise_for_status(self):
+            pass
+
+        def json(self):
+            return {"message": {"content": "<think>\nReasoning.\n</think>\n\n- A summary."}}
+
+    def post(url, json, timeout):
+        sent.update(body=json)
+        return Response()
+
+    monkeypatch.setattr(summarise.requests, "post", post)
+    model = OllamaSummariser("http://localhost:11434", "qwen3.5:9b-q4_K_M", num_ctx=8192, think=False)
+    assert model.summarise("Artikkeltekst.", "English") == "- A summary."
+    assert sent["body"]["think"] is False
 
 
 def test_truncate_cuts_long_text_at_a_boundary():

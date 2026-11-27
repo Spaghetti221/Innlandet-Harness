@@ -114,26 +114,31 @@ def truncate(text: str, max_tokens: int) -> tuple[str, bool]:
     return cut.rstrip(), True
 
 
+THINK_BLOCK = re.compile(r"<think>.*?</think>", re.DOTALL)
+
+
 class OllamaSummariser:
-    def __init__(self, url: str, model: str, num_ctx: int, timeout: float = 600.0):
+    def __init__(self, url: str, model: str, num_ctx: int, timeout: float = 600.0,
+                 think: bool | None = None):
         self.url = url.rstrip("/")
         self.name = model
         self.num_ctx = num_ctx
         self.timeout = timeout
+        self.think = think  # None: not sent, so models without a thinking mode are not affected
 
     def _chat(self, messages: list[dict]) -> str:
-        resp = requests.post(
-            f"{self.url}/api/chat",
-            json={
-                "model": self.name,
-                "messages": messages,
-                "stream": False,
-                "options": {"temperature": 0.2, "num_ctx": self.num_ctx},
-            },
-            timeout=self.timeout,
-        )
+        body = {
+            "model": self.name,
+            "messages": messages,
+            "stream": False,
+            "options": {"temperature": 0.2, "num_ctx": self.num_ctx},
+        }
+        if self.think is not None:
+            body["think"] = self.think
+        resp = requests.post(f"{self.url}/api/chat", json=body, timeout=self.timeout)
         resp.raise_for_status()
-        return resp.json()["message"]["content"].strip()
+        # Older Ollama versions leave a thinking model's reasoning in the content.
+        return THINK_BLOCK.sub("", resp.json()["message"]["content"]).strip()
 
     def summarise(self, text: str, language: str, previous: str | None = None,
                   problems: list[str] | None = None, hints: list[str] | None = None) -> str:

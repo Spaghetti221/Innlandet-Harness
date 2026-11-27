@@ -130,6 +130,8 @@ If Ollama runs elsewhere, set `OLLAMA_URL` in `.env` (see `.env.example`).
 | `python -m harness.hamar_news --interval 120 --mock` | Any interval in seconds |
 | `python -m harness.hamar_news --set-language Norwegian` | Save the summary language and exit |
 | `python -m harness.hamar_news --language German --once` | Save the language, then run |
+| `python -m harness.hamar_news --set-model qwen3.5:9b-q4_K_M --think off` | Save the model (and its thinking mode) and exit |
+| `python -m harness.hamar_news --model llama3.2:3b --once` | Save the model, then run |
 
 Switching from testing to a real run means dropping `--mock` and `--profile test`.
 The intervals live in `config.json` under `profiles`. Stop the loop with Ctrl+C. Instead of
@@ -142,7 +144,8 @@ Scheduler or cron.
 |---|---|---|
 | `language` | `English` | Summary language. Set by `--language` / `--set-language` and used by all later runs |
 | `ollama_url` | `http://localhost:11434` | Ollama server (`OLLAMA_URL` overrides it) |
-| `model` | `llama3.2:3b` | Ollama model tag |
+| `model` | `llama3.2:3b` | Ollama model tag. Set by `--model` / `--set-model`; check the tag with `ollama list` |
+| `think` | not set | Thinking mode sent to Ollama: `true`/`false`, or left out. Set by `--think on/off/unset`; `off` makes Qwen 3.x much faster |
 | `num_ctx` | `8192` | Context window requested from Ollama (see below) |
 | `max_input_tokens` | `6000` | Article text is cut (at a paragraph if possible) above this estimate |
 | `max_listing_pages` | `3` | How many listing pages to scan per run |
@@ -164,7 +167,8 @@ out/
   run.log
 ```
 
-Each summary file shows the title, publish date, expiry/deadline date, a link to the
+Each summary file shows the title, publish date, the page's expiry date from the site's metadata
+(when the notice leaves the site, often long after the deadline), the deadline taken from the text, a link to the
 original article, links to the saved source and text, the language, the model and the time
 it was summarised. An article is marked as done only after its summary file has been
 written. If Ollama is down or fails, the article is retried on the next run. Mock runs
@@ -202,13 +206,13 @@ python -m harness.hamar_news.check           # real run
 
 The check reads `state.json`, every summary file and the saved source, and fails (exit 1)
 if any article breaks a rule: one summary per article, complete header, the link is the
-article's own `hamar.kommune.no/lokaldemokrati` URL, Published/Expires match the source
+article's own `hamar.kommune.no/lokaldemokrati` URL, Published/Page expires match the source
 page, 3–6 flat bullet points with none repeated (real runs), no e-mail addresses, phone
 numbers or personal names, **no date in the summary that is missing from the source
 text**, **no number in the summary that is missing from the source** (amounts, counts,
 case numbers, years; the retry message quotes the bullet and names the number), **the deadline kept** (a date after "frist", "innen" or "senest" in the source
-must be in the summary), **the requested language** (English or Norwegian, by counts of
-common words) and **the responsible body** (the summary must not say Hamar kommune acts when
+must be in the summary), **the requested language** (by counts of common Norwegian and English words, and for
+languages with their own script, such as Ukrainian, by the share of letters in that script) and **the responsible body** (the summary must not say Hamar kommune acts when
 the source names another body, e.g. the county, a consultancy or Bufdir). Failures report
 how many names were found, never the names. Runs from before 05.11 stored raw HTML in
 `out/html/`; the check still reads it so old runs can be rescored, but those files contain

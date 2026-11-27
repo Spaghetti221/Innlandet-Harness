@@ -164,7 +164,42 @@ def test_language_check_catches_norwegian_summary():
     assert language_problem(norwegian, "English").startswith("language:")
     assert language_problem(GOOD, "English") is None
     assert language_problem(GOOD, "Norwegian (bokmål)").startswith("language:")
-    assert language_problem(norwegian, "German") is None  # other languages are not checked
+    assert language_problem(norwegian, "German").startswith("language:")  # Norwegian left in, 27.11
+
+
+# 27.11: all eight "Ukrainian" Llama summaries were Norwegian and passed; titles were transliterated.
+UKRAINIAN_OK = ("- Hamar kommune проводить обмежене громадське обговорення щодо житлової забудови.\n"
+                "- Зауваження можна надіслати до 9 грудня електронною поштою або поштою.\n"
+                "- Правила стосуються ділянок у зоні LNF біля Briskebyvegen.")
+NORWEGIAN_FOR_UKRAINIAN = ("- Kommunestyret vedtok planen med budsjett for 2027.\n"
+                           "- Planen gir føringer for drift og investeringer de neste fire årene.\n"
+                           "- Skattesatsen for boliger videreføres, og det er ikke klageadgang.")
+
+
+def test_language_check_for_a_language_with_its_own_script():
+    assert language_problem(UKRAINIAN_OK, "Ukrainian") is None  # Latin place names are fine
+    assert language_problem(NORWEGIAN_FOR_UKRAINIAN, "Ukrainian").startswith("language:")
+    transliterated = "- Omezheny vichnyv u spredt bolig-bebyggelstsi u LNF-omrazhe bude do 9 grudnya."
+    assert language_problem(transliterated, "Ukrainian").startswith("language:")
+
+
+def test_language_check_for_short_titles():
+    assert language_problem("Обмежене обговорення забудови в зоні LNF", "Ukrainian") is None
+    assert language_problem("Діяльнісний та економічний план 2027–2030 (HØP) прийнято", "Ukrainian") is None
+    assert language_problem("Plan der handlings- og økonomiske programm 2027–2030 (HØP)", "Ukrainian")
+
+
+def test_language_check_for_latin_script_languages():
+    german = ("- Die Gemeinde plant neue Regeln für Wohngrundstücke.\n"
+              "- Stellungnahmen können bis zum 9. Dezember geschickt werden.\n"
+              "- Die Regeln gelten für Grundstücke im LNF-Gebiet.")
+    assert language_problem(german, "German") is None
+    assert language_problem(NORWEGIAN_FOR_UKRAINIAN, "Polish").startswith("language:")
+    # Swedish shares "som", "det", "på", "av", "med", "har" with Norwegian: not counted against it.
+    swedish = ("- Kommunen har beslutat om en plan som gäller det nya området.\n"
+               "- Synpunkter kan skickas på e-post av alla med intresse.\n"
+               "- Planen har betydelse för hur fastigheten kan användas.")
+    assert language_problem(swedish, "Swedish") is None
 
 
 def test_responsible_body_check():
