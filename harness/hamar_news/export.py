@@ -14,7 +14,7 @@ import sys
 from datetime import date
 from pathlib import Path
 
-from .check import find_dates, parse_summary_file
+from .check import expires_field, find_dates, parse_summary_file
 from .config import REPO_ROOT
 from .names import has_person_name
 
@@ -107,7 +107,7 @@ def export_runs(run_dirs: list[Path], mock: bool) -> list[dict]:
                     "title": title,
                     "kind": kind_of(title),
                     "published": rec["published"],
-                    "expires": fields.get("Expires / deadline"),
+                    "expires": expires_field(fields),
                     "deadline": deadline_from_source(text, rec["published"]),
                     "url": rec["url"],
                     "summaries": {},

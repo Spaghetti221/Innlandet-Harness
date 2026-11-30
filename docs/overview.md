@@ -47,12 +47,12 @@ robots.txt / Crawl-delay 5 s           Article (renset) ──store──▶ out
 ## Moduler og funksjoner
 
 ### `__main__.py`: kommandolinjen
-- `parse_args`: flagg: `--once`, `--mock`, `--replay DIR`, `--profile`, `--interval`, `--language`, `--set-language`, `--config`, `--out`.
-- `main`: setter opp logging, lagrer språk, krever NER for ekte kjøringer (stopper med kode 2 ellers), og starter én runde, replay eller pollingløkka.
+- `parse_args`: flagg: `--once`, `--mock`, `--replay DIR`, `--profile`, `--interval`, `--language`, `--set-language`, `--model`, `--set-model`, `--think`, `--config`, `--out`.
+- `main`: setter opp logging, lagrer språk, modell og think (avslutter etter `--set-*`), krever NER for ekte kjøringer (stopper med kode 2 ellers), og starter én runde, replay eller pollingløkka.
 
 ### `config.py`: innstillinger
 - `load_config`: standardverdier + `config.json` + `OLLAMA_URL` fra miljøet / `.env`.
-- `save_config`, `set_language`: lagrer bare språket (aldri verdier fra `.env`).
+- `save_config`, `set_language`, `set_model`, `set_think`: lagrer bare `language`, `model` og `think` (aldri verdier fra `.env`).
 - `interval_for`: pollingintervall for en profil (`prod` 6 t, `test` 30 s).
 - `_load_env_file`: enkel `.env`-leser; eksisterende miljøvariabler vinner.
 

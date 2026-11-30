@@ -8,7 +8,7 @@ Everything here is decided by code, without a model:
   header                   title, dates, link, language and model lines are present
   source_link              the link is the article's own hamar.kommune.no/lokaldemokrati URL
                            (the listing page for anonymised articles, slug "anon-<hash>")
-  dates_match_source       Published / Expires equal the dates in the saved source data
+  dates_match_source       Published / Page expires equal the dates in the saved source data
   withheld                 the summary failed its checks after the last attempt and is not shown
   summary_shape            the summary is non-empty; real runs have 3-6 flat '- ' bullets, none repeated
   no_contact_details       no e-mail addresses or phone numbers in the summary
@@ -77,6 +77,17 @@ def date_in_source(date, source_dates) -> bool:
     y, m, d = date
     return any(m == sm and d == sd and (y is None or sy is None or y == sy)
                for sy, sm, sd in source_dates)
+
+
+# The site's og:article:expiration_time: when the notice leaves the site, often a year after the
+# deadline. It was labelled "Expires / deadline" until 27.11, which read as a deadline.
+EXPIRES_FIELD = "Page expires (site metadata)"
+OLD_EXPIRES_FIELD = "Expires / deadline"
+
+
+def expires_field(fields: dict[str, str]) -> str | None:
+    """The page expiry date of a summary file, under its current or its old label."""
+    return fields.get(EXPIRES_FIELD) or fields.get(OLD_EXPIRES_FIELD)
 
 
 def parse_summary_file(md: str) -> tuple[dict[str, str], str]:
@@ -159,22 +170,83 @@ _NO_WORDS = {"og", "er", "til", "som", "det", "på", "av", "ikke", "skal", "vil"
 _EN_WORDS = {"the", "and", "of", "to", "is", "are", "will", "can", "with", "on", "by", "from", "be",
              "this", "that", "which", "their", "has", "have", "must", "after", "before", "also", "or"}
 _WORD = re.compile(r"[a-zæøåäöéü]+")
+_ANY_WORD = re.compile(r"[^\W\d_]+")  # words in any script, Cyrillic included
+
+# Languages written in their own script, by name prefix (like NORWEGIAN_PREFIXES). 27.11: all
+# eight "Ukrainian" Llama summaries were Norwegian, and titles came back transliterated
+# ("Omezheny vichnyv ..."); counting Norwegian words alone would miss the second case.
+_SCRIPTS: list[tuple[tuple[str, ...], str, re.Pattern]] = [
+    (("ukrain", "russ", "bulgar", "belarus", "serb", "maced"), "Cyrillic", re.compile(r"[Ѐ-ӿ]")),
+    (("greek",), "Greek", re.compile(r"[Ͱ-Ͽ]")),
+    (("arab", "pers", "farsi", "urdu"), "Arabic", re.compile(r"[؀-ۿ]")),
+    (("hebr",), "Hebrew", re.compile(r"[֐-׿]")),
+    (("chin", "mandarin", "japan"), "CJK", re.compile(r"[぀-ヿ一-鿿]")),
+    (("korea",), "Hangul", re.compile(r"[가-힯]")),
+    (("thai",), "Thai", re.compile(r"[฀-๿]")),
+]
+
+
+def expected_script(language: str) -> tuple[str, re.Pattern] | None:
+    wanted = language.strip().lower()
+    for prefixes, name, pattern in _SCRIPTS:
+        if wanted.startswith(prefixes):
+            return name, pattern
+    return None
+
+
+def script_share(text: str, pattern: re.Pattern) -> float:
+    """Share of the letters in text that are in the given script (0.0 when there are none)."""
+    letters = [c for c in text if c.isalpha()]
+    return sum(bool(pattern.match(c)) for c in letters) / len(letters) if letters else 0.0
+
+
+def other_language_problem(language: str, words: int, norwegian: int,
+                           script: str | None, share: float | None) -> str | None:
+    """Decide for a language that is neither English nor Norwegian.
+
+    words: all words in the text (any script); norwegian: how many are common Norwegian words.
+    script / share: the script the language is written in and the share of letters in it, or
+    None for Latin-script languages (German, Polish, ...), where only the word count can tell.
+    Return a 'language: ...' problem, or None if the text is acceptable.
+
+    Thresholds from the 27.11 runs: failed Ukrainian summaries had 20-28 % common Norwegian
+    words and 0 % Cyrillic; good ones 0 % and 80-98 %. Titles with a "[name removed]" had 43 %.
+    """
+    wanted = language.strip().lower()
+    # Swedish and Danish share most function words with Norwegian ("som", "det", "på", "med"),
+    # so the word count would flag good summaries in those languages.
+    shares_words = wanted.startswith(("swed", "svensk", "dan", "dansk"))
+    # At least 3 words, so a short title with one "og" in it is not flagged.
+    if not shares_words and norwegian >= 3 and norwegian / max(words, 1) >= 0.10:
+        return (f"language: the summary looks Norwegian ({norwegian} of {words} words are common "
+                f"Norwegian words), but {language} was requested")
+    if script is not None and share is not None and share < 0.6:
+        return (f"language: only {share:.0%} of the letters are in {script} script, but {language} "
+                f"was requested; write in {language}, not Norwegian or a transliteration")
+    return None
 
 
 def language_problem(summary: str, language: str | None) -> str | None:
-    """Flag a summary written in Norwegian when English was asked for, or the other way round.
-    Other languages are not checked. Run 3 (03.11) produced a Norwegian summary for English."""
+    """Flag a summary that is not in the requested language. English and Norwegian are told
+    apart by common words (run 3, 03.11, produced a Norwegian summary for English); other
+    languages by Norwegian words left in the text and, where known, by their script."""
     if not language:
         return None
     words = _WORD.findall(summary.lower())
     no = sum(w in _NO_WORDS for w in words)
     en = sum(w in _EN_WORDS for w in words)
     wanted = language.strip().lower()
-    if wanted.startswith("english") and no >= 3 and no > en:
-        return f"language: the summary looks Norwegian ({no} vs {en} common words), but {language} was requested"
-    if wanted.startswith(("norw", "nors", "bokm", "nyno")) and en >= 3 and en > no:
-        return f"language: the summary looks English ({en} vs {no} common words), but {language} was requested"
-    return None
+    if wanted.startswith("english"):
+        if no >= 3 and no > en:
+            return f"language: the summary looks Norwegian ({no} vs {en} common words), but {language} was requested"
+        return None
+    if wanted.startswith(("norw", "nors", "bokm", "nyno")):
+        if en >= 3 and en > no:
+            return f"language: the summary looks English ({en} vs {no} common words), but {language} was requested"
+        return None
+    found = expected_script(language)
+    script, share = (found[0], script_share(summary, found[1])) if found else (None, None)
+    return other_language_problem(language, len(_ANY_WORD.findall(summary)), no, script, share)
 
 
 # --- Responsible body: who is doing this? -----------------------------------------------------
@@ -417,10 +489,10 @@ def check_article(slug: str, rec: dict, summaries_dir: Path, source_dir: Path,
         if fields.get("Published") != (article.published[:10] or "unknown"):
             r.fail("dates_match_source",
                    f"Published {fields.get('Published')} != source {article.published[:10]}")
-        expires = fields.get("Expires / deadline")
+        expires = expires_field(fields)
         if (expires or "") != article.expires[:10]:
             r.fail("dates_match_source",
-                   f"Expires {expires} != source {article.expires[:10] or 'none'}")
+                   f"Page expires {expires} != source {article.expires[:10] or 'none'}")
 
     is_mock = fields.get("Model") == "mock"
     if find_person_names(fields["_title"]):
