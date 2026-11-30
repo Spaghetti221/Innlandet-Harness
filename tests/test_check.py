@@ -479,3 +479,10 @@ def test_untranslated_still_fails_in_normal_text():
         'in: "The new sentrumsplan was adopted."']
     # A quote that opens and never closes does not hide the rest of the summary.
     assert untranslated_problems('- The "new sentrumsplan was adopted.', "English") != []
+
+
+def test_untranslated_bare_domain_needs_word_boundary():
+    """A missing space after a full stop is not a domain: "sentrumsplan.Now" must still fail."""
+    from harness.hamar_news.check import untranslated_problems
+    assert untranslated_problems("- The sentrumsplan.Now open.", "English") != []
+    assert untranslated_problems("- See arealplaner.no/sentrumsplan for the map.", "English") == []

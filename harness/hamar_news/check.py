@@ -364,7 +364,7 @@ def untranslated_problems(summary: str, language: str | None) -> list[str]:
 # Task 018 (30.11): Qwen's correct summaries were withheld because the only Norwegian term was in a
 # link (www.hamar.kommune.no/sentrumsplan) or in the quoted official name of a scheme
 # ("tilskudd til inkludering av barn og unge"). Neither is the model leaving a word untranslated.
-_URL_OR_EMAIL = re.compile(r"(?:https?://|www\.)\S+|\S+@\S+|\b[\w.-]+\.(?:no|com|org|net)(?:/\S*)?",
+_URL_OR_EMAIL = re.compile(r"(?:https?://|www\.)\S+|\S+@\S+|\b[\w.-]+\.(?:no|com|org|net)\b(?:/\S*)?",
                            re.IGNORECASE)
 _QUOTED = re.compile(r'"[^"\n]*"|«[^»\n]*»|\u201c[^\u201d\n]*\u201d')
 
