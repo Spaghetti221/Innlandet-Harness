@@ -914,7 +914,55 @@ Starting point (the "before" for this prompt), from `out/compare` on 30.11, 16:4
 | small 1–3 | 9, 9, 10 | 1, 1, 0 | FAIL (ola berg, 2030) | 3/3 | 2/2 each |
 | large 1–3 | 10, 10, 10 | 0, 0, 0 | FAIL (ola berg only) | 0/3 | 2/2 each |
 
-TODO: the table from step 6, and every item from step 5 marked OK / FIXED / OPEN.
+Step 5 (audit), as reported:
+
+| Item | Result |
+|---|---|
+| pytest | OK (157) |
+| every `eval/check_*.py` on fresh mock runs | OK; `check_evidence` FAIL (task 009 not built), `check_perturbations` FAIL only on `ola berg` |
+| `scripts/check.sh` | OPEN → FIXED 01.12 (probe and `check_probe` only) |
+| README on a clean clone | OK after docs fixes (normal run 8/8, eval run 9/10, pytest 157) |
+| README content, SPEC.md, CLAUDE.md | FIXED (docs) |
+| task Status lines | FIXED for 001, 006, 007, 008, 010, 015; 013/014 left to Member B |
+| e-mails, phone numbers | OK |
+| member names | OPEN → FIXED 01.12 for committed files; git metadata and the `Spaghetti221` handle kept (our decision) |
+| secrets, `.gitignore` | OK |
+
+Step 6 (the final comparison) moved to the next prompt (step 3 there); its table is in that entry.
+
+---
+
+## 2026-12-01 — Plan until submission, step 1: audit decisions
+
+**Tool:** Claude Code (Opus 5.5) on the Mac.
+
+### Prompt (condensed)
+
+The plan until submission in nine steps with STOPs (audit decisions; files for Member B; final
+comparison; Member A's half of the blind Level 2 scoring; reveal; numbers in the white paper; three
+decisions; help rewriting Member A's sections without writing them; submission). Member B's parts
+are not to be done by the agent. Explain each step in one or two plain sentences. Step 1: merge the
+audit docs; cut `scripts/check.sh` to the probe and its check; commit Member A's uncommitted files in
+four commits after a one-line summary of each; search again for member names; keep git history and
+the `Spaghetti221` handle.
+
+### What the agent did
+
+1. Merged `audit/docs-before-exam` (`--no-ff`); pytest 157.
+2. `scripts/check.sh` now runs `harness/probe.py` and `eval/check_probe.py` only; CLAUDE.md, README,
+   tasks/001 updated; `ANTHROPIC_API_KEY` removed from `.env.example`. Ran it offline and live: PASS,
+   exit 0. The live run rewrote `fixtures/met_hamar.json` (task 001 saves the response there); the
+   agent restored the committed fixture rather than commit a side effect of its own test run.
+3. Checked the files for member names before committing (a name committed now would stay in the
+   history we keep), including the PDF text: none. Four commits: task files, white paper draft,
+   prompt log, demo work.
+4. Search of all tracked files and both PDFs: "Edvard" and "Tor" remain only as entries in
+   `harness/hamar_news/data/first_names.txt`, the list the harness uses to find names.
+
+### Corrected or rejected
+
+- We decided: remove the broken steps of `check.sh` (not repair them); keep git history and the
+  `Spaghetti221` handle; leave the 013/014 status lines to Member B.
 
 ---
 
