@@ -349,10 +349,32 @@ def untranslated_problems(summary: str, language: str | None) -> list[str]:
         return []
     # "public consultation (høring)" is fine: the Norwegian word in brackets helps readers match
     # the notice. Only a term used in place of the English one counts.
-    outside_brackets = re.sub(r"\([^)]*\)", "", summary)
-    return [f"untranslated: \"{term}\" is Norwegian; write \"{english}\" instead"
-            for term, english in GLOSSARY_TERMS.items()
-            if re.search(rf"(?<![\wæøå-]){re.escape(term)}\w*", outside_brackets)]
+    # The message quotes the sentence (as task 005 does for the responsible body): on 30.11 Qwen
+    # got only "write grant instead", already had "grant", and returned the same answer 3 times.
+    prose = _prose_only(summary)
+    problems = []
+    for term, english in GLOSSARY_TERMS.items():
+        m = re.search(rf"(?<![\wæøå-]){re.escape(term)}\w*", prose)
+        if m:
+            problems.append(f"untranslated: \"{term}\" is Norwegian; write \"{english}\" instead, "
+                            f"in: \"{_sentence_around(prose, m.start(), m.end())}\"")
+    return problems
+
+
+# Task 018 (30.11): Qwen's correct summaries were withheld because the only Norwegian term was in a
+# link (www.hamar.kommune.no/sentrumsplan) or in the quoted official name of a scheme
+# ("tilskudd til inkludering av barn og unge"). Neither is the model leaving a word untranslated.
+_URL_OR_EMAIL = re.compile(r"(?:https?://|www\.)\S+|\S+@\S+|\b[\w.-]+\.(?:no|com|org|net)\b(?:/\S*)?",
+                           re.IGNORECASE)
+_QUOTED = re.compile(r'"[^"\n]*"|«[^»\n]*»|\u201c[^\u201d\n]*\u201d')
+
+
+def _prose_only(text: str) -> str:
+    """The text the untranslated check reads: without brackets, links, e-mail addresses and
+    quotes. A quote that does not close on the same line is left in, so it cannot hide the rest."""
+    text = re.sub(r"\([^)]*\)", "", text)
+    text = _URL_OR_EMAIL.sub("", text)
+    return _QUOTED.sub("", text)
 
 
 # --- Translated title (task 014) ---------------------------------------------------------------

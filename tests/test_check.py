@@ -280,7 +280,8 @@ def test_invented_placeholder_is_caught():
 def test_untranslated_glossary_term_is_caught_but_brackets_are_allowed():
     from harness.hamar_news.check import untranslated_problems
     assert untranslated_problems("- Extending the startlån program.", "English") == [
-        'untranslated: "startlån" is Norwegian; write "housing start loan" instead']
+        'untranslated: "startlån" is Norwegian; write "housing start loan" instead, '
+        'in: "Extending the startlån program."']
     for ok in ("- A public consultation (høring) is held.", "- Kommunedelplan for vann og avløp is out.",
                "- Innlandet fylkeskommune is starting the work."):
         assert untranslated_problems(ok, "English") == []
@@ -449,3 +450,39 @@ def test_case_numbers_from_source():
     assert case_numbers_from_source('Innspill merkes med saksnummer “2026/20689”.') == ["2026/20689"]
     assert case_numbers_from_source("Se protokoll (sak 37/2026). Saksnr. 25/01234, sak 37/2026.") == ["37/2026", "25/01234"]
     assert case_numbers_from_source("Se plan-ID 2026005 og budsjett 2027/2028.") == []
+
+
+# --- Task 018: the untranslated check ignores URLs, e-mail addresses and quoted names ---------
+# 30.11, Qwen 3.5 9B: both summaries withheld in every run were correct. The only Norwegian
+# term left was in a link or in the quoted official name of a scheme.
+
+def test_untranslated_skips_urls_and_email():
+    from harness.hamar_news.check import untranslated_problems
+    for ok in ("- See the plan at www.hamar.kommune.no/sentrumsplan.",
+               "- See https://www.hamar.kommune.no/sentrumsplan for the city centre plan.",
+               "- Questions to sentrumsplan@example.no."):
+        assert untranslated_problems(ok, "English") == [], ok
+
+
+def test_untranslated_skips_quoted_official_names():
+    from harness.hamar_news.check import untranslated_problems
+    for ok in ('- The grant scheme "tilskudd til inkludering av barn og unge" opens.',
+               "- The grant scheme «tilskudd til inkludering av barn og unge» opens.",
+               "- The grant scheme “tilskudd til inkludering” opens."):
+        assert untranslated_problems(ok, "English") == [], ok
+
+
+def test_untranslated_still_fails_in_normal_text():
+    from harness.hamar_news.check import untranslated_problems
+    assert untranslated_problems("- The new sentrumsplan was adopted.", "English") == [
+        'untranslated: "sentrumsplan" is Norwegian; write "city centre plan" instead, '
+        'in: "The new sentrumsplan was adopted."']
+    # A quote that opens and never closes does not hide the rest of the summary.
+    assert untranslated_problems('- The "new sentrumsplan was adopted.', "English") != []
+
+
+def test_untranslated_bare_domain_needs_word_boundary():
+    """A missing space after a full stop is not a domain: "sentrumsplan.Now" must still fail."""
+    from harness.hamar_news.check import untranslated_problems
+    assert untranslated_problems("- The sentrumsplan.Now open.", "English") != []
+    assert untranslated_problems("- See arealplaner.no/sentrumsplan for the map.", "English") == []
