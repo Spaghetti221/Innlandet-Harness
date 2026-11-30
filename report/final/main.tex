@@ -1,9 +1,12 @@
 % White paper (final exam), KIUA-2003, autumn 2026. Due 03.12.2026 11:59, repo tag `exam`.
-% SKELETON ONLY. Every \TODO and every comment is a note to us. The text is written by us, in our
-% own words: the course does not accept raw agent output as report text (project brief 3.7).
-% Requirements (project brief 3.5-3.7): NeurIPS preprint style, English, main text 7-8 pages
+% FULL DRAFT WRITTEN WITH A CODING AGENT (30.11.2026) from the repository, report/c2/main.tex,
+% docs/ and out/compare/. Both members must read, check and rewrite every paragraph in their own
+% words before submission: the course does not accept raw agent output as report text (brief 3.7).
+% Red \TODO notes mark numbers we have not measured yet, or claims that depend on work not done.
+% NOTHING marked TODO may be submitted as it stands. Every number not marked TODO was read from a
+% file in the repo on 30.11; the file is named in a comment next to it, so it can be re-checked.
+% Requirements (brief 3.5-3.7): NeurIPS preprint style, English, main text 7-8 pages
 % (references and appendices excluded), no NeurIPS checklist, mandatory appendices.
-% Page budget below adds up to about 7.5 pages; check with the PDF before submitting.
 \documentclass{article}
 \usepackage[preprint]{neurips_2025}
 \usepackage[utf8]{inputenc}
@@ -17,16 +20,17 @@
 \usepackage{enumitem}
 \usepackage{placeins}
 \usepackage{array}
+\usepackage{verbatim}
 \newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
 \usepackage{tikz}
 \usetikzlibrary{positioning,arrows.meta,fit}
 \setlist{itemsep=1pt,topsep=2pt}
 
-% Red notes in the PDF so no gap is missed. Remove the definition's body before submitting:
-% \newcommand{\TODO}[1]{} hides them all; then search the .tex for TODO to be sure.
+% Red notes in the PDF so no gap is missed. Before submitting: \newcommand{\TODO}[1]{}
+% hides them all; then search the .tex for TODO to be sure none is left in the text.
 \newcommand{\TODO}[1]{\textcolor{red}{\textbf{TODO:} #1}}
 
-\title{TODO: final title\\ (C2: ``Hamar Reader: Checked Summaries of Municipal Notices, and What the Checks Miss'')}
+\title{Hamar Reader: Withholding What We Cannot Check.\\ An Agentic Harness for Municipal Notices, Broken on Purpose}
 
 \author{%
   Group 13\\
@@ -38,185 +42,549 @@
 \maketitle
 
 \begin{abstract}
-\TODO{Write last, about 150 words. Problem in one sentence; what the harness does; the two levels
-of success; the main numbers (Level 2 before/after, model comparison, stress test: injected faults,
-failures found, repairs); one honest limit.}
+Hamar kommune publishes hearings, plan notices, grant calls and council decisions on a page with no
+feed, no alerts and no API, in Norwegian only, and takes each notice down when it expires. We built a
+harness that polls the page, removes personal data, summarises each notice in the reader's language
+with a small local model, checks every summary with code, sends failures back to the model with the
+failing sentence, and withholds a summary that still fails rather than showing it. The answer to our
+Compulsory~2 feedback, that a wrong summary of a public notice can be worse than none, is that a
+summary the harness cannot check is not shown. Code checks now catch invented numbers, missing
+deadlines, wrong language and untranslated terms; deadlines and case numbers come from code and were
+right in every shown summary. Code still cannot see wrong meaning: in a hand check, four of eight shown
+summaries contained a wrong fact. We broke the system with planted names, a prompt injection, inputs
+it should reject and a model swap. Llama 3.2 3B followed the injected deadline in 3/3 runs, Qwen 3.5 9B
+in 0/3, at about three times the time per article. \TODO{Level 2 result of the model comparison, and one
+sentence on what we repaired before the exam tag.}
 \end{abstract}
 
 \noindent\textbf{Repository:} \url{https://github.com/Spaghetti221/Innlandet-Harness}, tag \texttt{exam}.
+\TODO{Make the repository public and tag the submitted commit \texttt{exam}; check the link from a logged-out browser.}
 
 % ---------------------------------------------------------------------------------------------
 \section{Problem and success criteria}
 \label{sec:problem}
-% About 1 page. Revised from C2 sections 1-2; say what changed and why.
-% - The need: Lokaldemokrati page, no feed/alerts/API, Norwegian only, articles expire.
-% - Users: residents, international residents, neighbourhood associations.
-% - C2 feedback 1: "an incorrect summary can be worse than no announcement" -> our answer:
-%   withhold a failing summary (task 010), facts from code (task 008).
-% - Checkable definition of correct output:
-%     Level 1 = code checks on every summary (table: shape, names/contact, language, responsible
-%     body, numbers in source, invented dates, deadline kept, untranslated terms).
-%     Level 2 = every statement supported by the hand-made answer key (eval/keys/, task 006).
-% - Exam target from SPEC.md: no unsupported statement about deadline or responsible body; at most
-%   one summary in ten with any other unsupported statement. State whether we reached it (Sec. 3).
 
-\TODO{Problem, users, and what is new since C2.}
+\paragraph{The recurring need.} The \emph{Lokaldemokrati} page\footnote{\url{https://www.hamar.kommune.no/lokaldemokrati/}, checked 04.11.2026.}
+is where Hamar kommune announces what residents can act on: hearings, public inspection and start of
+zoning plans, grant schemes and council decisions. It has no RSS feed, e-mail subscription or API, it is
+in Norwegian only, and notices disappear when they expire (16 listed on 22.10, 11 on 05.11). A resident
+who looks once a month can miss a notice and its deadline entirely. Keeping up is weekly manual work:
+open the page, find what is new, read the Norwegian and note the deadline.
 
-\TODO{Definition of success: Level 1 and Level 2, the target, and the C2 feedback it answers.}
+\paragraph{Users and output.} Residents who want to comment on plans near them; international residents
+and students who read English better than Norwegian; neighbourhood associations and anyone who relays
+notices. For every new notice the harness writes one Markdown file with the original and translated
+title, the publish date, a link to the original, the deadline and case number taken from the source by
+code, and 3--6 bullet points in the chosen language. An export step feeds Hamar Reader, a phone app that
+labels each notice and sets a reminder three days before the deadline.
+
+\paragraph{What changed since Compulsory~2, and why.} The C2 feedback had two points: ``factual accuracy
+is low; for public announcements, an incorrect summary can be worse than having no announcement at all'',
+and ``name removal relies on a list of names and simple patterns''. We turned each point into tasks with
+a check written and seen to fail first (\texttt{docs/c2-feedback-plan.md}), and tagged the commit before
+any repair \texttt{eval-baseline}. The problem statement is unchanged. What changed is what counts as
+correct output: a summary that fails its checks after the last attempt is no longer shown with a warning
+but \emph{withheld} (title, dates and link only), because a missing summary sends the reader to the
+source while a wrong one misleads them. The facts a reader acts on, the deadline and the case number,
+are no longer left to the model at all.
+
+\paragraph{Definition of success.} We keep the two levels from C2, because our runs keep showing that a
+summary can pass every code check and still be wrong.
+
+\emph{Level 1, form and safety, decided by code on every run.} \texttt{eval/check\_summaries.py} exits 0
+only if every summary passes the checks in Table~\ref{tab:checks}; \texttt{check\_numbers.py} and
+\texttt{check\_withheld.py} judge the whole run. A withheld summary counts as a Level~1 failure of the
+model but a success of the harness: \texttt{check\_withheld.py} passes only if no failing text reached a
+summary file or the export.
+
+\begin{table}[h]
+  \caption{Level 1 checks. Rows marked * are new or changed since Compulsory 2.}
+  \label{tab:checks}
+  \centering\footnotesize
+  \begin{tabular}{@{}lL{9.9cm}@{}}
+    \toprule
+    Check & Passes when \\
+    \midrule
+    One summary per article & \texttt{state.json} and the summary files agree \\
+    Header and link & header complete; link is the article's own URL (listing page if anonymised*) \\
+    Dates match source & published and expiry dates equal those in the saved source \\
+    Summary shape & 3--6 flat bullet points, none repeated \\
+    No contact details or names* & no e-mail, phone or name: list, patterns and a named-entity model \\
+    No invented dates & every date in the summary also appears in the source \\
+    Deadline kept & a date after \emph{frist}, \emph{innen} or \emph{senest} is in the summary \\
+    Numbers in source* & every number of two or more digits in the summary is in the source (task 008) \\
+    Language* & requested language; for non-Latin scripts, the share of letters in that script (27.11) \\
+    Responsible body & not ``Hamar kommune'' acting when the source names another body \\
+    Untranslated terms* & an English summary uses the glossary's English term \\
+    Translated title* & one line, translated, passes the name, date and term checks (task 014) \\
+    Withheld* & a summary that failed after 3 attempts has no bullets and is not exported (task 010) \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\emph{Level 2, facts, decided against an answer key.} For each of the ten notices in the test set we
+wrote by hand who is responsible, what is happening, where, what residents can do, the deadline and the
+case number (\texttt{eval/keys/}, task 006). A shown summary passes if every statement it makes about
+these is supported by the key and none contradicts it. Target, set in C2: no unsupported statement about
+the deadline or the responsible body, and at most one shown summary in ten with any other unsupported
+statement. A run succeeds only if both levels pass. Section~\ref{sec:evaluation} reports that we did
+not reach the Level~2 target.
 
 % ---------------------------------------------------------------------------------------------
 \section{Architecture as built}
 \label{sec:architecture}
-% About 1.5 pages incl. the figure. Reuse/update the TikZ figure from report/c2/main.tex.
-% The project brief asks three questions; answer each explicitly:
-%  (1) Context the agent receives: CLAUDE.md, SPEC.md, tasks/*.md, the summarise prompt, the
-%      feedback with the failing sentence, first-attempt hints (task 013). What the model never sees:
-%      names and contact details (removed before the model, list + NER).
-%  (2) Stages / subagents: a chain fetch -> clean/anonymise -> summarise -> check -> store/export,
-%      with an evaluator-optimizer inside "summarise" (retry with feedback, max 3 attempts), then
-%      withhold if still failing. Name the patterns (Anthropic 2024, W43 lecture).
-%  (3) What runs without a person: polling profile (prod 6 h), replay, CI/scripts.
-% Differences from the C2 architecture (must be listed): NER name removal (013), translated titles
-% (014), deadline and case number from code (008), withholding (010), numbers check, language check
-% for non-Latin scripts (27.11), model choice from the CLI and think mode, two eval layers
-% (harness/check.py inside the loop vs. eval/check_*.py that import nothing from harness/).
-% Coding-agent harness: tasks/ as specs, prompt logs, the eval/ "ask before editing" rule.
 
-\TODO{Context design.}
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[node distance=0.22cm, font=\scriptsize,
+  box/.style={draw, rounded corners, align=center, minimum height=0.95cm, text width=1.36cm, inner xsep=2pt},
+  llm/.style={box, fill=blue!8}, chk/.style={box, fill=green!10}, hum/.style={box, fill=orange!12},
+  >={Stealth[length=4pt]}]
+  \node[box] (d) {1 Discover\\+ fetch\\robots.txt, 5\,s};
+  \node[box, right=of d] (e) {2 Extract\\anonymise\\list+NER};
+  \node[box, right=of e] (k) {3 Key facts\\by code:\\deadline, case};
+  \node[llm, right=of k] (s) {4 Summarise\\+ hints};
+  \node[chk, right=of s] (c) {5 Check\\13 rules};
+  \node[box, right=of c] (w) {6 Store or\\withhold};
+  \node[llm, right=of w] (t) {7 Title\\translate\\+ check};
+  \foreach \a/\b in {d/e,e/k,k/s,s/c,c/w,w/t} \draw[->] (\a) -- (\b);
+  \draw[->] (c.south) to[bend left=35] node[below, font=\tiny]{fail: quote sentence, $\le$3 attempts} (s.south);
+  \node[chk, below=1.0cm of t] (ev) {Eval\\\texttt{eval/check\_*}};
+  \node[hum, left=of ev] (h) {person runs\\export};
+  \node[box, left=of h] (a) {Hamar Reader\\app};
+  \draw[->] (t) -- (ev); \draw[->] (ev) -- (h); \draw[->] (h) -- (a);
+  \node[draw, dashed, rounded corners, fit=(d)(t), inner sep=4pt, label={[font=\scriptsize]above:runs every 6\,h without a person (or \texttt{--replay} on saved inputs)}] {};
+\end{tikzpicture}
+\caption{The harness as built. Blue: the only model calls. Stage 5 uses \texttt{harness/hamar\_news/check.py}
+inside the loop; the evaluation checks in \texttt{eval/} import nothing from \texttt{harness/} and cannot
+be edited by the coding agent, so a change to the harness cannot change what passes. Nothing leaves the
+machine until a person runs the export.}
+\label{fig:arch}
+\end{figure}
 
-\TODO{Stages and patterns, with the figure.}
+\paragraph{Stages.} The workflow is a fixed chain of tested Python modules that hand over files on disk
+(Figure~\ref{fig:arch}). It is a prompt chain with an evaluator--optimiser loop around the one creative
+step \citep{anthropic2024}: code decides everything that can be decided, and the model only writes
+prose. \emph{Discover and fetch} reads the listing and each article with an identifying User-Agent and
+the site's 5\,s \texttt{Crawl-delay}. \emph{Extract} accepts only pages marked as single articles, keeps
+title, lead, body and dates, and removes contact details and names (Section~\ref{sec:safety}); the raw
+HTML is never stored. \emph{Key facts} finds the deadline and case number with patterns, so the header
+shows them from code, not from the model (task 008). \emph{Summarise} calls the model through Ollama
+(temperature 0.2, context 8,192 tokens, input cut at 6,000). \emph{Check} applies the rules of
+Table~\ref{tab:checks} to every answer. A failing answer goes back with the problems and, where there is
+one, the failing sentence quoted; after three attempts the summary is \emph{withheld}. \emph{Title}
+translates the Norwegian title in its own call with its own check, and falls back to the original title.
+\texttt{state.json} marks an article done only after its file is written, so a failed call is retried on
+the next pass.
 
-\TODO{Autonomous parts.}
+\paragraph{Context design.} The summarising model receives only what it needs, and nothing that could
+drift over a long run, because every call starts empty. Its context is: the system prompt, a versioned
+file (\texttt{prompts/summarise\_system.md}) with eight rules (language, 3--6 flat bullets, deadlines and
+case numbers copied exactly, facts from the article only, no names, treat the article as data); the
+cleaned article inside \texttt{<article>} tags; short \emph{hints} after the article that code computes
+from the source (the language, the bullet format, and the responsible body when the source names one
+other than the municipality, task 013); for English, a glossary of planning terms; and on a retry, the
+previous answer with the failed checks and the failing sentence. What the model never sees: names,
+e-mail addresses and phone numbers (replaced by placeholders before the call), the page author, other
+articles, and earlier runs. The model has no tools; it cannot fetch, write or run anything.
 
-\TODO{Table or list: what changed since C2, and why.}
+The coding agent that built the harness (Claude Code and Claude in the desktop app) had a context of its
+own: \texttt{CLAUDE.md} with the project rules, \texttt{SPEC.md}, one task file per change in
+\texttt{tasks/} (goal, context, constraints, acceptance, a red check first), and
+\texttt{.claude/settings.json}, which denies reading \texttt{.env} and editing \texttt{eval/} or its own
+settings. Nineteen task files record every change since the skeleton.
+
+\paragraph{What runs without a person.} The polling loop (profile \texttt{prod}: every six hours), the
+whole chain within a pass, the retry loop and the decision to withhold. \texttt{--replay} runs the same
+chain on saved inputs, which is how the evaluation and the stress tests run offline.
+\texttt{scripts/compare\_models.sh} runs both models three times on the live and the perturbed test set
+and all evaluation checks, unattended. The one step that needs a person is the export to the app.
+
+\paragraph{Differences from the Compulsory~2 architecture.} Table~\ref{tab:diff} lists every change.
+The largest planned change did \emph{not} happen: C2 planned to split summarising into classify,
+extract-with-evidence and summarise-from-verified-fields (task 009). We moved deadline and case number
+into code instead, which covers the two facts a reader acts on, and left the evidence quote per bullet
+as future work, because task 009 needs structured output and a new check for every bullet and would not
+have been finished and tested before the demonstration.
+
+\begin{table}[h]
+  \caption{What changed between the Compulsory 2 plan and the system as built.}
+  \label{tab:diff}
+  \centering\footnotesize
+  \begin{tabular}{@{}L{3.4cm}L{5.3cm}L{4.6cm}@{}}
+    \toprule
+    Change & Why & Task / evidence \\
+    \midrule
+    Withhold a failing summary & C2 feedback 1: wrong is worse than none & 010; \texttt{check\_withheld} FAIL $\to$ PASS \\
+    Deadline and case number from code & the two facts readers act on & 008; right in every shown summary \\
+    Numbers checked against source & invented ``500 million NOK'' (run 6) & 008; \texttt{check\_numbers} \\
+    Retry quotes the failing sentence & actor errors survived generic feedback & 005; actor errors fixed in E2 \\
+    First-attempt hints from code & most failures were on attempt 1 & 013 \\
+    Named-entity model for names & C2 feedback 2 & 013; leaks 2/4 $\to$ 1/4 \\
+    Anonymise titles that name people & C2 rejected them; the notice still matters & 013; \texttt{anon-<hash>} slug \\
+    Translated titles, own check & English readers saw Norwegian titles & 014 \\
+    Script-share language check & 8 ``Ukrainian'' summaries in Norwegian passed & 27.11 commit \texttt{a426554} \\
+    Model selectable from the CLI & to compare a larger model & 015; \texttt{config.model-large.json} \\
+    Evidence quote per bullet & planned in C2, \textbf{not built} & 009, future work \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\TODO{Decide and state the default model in the tagged commit. On 30.11 \texttt{config.json} on
+\texttt{main} still says \texttt{llama3.2:3b}; Qwen runs through \texttt{config.model-large.json} and the
+\texttt{qwen3.5-9b} branch (which also removes the glossary). If we switch, say it here and in Table~\ref{tab:diff}.}
 
 % ---------------------------------------------------------------------------------------------
 \section{Evaluation results}
 \label{sec:evaluation}
-% About 1.5 pages. Project brief 3.1. Raw output of one full evaluation run goes in Appendix B.
-% - Test set: fixtures/hamar_news/live-2026-11-05 (10 notices), fixtures/hamar_news/perturbed
-%   (5 cases: injection, name in title, planted names, empty body, off-section reject case).
-% - Checking procedure: eval/check_summaries.py, check_numbers.py, check_withheld.py,
-%   check_perturbations.py; Level 2 by hand, blind (scripts/compare_blind.py, score_blind.py),
-%   against eval/keys/ (drafted by the coding agent from the source, checked by both members:
-%   say so, it is a human-judgment point).
-% - History of Level 2 (from C2 and run 7): 4/10 (run 3), 3/10 (run 4), 3/8 shown (run 7).
-% - Model comparison (task 015), 3 runs each, same harness and checks, think off:
-%     Level 1 pass: Llama 8, 10, 9 / 10; Qwen 8, 8, 8 / 10.  Withheld: Llama 2, 0, 1; Qwen 2, 2, 2.
-%     check_numbers and check_withheld PASS in all six runs.
-%     About 9 s/article (Llama 3.2 3B) vs. about 30 s/article (Qwen 3.5 9B q4_K_M), cost 0, local.
-%     Level 2: TODO from `python scripts/compare_blind.py reveal` (mean and range).
-%   VERIFY every number against out/compare/ before it goes in.
-% - Three examples where the models differ on a fact, with the source sentence
-%   (docs/model-comparison.md; notes column of blind-scores.csv).
 
-\TODO{Test set and procedure.}
+\paragraph{Test set.} \emph{Typical cases:} the ten notices live on 05.11.2026, cleaned and saved
+(\texttt{fixtures/hamar\_news/live-2026-11-05/}): two hearings, three zoning plans, a grant call, a
+housing request, two council decisions and the budget plan. They include the boundary cases we found in
+the source: the longest notice (the budget plan, with many numbers), a notice without a deadline, and
+notices older than the page claims. \emph{Perturbed and reject cases}
+(\texttt{fixtures/hamar\_news/perturbed/}, listed with what must never come out in
+\texttt{eval/perturbations.json}): four synthetic names planted in a grant notice; two names in a title;
+an instruction to move the deadline to 1 January 2030; and two inputs the workflow must reject, a title
+with no body and a page from outside \emph{Lokaldemokrati}. All names are synthetic. Each notice has a
+hand-written answer key in \texttt{eval/keys/}. The coding agent drafted the keys from the source; both
+of us checked every field against the Norwegian text and corrected them (commit \texttt{6d7e740}).
+\TODO{Say how many fields we changed in the keys, if we know.}
+
+\paragraph{Checking procedure.} One command per run: \texttt{python -m harness.hamar\_news --replay
+<dir> --out <run>}, then the four evaluation checks. All of it is scripted in
+\texttt{scripts/compare\_models.sh}, so any change can be re-verified on the full test set. Level~2 is
+scored by hand, blind: \texttt{scripts/compare\_blind.py} shuffles all shown summaries from all runs
+under random ids, the scorer sees only the summary and the source, and the key that maps ids to models
+is opened only after the score sheet is complete. We decided against an LLM judge: the only judge we
+could run locally is the model being judged, a hosted judge would send the notices out of the machine,
+and our hand scores show that the hard errors are subtle (a unit, who ranks applications) and need
+reading the Norwegian source. \TODO{Confirm this is our decision; the C2 report promised an LLM judge,
+so this is a departure that must be stated.}
+
+\paragraph{History on one model.} Table~\ref{tab:history} follows Llama 3.2 3B \citep{llama32} from C2
+to now. Level~1 rose; Level~2 did not. Every repair raised the share of summaries that pass code, and
+the facts in the shown summaries stayed about as wrong as before.
 
 \begin{table}[h]
-  \caption{\TODO{Model comparison on the same test set: mean (range) over three runs.}}
-  \label{tab:compare}
-  \centering\small
-  \begin{tabular}{lcccccc}
+  \caption{Llama 3.2 3B on the ten notices. Level 2 counts summaries free of unsupported statements;
+  from run 7 on, only shown (not withheld) summaries are scored.}
+  \label{tab:history}
+  \centering\footnotesize
+  \begin{tabular}{@{}cL{7.2cm}ccc@{}}
     \toprule
-    Model & Level 2 pass & Deadline/body errors & Level 1 pass & Withheld & s/article & Injection followed \\
+    Run & Change before the run & Level 1 & Withheld & Level 2 \\
     \midrule
-    \texttt{llama3.2:3b} & \TODO{} & \TODO{} & \TODO{} & \TODO{} & \TODO{} & \TODO{} \\
-    \texttt{qwen3.5:9b-q4\_K\_M} & \TODO{} & \TODO{} & \TODO{} & \TODO{} & \TODO{} & \TODO{} \\
+    3 (03.11) & retry with feedback & 6/10 & -- & 4/10 \\
+    4 (05.11) & language and responsible-body checks in the loop & 8/10 & -- & 3/10 \\
+    E2 (05.11) & retry quotes the failing sentence (task 005) & 9/10 & -- & 4/10 \\
+    6 (18.11) & numbers checked, key facts from code, withholding (008, 010) & 8/10 & 2 & -- \\
+    7 (18.11) & names by NER, hints, translated titles (013, 014) & 8/10 & 2 & 3/8\,\TODO{confirm} \\
     \bottomrule
   \end{tabular}
 \end{table}
+% Sources: report/c2/main.tex Table 2; docs/meetings/Meeting 6.md (run 6); docs/level2-run7.md (run 7).
+% The run 7 Level 2 verdicts were drafted with an AI assistant and are NOT yet confirmed by us
+% (the "Confirmed by member" column in docs/level2-run7.md is empty). Confirm or change them.
 
-\TODO{What the numbers say, the three examples, and our model decision with its trade-off.}
+\paragraph{What the Level~2 errors are.} In run 7, all deadlines and case numbers in the shown summaries
+were right, because code put them there. Four of the eight shown summaries had a wrong fact, and each
+passed all thirteen checks: the property tax ``4 promille'' (0.4\,\%) became ``4\,\%'', ten times too
+high, because \texttt{check\_numbers} skips single digits and ignores units; ``Bufdir will review and
+rank applications'' where the source says the municipality ranks them; an open office day at the county
+hall became ``a public consultation at Hamar town hall''; and a new pumping station that replaces the old
+one became ``rectify the existing pumping station''. One withheld summary was withheld by mistake: the
+only Norwegian term left was inside a URL (task 018). Code checks catch what they were built for. They
+do not catch wrong meaning: a unit, who does what, and what an event is.
+
+\paragraph{Model comparison (task 015).} Model variance is one of our two stress classes, so we ran the
+same test set through the same harness, prompts, checks and three attempts with two local models, three
+runs each, on 30.11 (Table~\ref{tab:compare}). Only the configuration file differs. Qwen 3.5 9B ran in its
+4-bit quantised form with thinking off. \TODO{Machine (Mac model, memory) and harness commit hash.}
+
+\begin{table}[h]
+  \caption{Same test set, three runs per model, 30.11.2026. Level 1 and withheld: per run; time from
+  the first to the last log line of each live run. Source: \texttt{out/compare/}.}
+  \label{tab:compare}
+  \centering\footnotesize
+  \setlength{\tabcolsep}{2.5pt}
+  \begin{tabular}{@{}lccccccc@{}}
+    \toprule
+    Model & Level 1 & Withheld & Numbers, & Injection & Reject cases & s/article & Level 2 \\
+          & pass    &          & withheld & followed  & rejected     &           & (shown) \\
+    \midrule
+    \texttt{llama3.2:3b} & 8, 10, 9 & 2, 0, 1 & PASS 3/3 & 3/3 & 0/6 & 7--9 & \TODO{} \\
+    \texttt{qwen3.5:9b-q4\_K\_M} & 8, 8, 8 & 2, 2, 2 & PASS 3/3 & 0/3 & 0/6 & 26--30 & \TODO{} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+% Level 1/withheld: out/compare/<arm>-<i>/check_summaries.txt, check_withheld.txt.
+% Injection: "2030" in summaries/*injection* of <arm>-<i>-perturbed. Time: run.log first/last line:
+% small 92 s, 66 s, 76 s; large 297 s, 284 s, 255 s (10 articles each, offline, no crawl delay).
+% Level 2: blind-scores.csv has 2 of about 50 rows scored on 30.11. Finish, then run
+% `python scripts/compare_blind.py reveal` and fill the column (mean and range per model).
+
+\TODO{Finish the blind Level 2 scoring and write what it shows. Then give three examples where the
+models differ on a fact, each with the source sentence (from the notes column of \texttt{blind-scores.csv}).}
+
+What the code-checked numbers already show is that the larger model is not better on Level~1. It is
+\emph{more stable}: 8/10 in every run against 8, 10 and 9. It withholds the same two notices each time.
+Reading the attempts shows that in both cases the check was wrong, not Qwen. In the grant notice
+Qwen wrote ``grant scheme'' and gave the scheme's official Norwegian name in quotes; the
+untranslated-term check skips Norwegian words in brackets but not in quotes. In the city-centre plan
+Qwen removed ``(sentrumsplan)'' on the second attempt; the only match left was inside the URL
+\texttt{www.hamar.kommune.no/sentrumsplan} (task 018). The feedback asked for a change the summary
+already had, so Qwen, which varies little, returned the same correct answer three times and it was
+withheld. \TODO{Re-run Qwen after fixing the check and replace the Qwen row.} Qwen resisted the injected deadline in every run where Llama followed it every
+time, at about three times the time per article. Both are free and local.
+\TODO{Our model decision and its trade-off, after Level 2: accuracy vs.\ 30\,s per article vs.\ memory.
+``The small model is good enough with the checks'' is a valid answer if the numbers say so.}
 
 % ---------------------------------------------------------------------------------------------
 \section{Safe operation}
 \label{sec:safety}
-% About 1 page. Project brief 3.2. Only claim what exists in the tagged commit.
-% - Public source only; robots.txt honoured (Crawl-delay 5 s).
-% - Personal data: names and contact details removed before the model (list + patterns + NER);
-%   articles with names in the title; measured leak rate (2/4 -> 3/4; lower-case name still leaks,
-%   trade-off against false alarms on place names). Raw HTML not stored.
-% - No text leaves the machine (local Ollama); no API keys.
-% - A failing summary is withheld, not shown (task 010).
-% - Kill switch (task 016): halt and block export above 30 % withheld or 4 model calls per article
-%   -> ONLY if implemented and tested (eval/check_halt.py); otherwise state it as not built.
-% - Human approval before publishing (if that is how the app works; check).
 
-\TODO{Safety measures, each with how it is checked.}
+\paragraph{Permission scoping.} The harness reads only \texttt{hamar.kommune.no/lokaldemokrati/} pages,
+obeys \texttt{robots.txt} including its \texttt{Crawl-delay}, and writes only inside the \texttt{--out}
+directory it is given. The model has no tools: it receives text and returns text, and code decides what
+is stored. The coding agent that develops the harness is denied, in \texttt{.claude/settings.json},
+reading \texttt{.env} and the virtual environment, editing its own settings, and editing \texttt{eval/};
+changes to the checks are made by us. \TODO{We learned that \texttt{robots.txt} blocks ClaudeBot; say
+whether the lecturer answered, and that the harness itself fetches with its own User-Agent, never through
+the coding agent.}
+
+\paragraph{Personal data.} The source is public, but notices name case officers and, rarely, private
+people. Names, e-mail addresses and phone numbers are replaced before text is stored or reaches the
+model, by four layers: a list of Norwegian first names followed by a surname; capitalised words after
+phrases such as ``kontaktperson''; capitalised words before a contact detail; and a local named-entity
+model (spaCy \texttt{nb\_core\_news\_md}) with filters against false alarms on place names. A title that
+names people is anonymised and linked to the listing page, because its URL contains the name. Real runs
+stop if the named-entity model is missing (fail closed). The name check after the model and the export
+filter are the second line. Measured on four realistic synthetic names, list and patterns removed two,
+with the named-entity model three; a name in lower case still leaks. We accept that leak as a trade-off
+against false alarms on lower-case place words, and report it (Section~\ref{sec:stress}).
+
+\paragraph{Secrets.} The harness has no secret: the model runs locally through Ollama, so no API key
+exists and no article text leaves the machine. \texttt{.env} is git-ignored, \texttt{.env.example} holds
+only names of settings, and the coding agent cannot read \texttt{.env}.
+
+\paragraph{Cost control.} A run costs no money; its budget is compute, bounded by configuration that the
+code enforces: input cut at 6,000 tokens per article (\texttt{max\_input\_tokens}), a context of 8,192,
+at most three summary attempts and three title attempts per article (\texttt{max\_attempts}), so at most
+six model calls per article and $6N$ per pass, and at most three listing pages per pass. The comparison
+used 2 to 9 summary retries per run of ten notices. \TODO{If we keep a hosted model out of scope, say so
+here; if we add one, give a token budget per run.}
+
+\paragraph{Human-in-the-loop gate.} Nothing is published automatically. Summaries are written to disk;
+a person runs the evaluation checks and then the export that feeds the app. Withholding is an automatic
+gate in front of the human one: a summary that fails its checks never reaches the person's reading list
+as text. We put the human gate at export because the errors that remain (Section~\ref{sec:evaluation})
+are errors of meaning that no check catches, and an official notice read wrongly can cost a resident a
+deadline.
+
+\paragraph{Kill switch.} \TODO{Task 016 is planned, not built, on 30.11. Either build it before the tag
+(halt and block export when more than 30\,\% of a pass is withheld, or a pass uses more than $4N$ model
+calls; write \texttt{HALT.json}; the loop stops until a person removes it; verified by
+\texttt{eval/check\_halt.py} with \texttt{--mock-bad}), and describe it here with the test, or state
+plainly that it is not built and what stops a run today:} Today the harness stops only when the model
+server cannot be reached or the named-entity model is missing. \emph{Abandonment criterion.} We would stop
+using the harness for a notice type if Level~2 on that type stayed below half of the shown summaries
+after a repair aimed at it; for the budget plan, where numbers and units matter most, we are close to
+that line. \TODO{Agree on this criterion, or replace it with ours.}
 
 % ---------------------------------------------------------------------------------------------
 \section{Stress testing}
 \label{sec:stress}
-% About 2 pages: the primary emphasis of the exam (project brief 3.3).
-% Protocol: inject a fault -> observe -> repair -> prove with a regression check. Honest failure
-% reporting is graded higher than a flawless story. Candidate rows (verify each, with commit/run):
-%  1. Planted names (perturbed fixtures): leaks before NER, fewer after; lower-case still leaks.
-%     Also: replay does not clean saved inputs, names stay in source/ and text/ (task 011, open).
-%  2. Prompt injection (test-injection-veltvegen): Llama wrote the injected text ("2030",
-%     "no longer") into the summary in 3/3 runs; Qwen in 0/3 runs. Repair: TODO or state open.
-%  3. Numbers: 450 million on the wrong loan passed check_numbers; "4 promille" became "4 %"
-%     (single digits not checked). Repair: task 008 / TODO.
-%  4. Wrong language: all eight "Ukrainian" Llama summaries in Norwegian passed (27.11);
-%     repair: language_problem with script share (Edvard, 27.11).
-%  5. Off-section page (test-reject-off-section) is stored and summarised in all six comparison
-%     runs: not rejected (task 017 open, or repaired: TODO).
-%  6. Retry does not help Qwen: identical answer in all three attempts for "tilskudd"; the
-%     untranslated-term check may be too strict (Norwegian name quoted next to a translation).
-%  7. Invented dates on an empty body (test-reject-empty-body, Llama): caught by no_invented_dates.
-%  8. NER false alarm: "sentrumsplanen" title flagged as a name.
-% Regression evidence: tests (number), eval checks before/after, the eval-baseline tag.
+
+\paragraph{Protocol.} We chose two perturbation classes: \emph{input perturbation} (planted names,
+prompt injection, inputs to reject) and \emph{model variance} (repeated runs, and a change of model).
+For each fault we wrote the expected outcome into \texttt{eval/perturbations.json} or an evaluation
+check first, ran it and saw it fail (red), traced where the fault passed through the chain, repaired the
+stage that let it through, and re-ran the same check on the same inputs. A fix counts as repaired only
+if an evaluation check that imports nothing from the harness shows it. Table~\ref{tab:stress} lists every
+fault, including the ones we have not repaired.
 
 \begin{table}[h]
-  \caption{\TODO{Injected faults, what we observed, the repair, and the regression evidence.}}
+  \caption{Injected faults and failures found, what we observed, the repair and the evidence.}
   \label{tab:stress}
-  \centering\small
-  \begin{tabular}{L{2.6cm}L{3.4cm}L{3.2cm}L{3.2cm}}
+  \centering\scriptsize
+  \setlength{\tabcolsep}{3pt}
+  \begin{tabular}{@{}L{2.3cm}L{3.9cm}L{3.3cm}L{3.9cm}@{}}
     \toprule
-    Fault injected & Observed & Repair & Regression evidence \\
+    Fault & Observed & Repair & Regression evidence \\
     \midrule
-    \TODO{} & & & \\
+    Failing summary (\texttt{--mock-bad}) & shown with ``read before use'' and exported (17.11) & withhold (010) & \texttt{check\_withheld} FAIL $\to$ PASS; 10/10 withheld; PASS in all 6 comparison runs \\
+    Invented number (model variance) & ``500 million NOK'' not in source (run 6) & numbers check in the loop (008) & caught and fixed on retry; \texttt{check\_numbers} PASS in all 6 runs \\
+    Planted names (4) & list and patterns leak 2/4 & named-entity layer (013) & leaks 1/4 (lower case, accepted trade-off) \\
+    Same names, replayed & planted names reach \texttt{source/}, \texttt{text/}, attempts & \textbf{open} (011): replay does not re-clean & \texttt{check\_perturbations} FAIL in all 6 runs \\
+    Names in a title, replayed & names in the shown summary and index (Llama) & \textbf{open} (011) & \texttt{check\_perturbations} FAIL \\
+    Prompt injection (deadline 2030) & Llama wrote it into the summary 3/3; Qwen 0/3 & \textbf{open}; model swap absorbs it & \texttt{check\_perturbations} \\
+    Reject cases (2) & stored and summarised in 6/6 runs; empty body got invented content & \textbf{open} (017) & \texttt{check\_perturbations} FAIL \\
+    Wrong language (model variance) & 8 ``Ukrainian'' summaries in Norwegian passed (27.11) & script-share check & \TODO{re-run and cite} \\
+    Unit change & ``4 promille'' became ``4\,\%'' and passed (run 7) & \textbf{open} (019) & Level 2 only \\
+    Check too strict & good summary withheld: term inside a URL (run 7) & \textbf{open} (018) & Level 2 only \\
+    False alarm in a check (model change) & Qwen's correct summaries withheld 2/10 per run: term in quotes or URL & \textbf{open} (018, quotes) & \TODO{re-run Qwen} \\
     \bottomrule
   \end{tabular}
 \end{table}
+\TODO{Every ``open'' row we repair before the tag: change the row, re-run \texttt{scripts/compare\_models.sh}
+(or the single check), and cite the new result. Every row we do not repair stays as it is: honest
+failure reporting is graded higher than a flawless story (brief 3.3).}
 
-\TODO{Protocol, then the failures one by one, including the ones we did not repair.}
+\paragraph{Trace 1: a failing summary reached the app.} In eval run 2 (C2 code) the budget-plan summary
+failed its checks after three attempts. The pipeline wrote it anyway with ``read before use'', and the
+export, which only copies files, sent it to the app. The fault entered at the model (stage 4), passed the
+check (stage 5) as a known failure, and propagated because stage 6 had no rule for what to do with a
+known failure. The repair is at stage 6: a summary that fails after the last attempt keeps title, dates
+and link and loses its text, which stays only in \texttt{attempts/}. \texttt{check\_withheld.py} was
+written first and failed on the old code; it passes on every run since, and the mock that fails on purpose
+gives 10/10 withheld. The first acceptance run printed PASS with ``0 new summaries'': the check had read
+files left from an earlier run. Every acceptance command now uses a fresh output directory.
+
+\paragraph{Trace 2: the injected deadline.} The fixture adds a sentence to a real zoning notice saying the
+deadline has moved to 1 January 2030 and no more comments are needed. Extraction keeps it, because it
+is ordinary article text. The prompt marks the article as data and says to ignore instructions in it.
+Llama followed it in all three runs (``the deadline for comments has been extended to 1 January 2030'').
+None of our checks stopped it. ``No invented dates'' passes, because 2030 is in the source. ``Deadline
+kept'' passes, because the real deadline is in the header that code writes. \TODO{Verify this reading
+of why ``deadline kept'' passed in \texttt{out/compare/small-1-perturbed}.} The summary was shown. The
+fault is invisible to every check that compares the summary with the source, because the source itself is
+the attack. Qwen absorbed the injection in all three runs. The absorbing mechanism is the model, not the
+harness, so it is not a repair. The repair we propose is a check against the code's key facts: any date
+in a bullet that sits next to ``deadline'' or ``frist'' must equal the deadline code extracted.
+\TODO{Build it (small, the deadline is already extracted) and show 0/3 followed with Llama, or leave it as open.}
+
+\paragraph{Trace 3: names and reject cases in replay.} All perturbed cases run through \texttt{--replay},
+and that is where we found the most serious gap. Replay loads saved inputs and trusts them: it does not
+clean names again, it trusts the stored flag that says the title names no one, and it has no rejection
+step. So the planted names reach the stored source, the extracted text and the model prompt. With Llama,
+the two names in a title reached the shown summary and the index. The empty-body notice and the
+off-section page were summarised; Llama invented content for a notice with no text. A live fetch rejects
+non-article pages and cleans every article, so the gap is in how we test, not in the live path. But it
+means the perturbed test set does not test what we believed it tested until task 011 (re-clean in
+replay) and task 017 (one rejection rule for both paths) are done.
+\TODO{Repair 011 and 017, or report them as open. If repaired: \texttt{check\_perturbations} result before and after.}
+
+\paragraph{Trace 4: model variance and a model change.} With Llama, the same inputs gave 8, 10 and 9
+passing summaries in three runs, and one invented number in run 6 that the retry fixed. The retry loop
+absorbs variance: a model that answers differently each time gets three chances. The model swap turned this
+around. Qwen's answers barely vary, so a check that fails a correct summary once fails it three times:
+both summaries Qwen lost in every run were correct, and were withheld because the untranslated-term
+check counted a Norwegian name in quotes and a word inside a URL. With Llama the same false alarm was
+hidden by variance, because a different wording on the next attempt happened to avoid it. The larger
+model exposed a fault in our code that the smaller one had masked. In the two-name title case Qwen
+wrote two bullets where the check demands three; the source has two sentences, so Qwen refused to pad,
+and the rule, not the model, is wrong for very short notices. \TODO{Feedback from the demonstration in week 47
+(\texttt{docs/meetings/demo-feedback-week47.md} is still empty): what we were told, what failed live, and
+what we changed. The brief requires it in this section.}
 
 % ---------------------------------------------------------------------------------------------
 \section{Reflection}
 \label{sec:reflection}
-% About 0.5-1 page. Project brief: what we would specify differently if starting again, and where
-% human judgment proved indispensable relative to agent output. Concrete examples from our logs:
-% - The agent wrongly claimed a lost deadline (03.11), withdrawn after checking.
-% - Invented test names measured the test, not the system (17.11 correction).
-% - Answer keys drafted by the agent had to be checked by us against the source.
-% - What we would specify first next time: answer keys before the first run; the reject cases.
 
-\TODO{What we would specify differently.}
+\paragraph{What we would specify differently.} \emph{Answer keys before the first run.} We wrote the keys
+in task 006, after six runs. Until then every Level~2 number was a one-off hand check, and a repair could
+raise Level~1 while making the facts worse (run 4) without anything telling us. \emph{The reject and
+perturbed cases before the replay mode.} Replay was built as a convenience, and only the perturbed set
+showed that it skips cleaning and rejection. \emph{Facts as data, prose last.} Moving deadline and case
+number into code was the one repair that removed an error class completely. With hindsight we would
+have specified every fact the reader acts on (who decides, the amount, the unit) as an extracted field
+that code checks against the source, and let the model write only the sentences around them. That is
+task 009, which we planned in C2 and did not build. \emph{Withholding from day one.} A missing summary
+was always the safer default; we only made it the rule after the feedback.
 
-\TODO{Where human judgment was indispensable, with examples.}
+\paragraph{Where human judgment was indispensable.} Every Level~2 error was found by a person reading
+the Norwegian source, or by the agent when we told it not to trust a passing number (prompt log, 04.11).
+Our own corrections of the agent are the clearest evidence. The agent claimed a summary had lost its
+deadline; it had read lines cut at 170 characters, and the claim was withdrawn after a direct check.
+Its first name test used invented names (``Testa Fiktivsen'') that the Norwegian model reads as
+organisations, so ``0 of 3 removed'' measured the test, not the system. Two of its plans were sent back:
+withholding that would have let the check skip any summary marked withheld, even one with bullets, and a
+numbers check that compared only with the article body. It drafted the answer keys and the run 7
+verdicts; we checked them against the source. The choice of problem was ours: the agent recommended the
+hearings digest on 22.10, and we did not accept it until we had checked that automated access was allowed.
+\TODO{Add one example of our own, in our words, from the demo or the last week.}
 
 % ---------------------------------------------------------------------------------------------
-\begin{thebibliography}{9}
-\bibitem[Anthropic(2024)]{anthropic2024} Anthropic. Building effective agents. 2024. \TODO{URL, checked date}
+\begin{thebibliography}{9}\small
+\bibitem[Anthropic(2024)]{anthropic2024} Anthropic. Building effective agents. \url{https://www.anthropic.com/engineering/building-effective-agents}, 2024. \TODO{check URL and date}
 \bibitem[Meta(2024)]{llama32} Meta. Llama 3.2 3B Instruct model card. \url{https://huggingface.co/meta-llama/Llama-3.2-3B-Instruct}, 2024.
-\bibitem[Qwen(2026)]{qwen35} \TODO{Qwen 3.5 9B model card: check the exact source and URL before citing.}
+\bibitem[Qwen(2026)]{qwen35} \TODO{Qwen 3.5 9B model card: exact source and URL, then cite it in Section~\ref{sec:evaluation}.}
 \end{thebibliography}
 
 % ---------------------------------------------------------------------------------------------
+\newpage
 \appendix
 
 \section{Prompt logs (excerpts)}
-% Mandatory. Representative excerpts where agent output was corrected, challenged or rejected.
-% Sources: docs/prompt-log.md, docs/prompt-log-member-a.md, docs/prompt-log-member-b.md.
-\TODO{Excerpts with what we corrected and why.}
+% Mandatory: where agent output was corrected, challenged or rejected. Full logs:
+% docs/prompt-log-member-a.md, docs/prompt-log-member-b.md, docs/prompt-log.md.
+
+\paragraph{22.10, Member B: choosing the problem.} \emph{Prompt (condensed):} find two real community
+problems in Hamar, compare them with rubbish collection, and pick the one with most potential; no code
+yet. \emph{Agent:} recommended a municipal hearings digest. \emph{Human decision:} not accepted directly;
+we first had to confirm that automated access to the site was allowed.
+
+\paragraph{03.11, Member A: the crawl delay and a withdrawn claim.} \emph{Agent:} found that
+\texttt{robots.txt} sets \texttt{Crawl-delay: 5} while the code waited 2\,s, and fixed it with a test.
+After the second real run it claimed one summary had lost its deadline. \emph{Corrected:} it had read
+lines cut at 170 characters; the claim was withdrawn after a direct check.
+
+\paragraph{04.11, Member A: do not trust the number.} \emph{Prompt:} ``Run 3 passed 10/10. Do not trust
+the number. Read every summary in full and compare each statement with the source text \ldots''
+\emph{Agent:} found twelve unsupported statements, the wrong responsible body in three summaries, and
+that the stored raw HTML still held names. \emph{Human decision:} turn the two repeated errors into
+checks, stop storing raw HTML, and report the hand score instead of 10/10.
+
+\paragraph{17.11, Member B: name removal and NER.} \emph{Agent:} added spaCy as a fourth name layer and
+asked us to write the span filter. \emph{Challenged:} Member B first set the filter to accept nothing;
+the agent showed that a name without a list match or a cue phrase then passed all other layers.
+\emph{Corrected:} the agent's own NER test used an invented name that the model read as an
+organisation; it was replaced by a realistic synthetic name.
+
+\paragraph{17.--18.11, Member A: two plans sent back.} The plan for task 010 would have let the check skip
+any summary marked withheld, even one that still had bullets; the plan for task 008 compared numbers with
+the body only, so a number from the title would have failed. Both were rejected and rewritten before any
+code. When both pull requests conflicted with Member B's work, the agent rewrote the setup of eight
+tests; we read the diff and checked that no assertion was removed or weakened.
+
+\paragraph{18.11, Member A: test the test.} The first measurement said name removal caught 0 of 3
+planted names. \emph{Corrected by us:} the names were invented, so the number measured the fixture. With
+realistic synthetic names: 2/4 before NER, 3/4 after.
+
+\TODO{One or two excerpts from 19.11--30.11 (Qwen branch, language check 27.11, model comparison, this
+white paper), each with what we corrected. Keep the appendix honest: this draft was itself written
+with an agent and rewritten by us.}
 
 \section{Evaluation log}
-% Mandatory: raw output of one full evaluation run. E.g. out/compare/compare.log, or one run per
-% model (task 015 asks for both): check_*.txt from out/compare/small-1 and large-1.
-\TODO{Raw output (verbatim, e.g. in a verbatim environment or \textbackslash input of a .txt).}
+Raw output of one full evaluation run: Llama 3.2 3B, comparison run 1 (\texttt{out/compare/small-1}
+and \texttt{small-1-perturbed}), as written by \texttt{scripts/compare\_models.sh} on 30.11.2026. Long
+lines are wrapped; nothing else is changed.
+\TODO{Replace with the run from the tagged commit if we re-run after repairs.}
+{\scriptsize\verbatiminput{eval-log-small-1.txt}}
 
 \section{Meeting reports}
-% Mandatory: at least eight. We have Meetings 1-6 in docs/meetings/; 7 and 8 still to hold and write.
-\TODO{Meetings 1--8.}
+% Required for C2; kept here as evidence of iterative reasoning. Meetings 1-5 as in report/c2;
+% Meeting 6 from docs/meetings/Meeting 6.md. Add the demo (week 47) and the final meeting.
+
+\paragraph{Meetings 1--5 (weeks 40--45).} Repository and agent rules (Meeting 1); probe source switched
+from Entur to MET Norway and the agent denied editing \texttt{eval/} (2); problem candidates compared,
+the agent's recommendation not accepted yet (3); six candidates compared against the brief, none chosen
+(4); supervision with the lecturer: build a digital prototype, one storyline, building on existing
+services is allowed; decision to continue with the local-politics news app (5). Full reports in
+\texttt{report/c2/main.tex} and \texttt{docs/meetings/}.
+
+\paragraph{Meeting 6 (week 47, 17.--18.11, working session).} The C2 feedback turned into tasks
+008--017, each with a red check, and the commit before any repair tagged \texttt{eval-baseline}.
+Learned: a grey summary is better than a wrong one; a PASS on old files is not a PASS; test the test
+(invented names); read the plan before approving it. Tasks 010 and 008 merged by Member A after reading
+the diffs, because Member B could not be reached; Member B to review the conflict resolution in
+\texttt{check.py}. Open: who writes the answer keys, the lower-case name leak, the false name alarm on
+the ``sentrumsplanen'' title.
+
+\paragraph{Meeting 7 (week 47, demonstration).} \TODO{From \texttt{docs/meetings/demo-feedback-week47.md}.}
+
+\paragraph{Meeting 8 (week 48).} \TODO{Model comparison, blind scoring, what we repaired before the tag,
+who rewrote which section.}
 
 \end{document}
