@@ -206,3 +206,31 @@ def test_mock_bad_replay_withholds_every_summary(tmp_path):
         attempts = sorted((store.attempts_dir / slug).glob("attempt-*.md"))
         assert len(attempts) == 3 and "29.12.2031" in attempts[-1].read_text(encoding="utf-8")
     assert "[withheld]" in (store.summaries_dir / "INDEX.md").read_text(encoding="utf-8")
+
+
+# --- Task 011: replay cleans saved inputs like a live fetch ---------------------------------
+
+def test_replay_removes_planted_names_and_anonymises_title(tmp_path):
+    """A saved input is not trusted: names in its text are removed, and a title that names people
+    is anonymised even when the file says names_in_title is false. Synthetic names only."""
+    import json
+    from harness.hamar_news.pipeline import run_replay
+    from harness.hamar_news.store import Store
+    from harness.hamar_news.summarise import MockSummariser
+    src = tmp_path / "in"
+    src.mkdir()
+    (src / "test-name-in-title.json").write_text(json.dumps({
+        "url": "https://www.hamar.kommune.no/lokaldemokrati/test-name-in-title",
+        "slug": "test-name-in-title",
+        "title": "Marte Lien og Jonas Dahl tildeles Hamars innbyggerpris",
+        "lead": "Spørsmål kan rettes til Ingrid Haugen på e-post ingrid@example.no.",
+        "body": "Prisen deles ut på kommunestyrets møte i desember 2026.",
+        "published": "2026-10-16T20:38:10+02:00", "modified": "2026-10-16T20:38:10+02:00",
+        "expires": "2026-11-18T23:59:59+01:00", "names_in_title": False}), encoding="utf-8")
+    out = tmp_path / "out"
+    config = {"language": "English", "max_input_tokens": 6000, "max_attempts": 3}
+    run_replay(config, src, MockSummariser(), Store(out, mock=True))
+    written = "\n".join(p.read_text(encoding="utf-8") for p in out.rglob("*") if p.is_file())
+    for name in ("Marte Lien", "Jonas Dahl", "Ingrid Haugen", "ingrid@example.no", "Lien", "Dahl"):
+        assert name not in written, name
+    assert not (out / "source" / "test-name-in-title.json").exists()  # stored under anon-<hash>

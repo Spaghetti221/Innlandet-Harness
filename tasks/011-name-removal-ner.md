@@ -1,6 +1,6 @@
 # Task 011: Replay cleans like a live fetch; measure name removal
 
-> Status: **planned**. Answers C2 feedback 2 ("Name removal relies on a list of names and
+> Status: **done 30.11.2026** (Member A, with a coding agent; to be reviewed by Member B). Answers C2 feedback 2 ("Name removal relies on a list of names and
 > simple patterns") together with task 013, which added the NER layer.
 
 ## Goal
@@ -11,7 +11,7 @@ and patterns catch and what NER adds.
 
 ## Context
 
-- Task 013 (Edvard, 17.11) added spaCy NER to `names.py`, with `accept_ner_span` filters
+- Task 013 (Member B, 17.11) added spaCy NER to `names.py`, with `accept_ner_span` filters
   against false alarms (no lowercase words, single words only if a known first name), and
   anonymises articles whose title names people (`anon-<hash>` slug).
 - Gap: `run_replay` loads saved JSON through `load_saved_article` and never cleans again, and
@@ -52,3 +52,14 @@ and patterns catch and what NER adds.
 ## Out of scope
 
 Names inside attached PDFs (not fetched). State as a limitation.
+
+## Done (30.11)
+
+- `extract.clean_article` is the one cleaning function; `extract_article` (live) and
+  `extract.clean_saved_article` (replay) both call it. A saved `names_in_title: true` is kept; a
+  saved `false` cannot switch the check off.
+- Red first: `test_replay_removes_planted_names_and_anonymises_title` failed on the old code
+  (`'Marte Lien'` in the saved source) and passes now; 135 tests pass.
+- `check_perturbations.py` on the mock replay: only the lower-case name and the two reject cases
+  (task 017) are left. Table and decision: `docs/name-removal.md`.
+- Still to do: the real-model re-run on the Mac (`scripts/compare_models.sh`).
