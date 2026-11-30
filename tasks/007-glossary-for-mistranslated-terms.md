@@ -1,6 +1,10 @@
 # Task 007: Glossary terms for the mistranslations found by hand
 
-> Status: **planned** (member A or B).
+> Status: **partly done**. The glossary is in `harness/hamar_news/prompts/glossary_en.md` and in
+> the prompt, and a Level 1 check fails a summary that leaves a glossary term untranslated
+> (`untranslated_problems`, commit 2446fe3; check 12 in SPEC.md). Not built: the `glossary_terms`
+> check that fails a *known wrong translation* ("fueling station" for fjernkjøleanlegg). Status line
+> updated 30.11 in the pre-exam audit.
 
 ## Goal
 

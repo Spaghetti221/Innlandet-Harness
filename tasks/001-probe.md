@@ -1,5 +1,9 @@
 # Task 001: Probe one public source
 
+> Status: **done** (commit 38ed2aa). Re-checked 30.11 in the pre-exam audit: `harness/probe.py
+> --offline` and `eval/check_probe.py` PASS. `scripts/check.sh` does not finish: its last step calls
+> `eval/check_summary.py`, which is not in the repository (see the audit).
+
 ## Goal
 
 `harness/probe.py` fetches the MET Norway weather forecast for Hamar and writes it to `out/probe.json`.

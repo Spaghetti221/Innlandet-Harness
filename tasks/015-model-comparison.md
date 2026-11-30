@@ -1,6 +1,7 @@
 # Task 015: Model comparison: same test set, Llama 3.2 3B vs. a larger model
 
-> Status: **planned**, last task. An experiment, not a repair: does a larger model raise factual
+> Status: **in progress**: config, scripts and three runs per model done (`out/compare`, 30.11);
+> blind Level 2 scoring and `docs/model-comparison.md` not done. Last task. An experiment, not a repair: does a larger model raise factual
 > accuracy, and what does it cost? Answers C2 feedback 1 from the model side.
 
 ## Goal

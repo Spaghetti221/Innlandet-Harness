@@ -1,6 +1,7 @@
 # Task 010: Withhold a summary that still fails, instead of "read before use"
 
-> Status: **planned**. Smallest task; answers C2 feedback 1 directly: "an incorrect summary
+> Status: **done** (commit 148134e; `eval/check_withheld.py` PASS on every run since). Status line
+> updated 30.11 in the pre-exam audit. Smallest task; answers C2 feedback 1 directly: "an incorrect summary
 > can be worse than having no announcement at all."
 
 ## Goal

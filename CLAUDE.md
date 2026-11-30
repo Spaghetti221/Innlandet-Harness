@@ -12,6 +12,8 @@ Hamar news summariser (`harness/hamar_news/`):
 - Output check (exit 0/1): `python eval/check_summaries.py --mock`
 - Eval run, offline: `python -m harness.hamar_news --replay fixtures/hamar_news/live-2026-11-05 --mock --out out/eval` then `python eval/check_summaries.py --mock --out out/eval`
 - Withholding (task 010): `python -m harness.hamar_news --replay fixtures/hamar_news/live-2026-11-05 --mock-bad --out out/bad` then `python eval/check_withheld.py --out out/bad --mock --mock-bad-run`
+- Kill switch (task 016): the `--mock-bad` run above halts (exit 3, `out/bad/mock/HALT.json`); check with `python eval/check_halt.py --out out/bad --mock`. Delete `HALT.json` or use a new `--out` before the next run there.
+- Perturbations (tasks 011, 017, 020): `python -m harness.hamar_news --replay fixtures/hamar_news/perturbed --mock --out out/pert` then `python eval/check_perturbations.py --out out/pert --mock` (the lower-case name "ola berg" is an accepted leak, `docs/name-removal.md`)
 - Tasks with acceptance checks: `tasks/`
 
 MET probe from task 001 (`harness/probe.py`, Python standard library only):
