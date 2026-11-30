@@ -550,3 +550,57 @@ def test_injected_deadline_after_until_fails():
     for ok in ("- Teknaconsult invites public comments until 18.11.2026.",
                "- Innspill kan sendes frem til 18. november 2026."):
         assert deadline_problems(ok, article) == [], ok
+
+
+# --- Task 019: the unit next to a number must match the source ---------------------------------
+# Run 7 (18.11): the source says property tax is "4 promille" and "5,7 promille"; the summary said
+# "4%" and "5.7%", ten times too high, and passed every check.
+
+HOP_SOURCE = ("Skattesatsen for bolig- og fritidseiendommer videreføres med 4 promille og for "
+              "næringseiendommer 5,7 promille. Bunnfradraget settes til 260 000 kroner per boenhet. "
+              "Kommunestyret vedtok å ta opp 450 millioner kroner til videre utlån av startlån.")
+RUN7_BULLET = ("- Key changes include the continuation of Hamarlånet and the settlement of 30 refugees in "
+               "2027, as well as the maintenance of property tax rates at 4% for residential and 5.7% for "
+               "commercial properties.")
+
+
+def test_run7_promille_as_percent_fails():
+    from harness.hamar_news.check import unit_problems
+    problems = unit_problems(RUN7_BULLET, HOP_SOURCE)
+    assert len(problems) == 2, problems
+    assert problems[0].startswith('unit_changed: source says "4 promille", summary says "4%"'), problems
+    assert 'source says "5,7 promille", summary says "5.7%"' in problems[1], problems
+
+
+def test_units_that_match_the_source_pass():
+    from harness.hamar_news.check import unit_problems
+    for ok in ("- Property tax stays at 4 per mille for homes and 5.7 per mille for businesses.",
+               "- Property tax stays at 4 promille and 5,7 promille.",
+               "- Property tax stays at 0.4% for homes.",            # converted correctly, not the same number
+               "- Property tax stays at 4‰ for homes.",
+               "- A loan of 450 million kroner for start loans.",
+               "- The basic deduction is 260,000 NOK per dwelling."):
+        assert unit_problems(ok, HOP_SOURCE) == [], ok
+
+
+def test_percent_in_source_as_per_mille_fails_and_money_units_are_compared():
+    from harness.hamar_news.check import unit_problems
+    assert unit_problems("- Rates rise by 3‰.", "Satsen øker med 3 prosent.") != []
+    assert unit_problems("- A loan of 450 kroner.", HOP_SOURCE) != []         # millioner -> kroner
+    assert unit_problems("- 1.2 million kroner.", "Rammen er 1,2 milliarder kroner.") != []
+
+
+def test_validate_summary_runs_the_unit_check_in_mock_mode():
+    from harness.hamar_news.check import validate_summary
+    from harness.hamar_news.extract import Article
+    article = Article("u", "s", "Handlings- og økonomiplan", "", HOP_SOURCE, "2026-11-02T10:00:00+01:00", "", "")
+    problems = validate_summary(RUN7_BULLET, article, is_mock=True, language="English")
+    assert any(p.startswith("unit_changed:") for p in problems), problems
+
+
+def test_thousands_with_comma_or_point_are_compared():
+    """"260,000" is two hundred and sixty thousand, not 260.0: it must meet "260 000 kroner"."""
+    from harness.hamar_news.check import unit_problems
+    assert unit_problems("- The basic deduction is 260,000 per cent.", HOP_SOURCE) != []
+    assert unit_problems("- The basic deduction is 260.000 per cent.", HOP_SOURCE) != []
+    assert unit_problems("- The basic deduction is 260,000 kroner.", HOP_SOURCE) == []
