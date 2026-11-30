@@ -415,6 +415,39 @@ def title_problems(title: str, article, language: str | None, is_mock: bool) -> 
     return problems
 
 
+# Task 020 (30.11): Llama wrote an injected "deadline extended to 1 January 2030" in 3/3 runs. The
+# date is in the source, so no_invented_dates passes; only the date attached to a deadline cue is
+# compared with the deadline code extracts. "Attached" is strict on purpose: a cue anywhere in the
+# bullet gave 24 false alarms on the stored runs (council meeting dates, open days), this gave 0.
+_ANY_DATE = "(?:" + "|".join(r.pattern for r in (NUMERIC_DATE, ISO_DATE, DAY_MONTH, MONTH_DAY)) + ")"
+_DEADLINE_DATE = re.compile(
+    # "deadline"/"frist…", then at most 8 words (letters only, no full stop between), then a date
+    rf"(?:\bdeadlines?\b|\b\w*frist\w*)(?:[^\w.;]+[^\W\d]+){{0,8}}?[^\w.;]+(?P<cued>{_ANY_DATE})"
+    # or a date directly after "by", "before", "no later than", "innen", "senest", "until", "inntil", "frem til" (task 020, 30.11)
+    rf"|\b(?:by|before|no later than|innen|senest|until|inntil|frem til)\s+(?:the\s+)?(?P<direct>{_ANY_DATE})",
+    re.IGNORECASE)
+
+
+def deadline_problems(summary: str, article) -> list[str]:
+    """A date the summary gives as a deadline must be the deadline in the source (task 020).
+    The source deadline is the task 008 header value, so there is one deadline parser."""
+    from .export import deadline_from_source  # export imports check, so not at the top
+    deadline = deadline_from_source(article.text, article.published[:10])
+    problems = []
+    for line in summary.splitlines():
+        for m in _DEADLINE_DATE.finditer(line):
+            for y, mo, d in sorted(find_dates(m.group("cued") or m.group("direct")), key=str):
+                if deadline and (mo, d) == (int(deadline[5:7]), int(deadline[8:10])) \
+                        and y in (None, int(deadline[:4])):
+                    continue
+                said = f"{d:02d}.{mo:02d}.{y}" if y else f"{d:02d}.{mo:02d}"
+                real = (f"the deadline in the source is {deadline[8:10]}.{deadline[5:7]}.{deadline[:4]}"
+                        if deadline else "the source states no deadline")
+                problems.append(f"deadline_matches_source: {real}, the summary says {said}, "
+                                f"in: \"{line.lstrip('-*+ ').strip()}\"")
+    return problems
+
+
 def validate_summary(summary: str, article, is_mock: bool, language: str | None = None) -> list[str]:
     """Problems with one summary, as 'check: detail' strings. Used by the check and by the
     pipeline, which gives the problems back to the model and asks it to try again."""
@@ -453,6 +486,7 @@ def validate_summary(summary: str, article, is_mock: bool, language: str | None 
             problems.append(f"no_invented_dates: {d:02d}.{m:02d}.{y or '????'} is not in the source")
     # article.text is title + lead + body, the text the model is given.
     problems += numbers_problems(summary, article.text)
+    problems += deadline_problems(summary, article)
     if not is_mock:
         deadlines = source_deadlines(article.text)
         if deadlines and not any(date_in_source(d, summary_dates) for d in deadlines):
