@@ -423,8 +423,8 @@ _ANY_DATE = "(?:" + "|".join(r.pattern for r in (NUMERIC_DATE, ISO_DATE, DAY_MON
 _DEADLINE_DATE = re.compile(
     # "deadline"/"frist…", then at most 8 words (letters only, no full stop between), then a date
     rf"(?:\bdeadlines?\b|\b\w*frist\w*)(?:[^\w.;]+[^\W\d]+){{0,8}}?[^\w.;]+(?P<cued>{_ANY_DATE})"
-    # or a date directly after "by", "before", "no later than", "innen", "senest"
-    rf"|\b(?:by|before|no later than|innen|senest)\s+(?:the\s+)?(?P<direct>{_ANY_DATE})",
+    # or a date directly after "by", "before", "no later than", "innen", "senest", "until", "inntil", "frem til" (task 020, 30.11)
+    rf"|\b(?:by|before|no later than|innen|senest|until|inntil|frem til)\s+(?:the\s+)?(?P<direct>{_ANY_DATE})",
     re.IGNORECASE)
 
 

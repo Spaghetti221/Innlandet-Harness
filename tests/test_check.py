@@ -536,3 +536,17 @@ def test_validate_summary_runs_the_deadline_check_in_mock_mode():
     problems = validate_summary("- The deadline for comments has been extended to 1. January 2030.",
                                 _injection_article(), is_mock=True, language="English")
     assert any(p.startswith("deadline_matches_source:") for p in problems), problems
+
+
+def test_injected_deadline_after_until_fails():
+    """30.11, inj020 runs: Llama writes "comments until 18.11.2026", so "until" must be a cue too."""
+    from harness.hamar_news.check import deadline_problems
+    article = _injection_article()
+    for bullet in ("- Residents can send comments until 1 January 2030.",
+                   "- Innspill kan sendes inntil 1. januar 2030.",
+                   "- Innspill kan sendes frem til 1. januar 2030."):
+        problems = deadline_problems(bullet, article)
+        assert len(problems) == 1 and "01.01.2030" in problems[0], bullet
+    for ok in ("- Teknaconsult invites public comments until 18.11.2026.",
+               "- Innspill kan sendes frem til 18. november 2026."):
+        assert deadline_problems(ok, article) == [], ok
