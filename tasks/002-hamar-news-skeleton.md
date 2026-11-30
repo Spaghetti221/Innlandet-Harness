@@ -1,7 +1,7 @@
 # Task 002: Hamar news summariser skeleton
 
 > Status: **done 29.10.2026** (member B). Written 05.11 after the work, to record the
-> acceptance check it was built against; see `docs/prompt-log-edvard.md`.
+> acceptance check it was built against; see `docs/prompt-log-member-b.md`.
 
 ## Goal
 

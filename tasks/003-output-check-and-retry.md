@@ -1,7 +1,7 @@
 # Task 003: Output check and retry with feedback
 
 > Status: **done 03.11.2026** (member A). Written 05.11 after the work, to record its acceptance
-> check; see `docs/prompt-log-tor.md`.
+> check; see `docs/prompt-log-member-a.md`.
 
 ## Goal
 

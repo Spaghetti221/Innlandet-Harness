@@ -1,6 +1,6 @@
 # Task 013: First-attempt hints, anonymised articles, named-entity layer
 
-> Status: **implemented 17.11, real-model acceptance run pending** (Edvard).
+> Status: **implemented 17.11, real-model acceptance run pending** (Member B).
 
 ## Goal
 

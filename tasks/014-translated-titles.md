@@ -1,6 +1,6 @@
 # Task 014: Translated article titles
 
-> Status: **implemented 17.11, real-model acceptance run pending** (Edvard).
+> Status: **implemented 17.11, real-model acceptance run pending** (Member B).
 
 ## Goal
 
