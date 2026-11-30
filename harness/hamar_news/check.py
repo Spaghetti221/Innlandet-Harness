@@ -150,6 +150,50 @@ def numbers_problems(summary: str, source_text: str) -> list[str]:
     return problems
 
 
+# Task 019 (30.11): run 7 turned "4 promille" into "4%", ten times too high, and passed every check;
+# Llama did it in the shown summary in 3/3 comparison runs. A number followed by a unit is compared
+# with the same number in the source, single digits too. Units outside the task's list (milliard,
+# per thousand, mill., mrd.) only make it stricter; 0 false alarms on the stored runs.
+UNIT_CLASS = {
+    "%": "per cent", "per cent": "per cent", "percent": "per cent", "prosent": "per cent",
+    "promille": "per mille", "‰": "per mille", "per mille": "per mille", "per thousand": "per mille",
+    "kroner": "kroner", "kr": "kroner", "nok": "kroner",
+    "million": "million", "millions": "million", "millioner": "million", "mill.": "million", "mill": "million",
+    "milliard": "billion", "milliarder": "billion", "billion": "billion", "billions": "billion",
+    "mrd.": "billion", "mrd": "billion",
+}
+_UNIT = "|".join(re.escape(u) for u in sorted(UNIT_CLASS, key=len, reverse=True))
+# Thousands first: groups of exactly three digits after a space, comma or point ("260 000", "260,000").
+NUMBER_UNIT = re.compile(rf"(?<![\d.,])(\d{{1,3}}(?:[ \u00a0.,]\d{{3}})+(?!\d)|\d+(?:[.,]\d+)?)\s?({_UNIT})(?![\wæøå])",
+                         re.IGNORECASE)
+
+
+def _number_key(n: str) -> str:
+    """"5,7" and "5.7" are the same number; "260 000", "260,000" and "260000" too."""
+    if re.fullmatch(r"\d{1,3}(?:[ \u00a0.,]\d{3})+", n):
+        return re.sub(r"\D", "", n)
+    n = n.replace(",", ".")
+    return n.rstrip("0").rstrip(".") if "." in n else n
+
+
+def unit_problems(summary: str, source_text: str) -> list[str]:
+    """A number the summary gives with a unit must have the same kind of unit wherever the source
+    gives that number a unit (task 019). A number the source writes without a unit is not compared."""
+    in_source: dict[str, dict[str, str]] = {}  # number -> unit class -> as the source writes it
+    for n, u in NUMBER_UNIT.findall(_norm_numbers(source_text)):
+        in_source.setdefault(_number_key(n), {}).setdefault(UNIT_CLASS[u.lower()], f"{n} {u}")
+    problems = []
+    for line in summary.splitlines():
+        for m in NUMBER_UNIT.finditer(_norm_numbers(line)):
+            classes = in_source.get(_number_key(m.group(1)))
+            if classes and UNIT_CLASS[m.group(2).lower()] not in classes:
+                said = next(iter(classes.values()))
+                sentence = scrub_person_names(line.lstrip("-*+ \t").strip())
+                problems.append(f"unit_changed: source says \"{said}\", summary says \"{m.group(0)}\", "
+                                f"in: \"{sentence}\"")
+    return problems
+
+
 CASE_NUMBER = re.compile(r"\b(?:saksnummer|saksnr\.?|arkivsak(?:snummer)?|sak)\b[\s.:]*[\"“”«»']?\s*"
                          r"(\d{1,4}/\d{1,6})\b", re.IGNORECASE)
 
@@ -486,6 +530,7 @@ def validate_summary(summary: str, article, is_mock: bool, language: str | None 
             problems.append(f"no_invented_dates: {d:02d}.{m:02d}.{y or '????'} is not in the source")
     # article.text is title + lead + body, the text the model is given.
     problems += numbers_problems(summary, article.text)
+    problems += unit_problems(summary, article.text)
     problems += deadline_problems(summary, article)
     if not is_mock:
         deadlines = source_deadlines(article.text)
