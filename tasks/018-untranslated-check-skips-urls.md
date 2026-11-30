@@ -1,6 +1,7 @@
 # Task 018: The untranslated-word check skips URLs and e-mail addresses
 
-> Status: **planned**. Found in run 7 (18.11.2026), see `docs/level2-run7.md`.
+> Status: **done 30.11.2026** (Member A, with a coding agent; to be reviewed by Member B).
+> Found in run 7 (18.11.2026), see `docs/level2-run7.md`; widened 30.11 after the model comparison.
 
 ## Goal
 
@@ -32,3 +33,29 @@ summary is not withheld because it links to the source.
 - Replay of `fixtures/hamar_news/live-2026-11-05` with the real model: `ny-sentrumsplan-er-vedtatt`
   is no longer withheld only because of the URL (record the result in the PR).
 - `python -m pytest` passes.
+
+## Widened 30.11 (model comparison, task 015)
+
+Reading Qwen 3.5 9B's attempts in `out/compare/large-*` showed that both summaries it lost in
+every run were correct and withheld by this check, not by the model:
+
+- `ny-sentrumsplan-er-vedtatt`: from attempt 2 the only "sentrumsplan" left was in
+  `www.hamar.kommune.no/sentrumsplan` (the case this task was written for).
+- `tilskudd-til-inkludering-av-barn-og-unge-2027`: "The grant scheme "tilskudd til inkludering av
+  barn og unge" …" — the official name in quotes, next to the English term.
+
+Qwen varies little between attempts, so a false alarm on attempt 1 repeats on 2 and 3; Llama's
+rewording sometimes avoided it by chance.
+
+Done:
+- The check reads the text without brackets (as before), links, e-mail addresses and quotes
+  (`"…"`, `«…»`, `“…”`). A quote that does not close on its line is not removed.
+- The failure message quotes the sentence the term is in, so the model knows where to change it
+  (same idea as task 005).
+- Red first: three new tests in `tests/test_check.py` failed before the change; 137 tests pass after.
+- Re-checked offline on the stored attempts in `out/compare/`: the two correct Qwen summaries now
+  pass; the remaining failures are real Norwegian left in prose ("via Bufdirs søknadsportal for
+  tilskudd", "bestemmelse", "saksnummer").
+
+Still to do: re-run `scripts/compare_models.sh` on the Mac and record the new Level 1 and withheld
+numbers here and in the white paper.
