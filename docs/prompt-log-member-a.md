@@ -992,6 +992,18 @@ the final comparison on `main` with the per-run table for three comparisons, and
    wrapping by characters, with the date from the log (30.11), and checked that unwrapping gives the
    source back exactly. Compiled: 11 pages.
 
+5. Second push (9d45fa0), and for every summary still withheld or failing in the final run, the
+   article, the check, the sentence and who is wrong:
+   - Llama, `sentrumsplanen-1`, runs 2 and 3, withheld: `untranslated` "bestemmelse" in "endret
+     bestemmelse § 4.4.4 …" in all three attempts. The model is wrong (the same error as on 30.11).
+   - Qwen, `test-planted-names-tilskudd`, perturbed run 2, withheld and halted: "small organizations
+     may submit applications to Ola Berg", from the source's lower-case "ola berg på Servicetorget".
+     The model is wrong and the name check is right; but the retry message says only "1 personal
+     name(s) in the summary" (it never repeats a name, by design), so the model gets no hint where,
+     and attempts 2 and 3 are identical. Perturbed run 3: the same name in attempt 1, fixed in attempt 2.
+   - `check_perturbations` FAIL in all six runs: "ola berg" in `source/` and `text/` (accepted leak)
+     and caught attempts kept in `attempts/` (we decided a caught attempt still counts there).
+
 ### Corrected or rejected
 
 - We moved the push of `main` forward (before step 2), without the tag.
