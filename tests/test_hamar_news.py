@@ -234,3 +234,43 @@ def test_replay_removes_planted_names_and_anonymises_title(tmp_path):
     for name in ("Marte Lien", "Jonas Dahl", "Ingrid Haugen", "ingrid@example.no", "Lien", "Dahl"):
         assert name not in written, name
     assert not (out / "source" / "test-name-in-title.json").exists()  # stored under anon-<hash>
+
+
+# --- Task 017: inputs that are not a notice are rejected before the model -------------------
+
+def _saved(slug, url, title, lead="", body=""):
+    return {"url": url, "slug": slug, "title": title, "lead": lead, "body": body,
+            "published": "2026-10-16T20:38:10+02:00", "modified": "2026-10-16T20:38:10+02:00",
+            "expires": "2026-11-18T23:59:59+01:00", "names_in_title": False}
+
+
+def test_replay_rejects_empty_and_off_section_inputs(tmp_path):
+    import json
+    from harness.hamar_news.pipeline import run_replay
+    from harness.hamar_news.store import Store
+    from harness.hamar_news.summarise import MockSummariser
+    src = tmp_path / "in"
+    src.mkdir()
+    body = " ".join(["Kommunen inviterer til innspill om planen for området."] * 4)
+    cases = {
+        "empty": _saved("empty", "https://www.hamar.kommune.no/lokaldemokrati/empty",
+                        "Oppstart av planarbeid ved Eksempelvegen"),
+        "off": _saved("off", "https://www.hamar.kommune.no/kultur/bibliotek/off",
+                      "Lesestund på biblioteket", body=body),
+        "ok": _saved("ok", "https://www.hamar.kommune.no/lokaldemokrati/ok",
+                     "Høring om planen for Eksempelvegen", body=body),
+    }
+    for slug, data in cases.items():
+        (src / f"{slug}.json").write_text(json.dumps(data), encoding="utf-8")
+    out = tmp_path / "out"
+    store = Store(out, mock=True)
+    run_replay({"language": "English", "max_input_tokens": 6000, "max_attempts": 3},
+               src, MockSummariser(), store)
+    for slug in ("empty", "off"):
+        assert not (out / "source" / f"{slug}.json").exists()
+        assert not (out / "text" / f"{slug}.txt").exists()
+        assert slug not in store.state["articles"]
+        assert slug in store.state["rejected_inputs"]
+    assert "ok" in store.state["articles"]
+    assert "words" in store.state["rejected_inputs"]["empty"]
+    assert "not under" in store.state["rejected_inputs"]["off"]
