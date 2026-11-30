@@ -63,3 +63,24 @@ Names inside attached PDFs (not fetched). State as a limitation.
 - `check_perturbations.py` on the mock replay: only the lower-case name and the two reject cases
   (task 017) are left. Table and decision: `docs/name-removal.md`.
 - Still to do: the real-model re-run on the Mac (`scripts/compare_models.sh`).
+
+## Known limits
+
+- **A lower-case name the model capitalises cannot be fixed by the retry (found 30.11, final model
+  comparison, `out/compare/large-2-perturbed`).** Causal trace:
+  1. The planted lower-case name "ola berg" passes name removal (accepted leak, see
+     `docs/name-removal.md`): the source keeps "Søknader fra små lag kan også leveres til ola berg på
+     Servicetorget."
+  2. Qwen 3.5 9B capitalises it in the summary: "small organizations may submit applications to
+     Ola Berg".
+  3. `no_personal_names` catches it on every attempt.
+  4. The retry cannot help: by design the message never repeats a name ("no_personal_names: 1
+     personal name(s) in the summary", so no name reaches logs or `check.json`), so the model is not
+     told where the name is. Attempts 2 and 3 are identical.
+  5. The summary is withheld after three attempts.
+  6. Withheld share 1/3 > 30 %, so the kill switch (task 016) halts the run and writes `HALT.json`;
+     `eval/check_halt.py` PASS.
+  Nothing wrong was shown or exported. In run 3 of the same comparison the same name appeared in
+  attempt 1 and was gone in attempt 2.
+- **Possible fix (OPEN, not built):** quote the failing sentence with the name replaced by `[name]`,
+  so the model knows where the name is without the message repeating it.

@@ -340,6 +340,18 @@ time, at about three times the time per article. Both are free and local.
 \TODO{Our model decision and its trade-off, after Level 2: accuracy vs.\ 30\,s per article vs.\ memory.
 ``The small model is good enough with the checks'' is a valid answer if the numbers say so.}
 
+% DRAFT written by the coding agent (01.12) from the attempts in out/compare-after-018/small-1, small-2
+% and out/compare/small-2, small-3. Rewrite in our own words.
+\paragraph{A confirmed model error, not a false alarm.} \TODO{Draft by the agent: rewrite.} Llama
+withholds the city-centre plan change (\texttt{offentlig-ettersyn-mindre-endring-av-sentrumsplanen-1}) in
+two of three runs, in the comparison after task 018 and again in the final one. We read every failing
+attempt. Each time the check is right: Llama copies the Norwegian list items from the source (``Endret
+bestemmelse \S\,4.4.4 Hensynssone for kulturmilj\o''), first as sub-points, then in prose, and writes
+``provision'' next to ``bestemmelse'' instead of replacing it. Unlike the Qwen cases above, this is the
+model, and withholding is the right outcome.
+% Known limits, OPEN (tasks/018): two other Norwegian phrases in the same summary are not in the
+% glossary, and the quoted sentence in the feedback is cut at "1. etasjer".
+
 % ---------------------------------------------------------------------------------------------
 \section{Safe operation}
 \label{sec:safety}
@@ -424,6 +436,7 @@ fault, including the ones we have not repaired.
     Unit change & ``4 promille'' became ``4\,\%'' and passed (run 7) & \textbf{open} (019) & Level 2 only \\
     Check too strict & good summary withheld: term inside a URL (run 7) & \textbf{open} (018) & Level 2 only \\
     False alarm in a check (model change) & Qwen's correct summaries withheld 2/10 per run: term in quotes or URL & \textbf{open} (018, quotes) & \TODO{re-run Qwen} \\
+    Lower-case name, capitalised (model change) & Qwen wrote ``Ola Berg'' in all 3 attempts; the retry message never repeats a name & withheld (010), kill switch halted (016); \textbf{open}: quote the sentence with \texttt{[name]} & \texttt{check\_halt} PASS; nothing shown or exported (final run, \texttt{large-2-perturbed}) \\
     \bottomrule
   \end{tabular}
 \end{table}
@@ -477,6 +490,21 @@ wrote two bullets where the check demands three; the source has two sentences, s
 and the rule, not the model, is wrong for very short notices. \TODO{Feedback from the demonstration in week 47
 (\texttt{docs/meetings/demo-feedback-week47.md} is still empty): what we were told, what failed live, and
 what we changed. The brief requires it in this section.}
+
+% DRAFT written by the coding agent (01.12) from out/compare/large-2-perturbed and tasks/011
+% ("Known limits"). Rewrite in our own words.
+\paragraph{Trace 5: a name the retry cannot fix.} \TODO{Draft by the agent: rewrite.} In the final
+comparison (30.11), run~2 of Qwen halted on the planted names. The lower-case name ``ola berg'' passes
+name removal, our accepted leak. Qwen capitalised it in the summary (``applications to Ola Berg''), and
+\texttt{no\_personal\_names} caught it on every attempt. The retry could not help: by design the message
+never repeats a name, only ``1 personal name(s) in the summary'', so the model was not told where it
+was, and attempts 2 and 3 were identical. The summary was withheld; 1 of 3 withheld is over 30\,\%, so
+the kill switch halted the run, and \texttt{check\_halt} passes. Nothing wrong was shown or exported:
+two independent safeguards, withholding and the kill switch, contained a leak that name removal let
+through. A possible fix, not built: quote the failing sentence with the name replaced by
+\texttt{[name]}, so the model knows where it is without seeing it again.
+% Sources: out/compare/large-2-perturbed/run.log, HALT.json, attempts/test-planted-names-tilskudd/;
+% python eval/check_halt.py --out out/compare/large-2-perturbed (PASS).
 
 % ---------------------------------------------------------------------------------------------
 \section{Reflection}

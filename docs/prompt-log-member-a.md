@@ -1004,9 +1004,16 @@ the final comparison on `main` with the per-run table for three comparisons, and
    - `check_perturbations` FAIL in all six runs: "ola berg" in `source/` and `text/` (accepted leak)
      and caught attempts kept in `attempts/` (we decided a caught attempt still counts there).
 
+6. On our request: the Qwen halt written as a full causal trace in tasks/011 ("Known limits"),
+   with the possible fix (quote the sentence with `[name]`) as OPEN, not built; a row in Table 5 and
+   a "Trace 5" paragraph in Section 5; the Llama "bestemmelse" withholding as a confirmed model error
+   in Section 3. Both paragraphs are marked `\TODO{Draft by the agent: rewrite.}` with their source
+   files in a comment. Compiled (11 pages), committed, pushed.
+
 ### Corrected or rejected
 
 - We moved the push of `main` forward (before step 2), without the tag.
+- We decided the Qwen name halt goes into the white paper as a limit, with the fix left OPEN.
 
 ---
 
