@@ -89,3 +89,7 @@ still writes "4%" first every time; the check is what fixes it. The unit is now 
 - "1,200" is read as one thousand two hundred, not 1.2 (Norwegian decimal comma); none in the
   stored runs.
 - A number that is right but attached to the wrong thing is still task 009.
+- **OPEN: "promille" shown in English summaries.** After the retry, Llama's HØP summary says
+  "4 promille" in 3/3 runs (`out/llama019-1..3`), as Qwen does. It is right, not ten times wrong,
+  but it is a Norwegian word in an English summary; the untranslated check does not flag it (not in
+  the glossary). Left as it is, 30.11 (our decision).

@@ -59,3 +59,18 @@ Done:
 
 Still to do: re-run `scripts/compare_models.sh` on the Mac and record the new Level 1 and withheld
 numbers here and in the white paper.
+
+## Known limits (OPEN, not fixed)
+
+Found 30.11 reading Llama's withheld `offentlig-ettersyn-mindre-endring-av-sentrumsplanen-1` in
+`out/compare/small-1` and `small-2` (all six failing attempts were the model's error, not this check's):
+
+- **Glossary gaps.** "Bevaringshensyn på eiendommen Briskebyvegen 8d" and "innskrenket sone med krav
+  til aktive 1. etasjer" are Norwegian left in English prose, but neither term is in the glossary,
+  so the check does not see them. It only fails the summary because of "bestemmelse".
+- **Truncated feedback quote.** The sentence quoted back to the model is cut at "1. etasjer", which
+  is read as a sentence end, so the model is shown "etasjer, and an endret bestemmelse § 4.4.4 …".
+  The term is still in the quote; whether a full quote would help Llama is untested.
+- **Fact error the checks do not see (Level 2).** `small-2` says the case documents "can be accessed
+  at the municipal council meeting"; the source only says "Se saksdokumenter og protokoll (sak
+  37/2026), kommunestyremøte" (see the documents and minutes of the council meeting).
