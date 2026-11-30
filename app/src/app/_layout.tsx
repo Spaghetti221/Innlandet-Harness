@@ -27,8 +27,11 @@ const useLastResponse = isWeb ? () => null : Notifications.useLastNotificationRe
 
 export default function RootLayout() {
   const colorScheme = useColorScheme();
+  // The colours in theme.ts are fixed light colours on web, so a dark header over light cards
+  // looked broken. Use the light theme on web; phones still follow the system setting.
+  const dark = !isWeb && colorScheme === 'dark';
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
+    <ThemeProvider value={dark ? DarkTheme : DefaultTheme}>
       <LanguageProvider>
         <AppStack />
       </LanguageProvider>
