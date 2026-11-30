@@ -1,6 +1,6 @@
 # Task 017: Reject inputs that are not a notice, also in replay
 
-> Status: **planned**. Exam section 3.1: the test set needs "at least one case the workflow is
+> Status: **done 30.11.2026** (Member A, with a coding agent; to be reviewed by Member B). Exam section 3.1: the test set needs "at least one case the workflow is
 > expected to reject".
 
 ## Goal
@@ -36,3 +36,17 @@ any text reaches the model, in replay as well as in a live fetch, and the reason
 - After: no reject failures from `eval/check_perturbations.py`; the log names both inputs and why.
 - The ten saved notices in `live-2026-11-05/` are all still summarised (`eval/check_summaries.py`).
 - `python -m pytest` passes.
+
+## Done (30.11)
+
+- `extract.reject_reason`: the URL must be under the Lokaldemokrati listing (anonymised articles
+  link to the listing page, so they pass), and title, lead and body together need at least 20
+  words. `pipeline._rejected` calls it in the live fetch and in replay, before `save_source`.
+- A rejected input is logged with the reason and recorded in `state.json` under
+  `rejected_inputs` (slug and reason only), so it is not retried every pass.
+- Red first: `test_replay_rejects_empty_and_off_section_inputs` failed on the old code; 136 tests
+  pass. Mock replay: both reject fixtures rejected; `check_perturbations.py` now fails only on the
+  accepted lower-case name (`docs/name-removal.md`); live replay 10/10, `--mock-bad` 10/10 withheld.
+- Not changed: the 3–6 bullet rule. The title-names fixture has three short sentences (23 words);
+  Qwen wrote two bullets instead of padding and was withheld. `eval/check_summaries.py` enforces 3–6
+  too, so changing it is our decision, not the agent's (CLAUDE.md: never edit `eval/` without asking).

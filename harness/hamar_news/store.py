@@ -53,6 +53,7 @@ class Store:
         # An article whose title names people is stored under a hashed slug (anonymous_slug).
         # "rejected" holds hashes from runs before 17.11, when such articles were refused.
         return (slug in self.state["articles"] or slug in self.state.get("skipped", [])
+                or slug in self.state.get("rejected_inputs", {})
                 or anonymous_slug(slug) in self.state["articles"]
                 or digest(slug) in self.state.get("rejected", []))
 
@@ -61,6 +62,12 @@ class Store:
     def mark_skipped(self, slug: str) -> None:
         """Remember pages that turned out not to be articles, so they are not refetched."""
         self.state.setdefault("skipped", []).append(slug)
+        self._save_state()
+
+    def mark_rejected(self, slug: str, reason: str) -> None:
+        """Remember an input that is not a notice (task 017), with the reason, so it is not
+        retried every pass. Nothing else about it is stored."""
+        self.state.setdefault("rejected_inputs", {})[slug] = reason
         self._save_state()
 
     def save_source(self, article: Article) -> Path:

@@ -143,3 +143,17 @@ def clean_saved_article(data: dict) -> Article:
     a = load_saved_article(dict(data))
     return clean_article(a.url, a.slug, a.title, a.lead, a.body, a.published, a.modified,
                          a.expires, names_in_title=a.names_in_title)
+
+
+MIN_WORDS = 20
+
+
+def reject_reason(article: Article) -> str | None:
+    """Why an input is not a notice we can summarise, or None if it is (task 017). Used by the
+    live fetch and by replay, before anything is stored or sent to the model."""
+    if not (article.url.startswith(LISTING_URL)):
+        return f"not under {LISTING_URL}: {article.url}"
+    words = len(article.text.split())
+    if words < MIN_WORDS:
+        return f"only {words} words of title, lead and body (at least {MIN_WORDS} needed)"
+    return None

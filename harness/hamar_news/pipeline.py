@@ -9,7 +9,7 @@ from pathlib import Path
 import requests
 
 from .check import clean_title, source_actors, title_problems, validate_summary
-from .extract import Article, clean_saved_article, extract_article
+from .extract import Article, clean_saved_article, extract_article, reject_reason
 from .fetch import discover_articles, slug_of
 from .store import Store
 from .summarise import build_hints, needs_title_translation, truncate
@@ -39,6 +39,8 @@ def run_once(config: dict, fetcher, summariser, store: Store) -> list[Path]:
         if article.names_in_title:
             # Names are replaced in title and text, and the slug is hashed (see extract_article).
             log.info("Anonymised article %s: its title named people", article.slug)
+        if _rejected(article, store):
+            continue
         try:
             path = process_article(article, config, summariser, store)
         except requests.ConnectionError as exc:
@@ -49,6 +51,16 @@ def run_once(config: dict, fetcher, summariser, store: Store) -> list[Path]:
 
     store.write_index()
     return written
+
+
+def _rejected(article: Article, store: Store) -> bool:
+    """Reject an input that is not a notice before anything is stored or sent to the model."""
+    reason = reject_reason(article)
+    if reason is None:
+        return False
+    log.info("Rejected %s: %s", article.slug, reason)
+    store.mark_rejected(article.slug, reason)
+    return True
 
 
 def process_article(article: Article, config: dict, summariser, store: Store) -> Path | None:
@@ -87,7 +99,7 @@ def run_replay(config: dict, source_dir: Path, summariser, store: Store) -> list
         article = clean_saved_article(json.loads(f.read_text(encoding="utf-8")))
         if article.names_in_title:
             log.info("Anonymised article %s: its title named people", article.slug)
-        if store.is_done(article.slug):
+        if store.is_done(article.slug) or _rejected(article, store):
             continue
         try:
             path = process_article(article, config, summariser, store)
