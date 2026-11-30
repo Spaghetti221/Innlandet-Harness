@@ -17,7 +17,7 @@ Hamar news summariser (`harness/hamar_news/`):
 - Tasks with acceptance checks: `tasks/`
 
 MET probe from task 001 (`harness/probe.py`, Python standard library only):
-- `scripts/check.sh` — probe → `eval/check_probe.py` → summarise with `claude -p` (writes only to `out/`) → `eval/check_summary.py`
+- `scripts/check.sh` — probe → `eval/check_probe.py` (prints PASS/FAIL)
 - `scripts/check.sh --offline` — same, reading `fixtures/met_hamar.json`
 
 ## Rules

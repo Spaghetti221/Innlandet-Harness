@@ -1,8 +1,10 @@
 # Task 001: Probe one public source
 
 > Status: **done** (commit 38ed2aa). Re-checked 30.11 in the pre-exam audit: `harness/probe.py
-> --offline` and `eval/check_probe.py` PASS. `scripts/check.sh` does not finish: its last step calls
-> `eval/check_summary.py`, which is not in the repository (see the audit).
+> --offline` and `eval/check_probe.py` PASS. `scripts/check.sh` runs the probe and `eval/check_probe.py`
+> (`scripts/check.sh --offline` for the saved response). Its old last steps (a `claude -p` summary
+> and `eval/check_summary.py`, which was never in the repository) were removed 30.11, so the script
+> finishes.
 
 ## Goal
 
