@@ -9,7 +9,7 @@ from pathlib import Path
 import requests
 
 from .check import clean_title, source_actors, title_problems, validate_summary
-from .extract import Article, extract_article, load_saved_article
+from .extract import Article, clean_saved_article, extract_article
 from .fetch import discover_articles, slug_of
 from .store import Store
 from .summarise import build_hints, needs_title_translation, truncate
@@ -83,7 +83,10 @@ def run_replay(config: dict, source_dir: Path, summariser, store: Store) -> list
         raise FileNotFoundError(f"no saved inputs (*.json) in {source_dir}")
     written: list[Path] = []
     for f in files:
-        article = load_saved_article(json.loads(f.read_text(encoding="utf-8")))
+        # Cleaned again like a live fetch: a saved file is not trusted to be clean (task 011).
+        article = clean_saved_article(json.loads(f.read_text(encoding="utf-8")))
+        if article.names_in_title:
+            log.info("Anonymised article %s: its title named people", article.slug)
         if store.is_done(article.slug):
             continue
         try:

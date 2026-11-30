@@ -107,21 +107,39 @@ def extract_article(html: str, url: str) -> Article | None:
     lead = element_text(lead_el) if lead_el else ""
     body = "\n\n".join(element_text(el) for el in root.select('[itemprop="articleBody"]'))
 
-    names_in_title = has_person_name(title)
-    slug = slug_of(url)
-    if names_in_title:
+    return clean_article(url, slug_of(url), title, lead, body,
+                         published=_meta(soup, "og:article:published_time"),
+                         modified=_meta(soup, "og:article:modified_time"),
+                         expires=_meta(soup, "og:article:expiration_time"))
+
+
+def clean_article(url: str, slug: str, title: str, lead: str, body: str, published: str = "",
+                  modified: str = "", expires: str = "", names_in_title: bool = False) -> Article:
+    """The one place where an article is cleaned, for a live fetch and for replay (task 011):
+    contact details and names replaced in title, lead and body, and an article whose title names
+    people stored under a hashed slug and linked to the listing page."""
+    names_in_title = names_in_title or has_person_name(title)
+    if names_in_title and not slug.startswith("anon-"):
         # The slug is made from the title, so it holds the name too: store under a hash and
         # link to the listing page instead of the article's own URL.
         url, slug = LISTING_URL, anonymous_slug(slug)
-
     return Article(
         url=url,
         slug=slug,
         title=scrub_personal_data(title),
         lead=scrub_personal_data(lead),
         body=scrub_personal_data(body),
-        published=_meta(soup, "og:article:published_time"),
-        modified=_meta(soup, "og:article:modified_time"),
-        expires=_meta(soup, "og:article:expiration_time"),
+        published=published,
+        modified=modified,
+        expires=expires,
         names_in_title=names_in_title,
     )
+
+
+def clean_saved_article(data: dict) -> Article:
+    """A saved input (fixture or out/source) cleaned again, as if it had just been fetched.
+    Replay used to trust saved files, so planted names in fixtures reached the model (task 011).
+    The stored names_in_title flag is kept only if it says True: a file cannot switch it off."""
+    a = load_saved_article(dict(data))
+    return clean_article(a.url, a.slug, a.title, a.lead, a.body, a.published, a.modified,
+                         a.expires, names_in_title=a.names_in_title)
