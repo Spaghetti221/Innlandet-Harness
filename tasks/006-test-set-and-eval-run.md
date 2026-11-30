@@ -1,6 +1,8 @@
 # Task 006: Test set with answer keys, and one-command evaluation
 
-> Status: **planned** (member B), due 08.11 (demo frozen).
+> Status: **partly done** (member B). Answer keys for the ten notices in `eval/keys/`, checked by
+> both members (commit 6d7e740); reject cases rejected (task 017). Not built: the one-command
+> Level 2 score (`eval/run_eval.py`). Status line updated 30.11 in the pre-exam audit.
 
 ## Goal
 

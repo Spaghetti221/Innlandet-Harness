@@ -1,6 +1,7 @@
 # Task 008: Numbers checked against the source, key facts in the header from code
 
-> Status: **planned**. Answers C2 feedback 1 ("factual accuracy is low").
+> Status: **done** (commit df9b021, PR #2). Answers C2 feedback 1 ("factual accuracy is low").
+> Status line updated 30.11 in the pre-exam audit.
 
 ## Goal
 

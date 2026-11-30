@@ -5,6 +5,9 @@ The problem, users and definition of success are in [SPEC.md](SPEC.md).
 
 ## Reproduce a normal run and an eval run
 
+Needs Python 3.11 or newer. Real (non-mock) runs also need Ollama with `llama3.2:3b` (see *Setup*
+below); `requirements.txt` installs the spaCy name models they require.
+
 ```bash
 python3 -m venv .venv && source .venv/bin/activate   # Windows: .\.venv\Scripts\activate
 pip install -r requirements.txt
@@ -17,7 +20,8 @@ python -m harness.hamar_news --once --out out/run      # fetch, extract, summari
 python eval/check_summaries.py --out out/run           # Level 1 check: prints PASS/FAIL, exit 0/1
 ```
 
-**Eval run** (offline, the same ten saved real notices every time, so results can be compared):
+**Eval run** (offline, the same ten saved real notices every time, so results can be compared;
+add `--mock` to both commands if no model is installed):
 
 ```bash
 python -m harness.hamar_news --replay fixtures/hamar_news/live-2026-11-05 --out out/eval
@@ -58,14 +62,14 @@ days before the deadline (needs a phone, not the browser). More in [app/README.m
 | `SPEC.md` | Problem, users, definition of success |
 | `README.md` | How to reproduce a normal run and an eval run (this file) |
 | `CLAUDE.md` | How the coding agent works in this repo |
-| `tasks/` | One `.md` per task, each with an acceptance check (001–014) |
+| `tasks/` | One `.md` per task, each with an acceptance check and a Status line (001–020) |
 | `docs/overview.md` | Overview of every module, function, folder and test (Norwegian) |
 | `harness/hamar_news/` | The harness: fetch → extract → summarise → store, plus the output check |
 | `harness/hamar_news/prompts/` | Context files: the system prompt, and an English glossary of planning terms |
 | `harness/hamar_news/data/first_names.txt` | First names used to find and remove personal names |
 | `config.json` | Run settings: language, model, intervals, request delay |
-| `eval/` | Checks: `check_probe.py` (task 001), `check_summaries.py` (Level 1 for the summaries); test set and keys later (task 006). Do not edit without agreement |
-| `fixtures/` | Saved inputs, offline and reproducible: `hamar_news/live-2026-11-05/` (ten real notices, cleaned), synthetic pages for the unit tests, `met_hamar.json` |
+| `eval/` | Independent checks that import nothing from `harness/`: `check_summaries.py` (Level 1), `check_numbers.py` (008), `check_withheld.py` (010), `check_perturbations.py` (011, 017, 020), `check_halt.py` (016), `check_evidence.py` (009, not built yet), `check_probe.py` (001); answer keys in `eval/keys/` (006). Do not edit without agreement |
+| `fixtures/` | Saved inputs, offline and reproducible: `hamar_news/live-2026-11-05/` (ten real notices, cleaned), `hamar_news/perturbed/` (synthetic planted names, a prompt injection, two reject cases), synthetic pages for the unit tests, `met_hamar.json` |
 | `docs/meetings/` | Weekly meeting reports (at least 8 for the exam) |
 | `app/` | Hamar Reader: Expo phone app that shows the summaries (see [app/README.md](app/README.md)) |
 | `report/c2/` | Compulsory 2 report (LaTeX, NeurIPS preprint style): `main.tex`, `main.pdf` |
@@ -124,7 +128,7 @@ If Ollama runs elsewhere, set `OLLAMA_URL` in `.env` (see `.env.example`).
 |---|---|
 | `python -m harness.hamar_news --once --mock` | One pass, fake summaries (no model needed) |
 | `python -m harness.hamar_news --profile test --mock` | Test loop: checks every 30 s, fake summaries |
-| `python -m harness.hamar_news --replay fixtures/hamar_news/live-2026-11-05 --mock-bad --out out/bad` | Fake summaries that always fail the checks, to see them withheld |
+| `python -m harness.hamar_news --replay fixtures/hamar_news/live-2026-11-05 --mock-bad --out out/bad` | Fake summaries that always fail the checks, to see them withheld; the kill switch then halts the run (exit 3, `out/bad/mock/HALT.json`), so delete that file or use a new `--out` before running it again |
 | `python -m harness.hamar_news --profile test` | Test loop against real Ollama |
 | `python -m harness.hamar_news` | **Real run:** checks every 6 h, real Ollama |
 | `python -m harness.hamar_news --interval 120 --mock` | Any interval in seconds |
@@ -150,7 +154,9 @@ Scheduler or cron.
 | `max_input_tokens` | `6000` | Article text is cut (at a paragraph if possible) above this estimate |
 | `max_listing_pages` | `3` | How many listing pages to scan per run |
 | `request_delay_seconds` | `5` | Pause between requests to hamar.kommune.no (the longer of this and the site's robots.txt `Crawl-delay` is used) |
-| `max_attempts` | `3` | Model calls per article, including retries after a failed check |
+| `max_attempts` | `3` | Attempts per summary, including retries after a failed check (the translated title has its own attempts) |
+| `halt_withheld_ratio` | `0.3` | Kill switch: halt the run when more than this share of its summaries is withheld |
+| `max_model_calls_per_article` | `4` | Kill switch: halt the run when it uses more model calls than this times its articles |
 | `profiles` | `prod` 21600 s, `test` 30 s | Polling intervals |
 
 ### Output (`out/`, git-ignored)
@@ -162,7 +168,8 @@ out/
   attempts/<slug>/attempt-N.md            every model answer with the problems the check found
   summaries/<published-date>_<slug>.md    one summary per article (real runs)
   summaries/INDEX.md                      table of all summaries with links
-  state.json                              articles already summarised (never redone)
+  state.json                              articles already summarised (never redone), rejected inputs
+  HALT.json                               only if the kill switch halted the run; a person deletes it
   mock/summaries/…, mock/state.json       same for --mock runs, kept separate
   run.log
 ```
@@ -193,9 +200,18 @@ Before anything is stored or sent to the model, e-mail addresses, phone numbers 
 personal names are replaced with placeholders. Names are found by three heuristics: a common
 first name from `data/first_names.txt` followed by one to three capitalised words;
 capitalised words after a phrase such as "rettes til" or "kontaktperson er"; and
-capitalised words right before a contact detail ("…, epost:"). An
-article whose **title** names people (for example a prize given to individuals) is
-rejected: nothing is stored, and it is remembered only as a hash of its slug.
+capitalised words right before a contact detail ("…, epost:"), plus a local named-entity model
+(spaCy `nb_core_news_md`; real runs stop if it is missing). An article whose **title** names
+people (for example a prize given to individuals) is anonymised: the names are replaced in the
+title too, and it is stored under a hashed slug (`anon-<hash>`) and linked to the listing page,
+because its URL holds the name. Saved inputs are cleaned again on replay, like a live fetch.
+A lower-case name ("ola berg") is a known leak; see `docs/name-removal.md`.
+
+### Rejected inputs
+
+An input is rejected before anything is stored or sent to the model, in a live fetch and in
+replay: a URL outside `/lokaldemokrati/`, or fewer than 20 words of title, lead and body. The log
+names the input and the reason, and `state.json` keeps it so it is not retried.
 
 ### Checking the output
 
@@ -213,7 +229,10 @@ text**, **no number in the summary that is missing from the source** (amounts, c
 case numbers, years; the retry message quotes the bullet and names the number), **the deadline kept** (a date after "frist", "innen" or "senest" in the source
 must be in the summary), **the requested language** (by counts of common Norwegian and English words, and for
 languages with their own script, such as Ukrainian, by the share of letters in that script) and **the responsible body** (the summary must not say Hamar kommune acts when
-the source names another body, e.g. the county, a consultancy or Bufdir). Failures report
+the source names another body, e.g. the county, a consultancy or Bufdir), **the unit next to a
+number** ("4 promille" must not become "4%") and **a stated deadline equal to the source's
+deadline** (so an injected "deadline moved to 1 January 2030" fails, although that date is in the
+source text). Failures report
 how many names were found, never the names. Runs from before 05.11 stored raw HTML in
 `out/html/`; the check still reads it so old runs can be rescored, but those files contain
 names and should be deleted when no longer needed.
@@ -231,7 +250,16 @@ a summary that still fails is withheld: the file keeps the title, dates and link
 "No summary: ... Read the original article." and shows no bullets, and the export gives
 `"withheld": true` with no bullets. Every attempt is kept in
 `attempts/<slug>/`, so a retry that makes a summary worse can be seen. Retries cost extra model calls: at
-most `max_attempts` per article. Results also go to `check.json`.
+most `max_attempts` for the summary and `max_attempts` for the title per article. Results also go to `check.json`.
+
+### Kill switch
+
+After every pass, the run halts when more than 30 % of its summaries are withheld or it used
+more than 4 model calls per article (`halt_withheld_ratio`, `max_model_calls_per_article`); the
+call budget is also checked during the pass. A halted run writes `HALT.json` with the reason,
+exits with code 3, refuses to export (`python -m harness.hamar_news.export` exits 3 and writes
+nothing) and starts no new pass until a person deletes the file. Independent check:
+`python eval/check_halt.py --out <run>` (add `--mock` for mock runs).
 
 ### Phone app (Hamar Reader)
 
