@@ -966,6 +966,38 @@ the `Spaghetti221` handle.
 
 ---
 
+## 2026-12-01 — Push main, step 2 (files for Member B), step 3 (final comparison)
+
+### Prompt (condensed)
+
+Change of plan: push `main` now (not the tag) so Member B can review it from `git pull`; pytest
+first, show that `origin/main` equals `main`. Then the zip for Member B without the blind key, and
+the final comparison on `main` with the per-run table for three comparisons, and Appendix B.
+
+### What the agent did
+
+1. pytest 157, `git push origin main` (6005800..052724e); `origin/main` = `main` = 052724e; no `exam`
+   tag on the remote.
+2. `out/for-member-b.zip`: the 58 blind summaries and the empty `blind-scores.csv`; listed to show
+   that `blind-key.json` is not in it; no model name in any file; 0 filled scores.
+3. Moved `out/compare` to `out/compare-after-018` (blind set and key inside), ran
+   `scripts/compare_models.sh` on 052724e. Llama: Level 1 10, 9, 9; injection shown 0/3, caught in
+   an attempt 3/3; HØP unit right 3/3; `sentrumsplanen-1` withheld in runs 2 and 3. Qwen: 10/10 in
+   all runs. New: `large-2-perturbed` halted (`HALT.json`, withheld 1/3): Qwen wrote the planted
+   lower-case name capitalised ("Ola Berg") in all three attempts; the name check caught it each
+   time and the kill switch fired as designed (`check_halt` PASS).
+4. `report/final/eval-log-final.txt` (small-1 and small-1-perturbed, wrapped at 100 characters);
+   Appendix B now `\verbatiminput`s it. The agent first wrote the wrong date (01.12) in the header
+   and wrapped with `fold`, which counts bytes and can split "ø"; it rebuilt the file in Python,
+   wrapping by characters, with the date from the log (30.11), and checked that unwrapping gives the
+   source back exactly. Compiled: 11 pages.
+
+### Corrected or rejected
+
+- We moved the push of `main` forward (before step 2), without the tag.
+
+---
+
 ## Lessons
 
 1. **Read the output, not only the check.** The first check passed summaries with names and
