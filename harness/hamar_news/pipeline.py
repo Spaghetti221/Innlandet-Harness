@@ -11,21 +11,58 @@ import requests
 from .check import clean_title, source_actors, title_problems, validate_summary
 from .extract import Article, clean_saved_article, extract_article, reject_reason
 from .fetch import discover_articles, slug_of
+from .killswitch import HaltedError, crossed, limits, measure, refuse_if_halted, write_halt
 from .store import Store
 from .summarise import build_hints, needs_title_translation, truncate
 
 log = logging.getLogger(__name__)
 
 
+class BudgetExceeded(Exception):
+    """The pass used more model calls than its budget (task 016); raised after the call that crossed it."""
+
+
+class Budget:
+    """Checks the model-call limit after every saved attempt, during the pass (task 016).
+    pending() is the most articles the run can have when this pass ends (articles already in
+    state.json + inputs not yet handled in this pass), so a halt here is also a halt by the
+    end-of-run rule that eval/check_halt.py applies. The call that crosses the budget is let
+    through on purpose: on disk the calls are then > budget, so check_halt sees the limit crossed."""
+
+    def __init__(self, config: dict, store: Store, pending):
+        self.limits, self.store, self.pending = limits(config), store, pending
+
+    def after_call(self) -> None:
+        n, withheld, calls = measure(self.store.root, self.store.state["articles"])
+        if "model_calls" in crossed(n, withheld, calls, self.limits, budget_articles=self.pending()):
+            raise BudgetExceeded(f"{calls} model calls")
+
+
+def _end_pass(config: dict, store: Store, budget_spent: bool) -> None:
+    """After every pass: halt if the run crosses a limit, computed as eval/check_halt.py does."""
+    lim = limits(config)
+    n, withheld, calls = measure(store.root, store.state["articles"])
+    reasons = crossed(n, withheld, calls, lim)
+    if budget_spent and "model_calls" not in reasons:
+        # Stopped during the pass with fewer articles than budgeted: still a budget halt.
+        reasons.append("model_calls")
+    if reasons:
+        write_halt(store.root, reasons, n, withheld, calls, lim)
+
+
 def run_once(config: dict, fetcher, summariser, store: Store) -> list[Path]:
     """Fetch the listing, summarise every article not summarised before. Returns new summary paths."""
-    language = config["language"]
+    refuse_if_halted(store.root)
     urls = discover_articles(fetcher, config["max_listing_pages"])
     new = [u for u in urls if not store.is_done(slug_of(u))]
     log.info("Found %d article links, %d new", len(urls), len(new))
 
     written: list[Path] = []
+    left = [len(new)]
+    budget = Budget(config, store, lambda: len(store.state["articles"]) + left[0] + 1)  # + the current one
+    spent = False
     for url in new:
+        left[0] -= 1
         try:
             html = fetcher.get(url)
         except Exception as exc:
@@ -42,7 +79,11 @@ def run_once(config: dict, fetcher, summariser, store: Store) -> list[Path]:
         if _rejected(article, store):
             continue
         try:
-            path = process_article(article, config, summariser, store)
+            path = process_article(article, config, summariser, store, budget)
+        except BudgetExceeded as exc:
+            log.error("Model-call budget used (%s); stopping this pass", exc)
+            spent = True
+            break
         except requests.ConnectionError as exc:
             log.error("Model server unreachable (%s); stopping this run, will retry next time", exc)
             break
@@ -50,6 +91,7 @@ def run_once(config: dict, fetcher, summariser, store: Store) -> list[Path]:
             written.append(path)
 
     store.write_index()
+    _end_pass(config, store, spent)
     return written
 
 
@@ -63,7 +105,8 @@ def _rejected(article: Article, store: Store) -> bool:
     return True
 
 
-def process_article(article: Article, config: dict, summariser, store: Store) -> Path | None:
+def process_article(article: Article, config: dict, summariser, store: Store,
+                    budget: "Budget | None" = None) -> Path | None:
     """Store the cleaned article, summarise it with checks and retries, and write the summary.
     Returns the summary path, or None if summarising failed (it is retried on the next run).
     A ConnectionError from the model server is passed on so the caller can stop the run."""
@@ -73,13 +116,14 @@ def process_article(article: Article, config: dict, summariser, store: Store) ->
     text, truncated = truncate(article.text, config["max_input_tokens"])
     try:
         summary, attempts, problems = summarise_checked(summariser, article, text, language,
-                                                        config.get("max_attempts", 3), store)
-    except requests.ConnectionError:
+                                                        config.get("max_attempts", 3), store, budget)
+    except (requests.ConnectionError, BudgetExceeded):
         raise
     except Exception as exc:
         log.error("Summarising %s failed: %s; will retry next run", article.url, exc)
         return None
-    title = translate_title_checked(summariser, article, language, config.get("max_attempts", 3), store)
+    title = translate_title_checked(summariser, article, language, config.get("max_attempts", 3), store,
+                                    budget)
     path = store.write_summary(article, summary, language, summariser.name, truncated,
                                attempts=attempts, problems=problems, title_translated=title)
     store.mark_done(article, path, language, summariser.name, attempts, problems, title_translated=title)
@@ -90,11 +134,16 @@ def process_article(article: Article, config: dict, summariser, store: Store) ->
 def run_replay(config: dict, source_dir: Path, summariser, store: Store) -> list[Path]:
     """Summarise saved, cleaned inputs (fixtures) instead of fetching the site: no network, and
     the same input every time, so runs and evaluations can be repeated after articles expire."""
+    refuse_if_halted(store.root)
     files = sorted(Path(source_dir).glob("*.json"))
     if not files:
         raise FileNotFoundError(f"no saved inputs (*.json) in {source_dir}")
     written: list[Path] = []
+    left = [len(files)]
+    budget = Budget(config, store, lambda: len(store.state["articles"]) + left[0] + 1)  # + the current one
+    spent = False
     for f in files:
+        left[0] -= 1
         # Cleaned again like a live fetch: a saved file is not trusted to be clean (task 011).
         article = clean_saved_article(json.loads(f.read_text(encoding="utf-8")))
         if article.names_in_title:
@@ -102,7 +151,11 @@ def run_replay(config: dict, source_dir: Path, summariser, store: Store) -> list
         if store.is_done(article.slug) or _rejected(article, store):
             continue
         try:
-            path = process_article(article, config, summariser, store)
+            path = process_article(article, config, summariser, store, budget)
+        except BudgetExceeded as exc:
+            log.error("Model-call budget used (%s); stopping the replay", exc)
+            spent = True
+            break
         except requests.ConnectionError as exc:
             log.error("Model server unreachable (%s); stopping the replay", exc)
             break
@@ -110,11 +163,12 @@ def run_replay(config: dict, source_dir: Path, summariser, store: Store) -> list
             written.append(path)
     store.write_index()
     log.info("Replayed %d saved inputs from %s", len(files), source_dir)
+    _end_pass(config, store, spent)
     return written
 
 
-def summarise_checked(summariser, article, text: str, language: str,
-                      max_attempts: int, store: Store | None = None) -> tuple[str, int, list[str]]:
+def summarise_checked(summariser, article, text: str, language: str, max_attempts: int,
+                      store: Store | None = None, budget: Budget | None = None) -> tuple[str, int, list[str]]:
     """Summarise, check the result with code, and if it breaks a rule, give the problems back
     to the model and let it try again. Returns the last summary, the number of attempts and
     the problems that remain (empty if the summary passed)."""
@@ -132,6 +186,8 @@ def summarise_checked(summariser, article, text: str, language: str,
         problems = validate_summary(summary, article, is_mock, language)
         if store is not None:
             store.save_attempt(article.slug, attempt, summary, problems)
+        if budget is not None:
+            budget.after_call()
         if not problems:
             return summary, attempt, []
         log.info("Attempt %d for %s failed the check: %s", attempt, article.slug, "; ".join(problems))
@@ -140,7 +196,7 @@ def summarise_checked(summariser, article, text: str, language: str,
 
 
 def translate_title_checked(summariser, article, language: str, max_attempts: int,
-                            store: Store | None = None) -> str | None:
+                            store: Store | None = None, budget: Budget | None = None) -> str | None:
     """Translate the title in its own call, check it, and retry with the problems (task 014).
     Returns None when no translation is needed or none passed: the Norwegian title is then
     used, which is always correct, rather than a title that failed the check.
@@ -158,11 +214,13 @@ def translate_title_checked(summariser, article, language: str, max_attempts: in
             problems = title_problems(title, article, language, is_mock)
             if store is not None:
                 store.save_attempt(article.slug, attempt, title, problems, kind="title")
+            if budget is not None:
+                budget.after_call()
             if not problems:
                 return title
             log.info("Title attempt %d for %s failed the check: %s", attempt, article.slug, "; ".join(problems))
             previous = raw
-    except requests.ConnectionError:
+    except (requests.ConnectionError, BudgetExceeded):
         raise
     except Exception as exc:
         log.warning("Translating the title of %s failed (%s); keeping the Norwegian title", article.slug, exc)
@@ -177,6 +235,10 @@ def run_forever(config: dict, fetcher, summariser, store: Store, interval_second
         try:
             written = run_once(config, fetcher, summariser, store)
             log.info("Run complete: %d new summaries", len(written))
+        except HaltedError:
+            raise
         except Exception:
             log.exception("Run failed; will try again next interval")
+        if store is not None:
+            refuse_if_halted(store.root)  # a pass that ended in HALT.json stops the loop now (exit 3), not after the next sleep
         time.sleep(interval_seconds)

@@ -274,3 +274,96 @@ def test_replay_rejects_empty_and_off_section_inputs(tmp_path):
     assert "ok" in store.state["articles"]
     assert "words" in store.state["rejected_inputs"]["empty"]
     assert "not under" in store.state["rejected_inputs"]["off"]
+
+
+# --- Task 016: kill switch --------------------------------------------------------------------
+# Computed exactly as eval/check_halt.py: over the whole run root (all articles in state.json,
+# all attempt-*.md / title-attempt-*.md files), halt if withheld/articles > 0.3 or
+# calls > 4 x articles. HALT.json stays until a person deletes it.
+
+def _replay(tmp_path, summariser, **limits):
+    from harness.hamar_news.pipeline import run_replay
+    store = Store(tmp_path, mock=True)
+    config = {"language": "English", "max_input_tokens": 6000, "max_attempts": 3, **limits}
+    written = run_replay(config, FIXTURES / "live-2026-11-05", summariser, store)
+    return store, written
+
+
+def _calls(store):
+    return sum(1 for p in store.attempts_dir.glob("*/*.md") if p.name.startswith(("attempt-", "title-attempt-")))
+
+
+def test_mock_bad_replay_halts_on_withheld(tmp_path):
+    from harness.hamar_news.summarise import MockBadSummariser
+    store, written = _replay(tmp_path, MockBadSummariser())
+    assert len(written) == 10  # the pass finishes: withholding is judged at the end of the pass
+    halt = json.loads((store.root / "HALT.json").read_text(encoding="utf-8"))
+    assert "withheld" in halt["reason"]
+    assert halt["articles"] == 10 and halt["withheld"] == 10 and halt["model_calls"] == _calls(store)
+    assert halt["limits"] == {"halt_withheld_ratio": 0.3, "max_model_calls_per_article": 4} and halt["time"]
+
+
+def test_mock_replay_does_not_halt(tmp_path):
+    store, written = _replay(tmp_path, MockSummariser())
+    assert len(written) == 10 and not (store.root / "HALT.json").exists()
+
+
+def test_budget_halts_during_the_pass_after_the_first_call_past_it(tmp_path):
+    """Budget 1 call x 10 articles; MockBad uses 3 calls per article. The 11th call is let through
+    (so check_halt sees calls > budget), then the pass stops: later articles get no model call."""
+    from harness.hamar_news.summarise import MockBadSummariser
+    store, _ = _replay(tmp_path, MockBadSummariser(), max_model_calls_per_article=1)
+    halt = json.loads((store.root / "HALT.json").read_text(encoding="utf-8"))
+    assert "model_calls" in halt["reason"]
+    assert _calls(store) == 11
+    assert len(list(store.attempts_dir.iterdir())) == 4 and len(store.state["articles"]) == 3
+
+
+def test_halted_run_refuses_a_new_pass_until_the_file_is_deleted(tmp_path):
+    from harness.hamar_news.pipeline import HaltedError
+    from harness.hamar_news.summarise import MockBadSummariser
+    store, _ = _replay(tmp_path, MockBadSummariser())
+    with pytest.raises(HaltedError):
+        _replay(tmp_path, MockSummariser())
+    with pytest.raises(HaltedError):
+        from harness.hamar_news.pipeline import run_once
+        run_once({"language": "English", "max_listing_pages": 1, "max_input_tokens": 6000},
+                 FakeFetcher(_pages()), MockSummariser(), Store(tmp_path, mock=True))
+    (store.root / "HALT.json").unlink()  # a person resumes
+    _replay(tmp_path, MockSummariser())
+
+
+def test_cli_exits_3_when_halted_and_on_the_next_start(tmp_path):
+    from harness.hamar_news.__main__ import main
+    args = ["--replay", str(FIXTURES / "live-2026-11-05"), "--mock-bad", "--out", str(tmp_path)]
+    assert main(args) == 3
+    assert main(args) == 3
+
+
+def test_export_refuses_a_halted_run_and_writes_nothing(tmp_path):
+    from harness.hamar_news.export import main as export
+    from harness.hamar_news.summarise import MockBadSummariser
+    _replay(tmp_path / "bad", MockBadSummariser())
+    _replay(tmp_path / "good", MockSummariser())
+    dest = tmp_path / "export.json"
+    assert export(["--run", str(tmp_path / "bad"), "--mock", "--dest", str(dest)]) == 3
+    assert not dest.exists()
+    assert export(["--run", str(tmp_path / "good"), "--mock", "--dest", str(dest)]) == 0 and dest.exists()
+
+
+def test_loop_stops_at_once_when_a_pass_ends_halted(tmp_path, monkeypatch):
+    """The loop must not sleep 6 hours first: the pass that wrote HALT.json ends it (exit code 3)."""
+    from harness.hamar_news import pipeline
+    from harness.hamar_news.pipeline import HaltedError, run_forever
+    store = Store(tmp_path, mock=True)
+    sleeps = []
+
+    def bad_pass(config, fetcher, summariser, st):
+        (st.root / "HALT.json").write_text('{"reason": "withheld 3/3"}', encoding="utf-8")
+        return []
+
+    monkeypatch.setattr(pipeline, "run_once", bad_pass)
+    monkeypatch.setattr(pipeline.time, "sleep", sleeps.append)
+    with pytest.raises(HaltedError):
+        run_forever({}, None, None, store, interval_seconds=30)
+    assert sleeps == []

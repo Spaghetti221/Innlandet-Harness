@@ -16,6 +16,7 @@ from pathlib import Path
 
 from .check import expires_field, find_dates, parse_summary_file
 from .config import REPO_ROOT
+from .killswitch import EXIT_HALTED, halt_path
 from .names import has_person_name
 
 BULLET = re.compile(r"^(\s*)[-*+]\s+(.+)$")
@@ -138,6 +139,14 @@ def main(argv=None) -> int:
     args = p.parse_args(argv)
     runs = args.runs or [REPO_ROOT / "out", REPO_ROOT / "out" / "no"]
 
+    halted = [halt_path(r / "mock" if args.mock else r) for r in runs]
+    halted = [h for h in halted if h.exists()]
+    if halted:
+        # Task 016: a halted run is never exported, not even its good summaries. A person reads the
+        # run and deletes HALT.json first.
+        print(f"refusing to export: the run is halted ({', '.join(map(str, halted))}); "
+              "read the run, then delete HALT.json to export", file=sys.stderr)
+        return EXIT_HALTED
     try:
         items = export_runs(runs, args.mock)
     except FileNotFoundError as e:

@@ -8,6 +8,7 @@ from pathlib import Path
 
 from .config import CONFIG_PATH, REPO_ROOT, interval_for, load_config, set_language, set_model, set_think
 from .fetch import Fetcher
+from .killswitch import EXIT_HALTED, HaltedError, halt_path
 from .names import require_ner
 from .pipeline import run_forever, run_once, run_replay
 from .store import Store
@@ -101,8 +102,13 @@ def main(argv=None) -> int:
             log.info("Done: %d new summaries in %s", len(written), store.summaries_dir)
         else:
             run_forever(config, fetcher, summariser, store, interval)
+    except HaltedError as exc:
+        log.error("Not starting: %s", exc)
+        return EXIT_HALTED
     except KeyboardInterrupt:
         log.info("Stopped")
+    if halt_path(store.root).exists():
+        return EXIT_HALTED  # this pass crossed a limit (task 016); the log says which
     return 0
 
 

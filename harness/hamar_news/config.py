@@ -19,6 +19,9 @@ DEFAULTS = {
     "max_listing_pages": 3,
     "request_delay_seconds": 5,
     "max_attempts": 3,
+    # Kill switch (task 016): halt if more than 30 % withheld or more than 4 model calls per article.
+    "halt_withheld_ratio": 0.3,
+    "max_model_calls_per_article": 4,
     "profiles": {
         "prod": {"interval_seconds": 6 * 60 * 60},
         "test": {"interval_seconds": 30},
