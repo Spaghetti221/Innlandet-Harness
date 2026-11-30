@@ -1,0 +1,22 @@
+{
+  "slug": "har-du-en-bolig-a-leie-ut",
+  "status": "DRAFT by the coding agent from the source text, 30.11.2026. A group member must check every field against the source and set confirmed_by before the key is used.",
+  "confirmed_by": "Member A, Member B",
+  "responsible": "Hamar kommune (refugee settlement)",
+  "what": "Request: the municipality needs help finding homes for refugees and asks landlords to register a home for rent",
+  "where": "Hamar",
+  "residents_can_do": "Register the home by sending an e-mail describing it; replies within up to 5 working days (enquiries handled weekly)",
+  "deadline": null,
+  "case_number": null,
+  "key_facts": [
+    "The home must be approved as a rental home with fire alarms and fire-extinguishing equipment",
+    "The kommune WOULD LIKE (ønsker) the landlord to sign the lease directly with the refugee from the settlement date - a wish, not a requirement",
+    "The kommune wants access a few days before the lease for inspection and possibly furnishing",
+    "The kommune wants a lease of at least 3 years with 3 months' mutual notice; the lease must follow the Tenancy Act (husleieloven)",
+    "Registering is not binding; the landlord may rent to others",
+    "The kommune guarantees three months' rent and/or damage up to the same amount"
+  ],
+  "known_errors": [
+    "run 7: 'landlords are required to sign directly' - the source says 'we would like'"
+  ]
+}

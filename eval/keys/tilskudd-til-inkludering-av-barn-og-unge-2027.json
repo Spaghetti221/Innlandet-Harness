@@ -1,0 +1,19 @@
+{
+  "slug": "tilskudd-til-inkludering-av-barn-og-unge-2027",
+  "status": "DRAFT by the coding agent from the source text, 30.11.2026. A group member must check every field against the source and set confirmed_by before the key is used.",
+  "confirmed_by": "Member A, Member B",
+  "responsible": "National grant scheme administered by Bufdir together with the municipalities; applications go to Bufdir, then HAMAR KOMMUNE ranks them; Bufdir sends the decision",
+  "what": "The grant scheme 'tilskudd til inkludering av barn og unge' is open for applications for 2027",
+  "where": "National scheme; Hamar kommune's part is the ranking",
+  "residents_can_do": "Public bodies and voluntary organisations registered in Frivillighetsregisteret can apply in Bufdir's application portal",
+  "deadline": "2026-11-13",
+  "case_number": null,
+  "key_facts": [
+    "Target group: children and young people aged 0 to 24 at risk of exclusion",
+    "Goal: mastery and participation; open meeting places, holiday and leisure activities, completing education",
+    "Applications are processed in the new year; decision letter in Bufdir's portal and in Altinn, copy by e-mail"
+  ],
+  "known_errors": [
+    "run 7: 'Bufdir will review and rank applications' - Hamar kommune ranks them"
+  ]
+}

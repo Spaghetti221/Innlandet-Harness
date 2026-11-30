@@ -1,0 +1,19 @@
+{
+  "slug": "oppstart-av-planarbeid-si-din-mening-om-detaljregulering-pumpestasjon-og-va-anlegg-ved-veltvegen",
+  "status": "DRAFT by the coding agent from the source text, 30.11.2026. A group member must check every field against the source and set confirmed_by before the key is used.",
+  "confirmed_by": "Member A, Member B",
+  "responsible": "Teknaconsult AS (the proposer, forslagstiller) starts the planning; comments go to Teknaconsult, preferably with a copy to Hamar kommune",
+  "what": "Start of planning work (oppstart) for a detailed zoning plan for a new pumping station and water/sewage facility near Veltvegen",
+  "where": "Veltvegen, on Prestegårdsjordet near Åkersvika, Hamar",
+  "residents_can_do": "Send written comments to Teknaconsult AS, Luramyrveien 25A, 4313 Sandnes or by e-mail, preferably with a copy to Hamar kommune",
+  "deadline": "2026-11-18",
+  "case_number": "plan-ID 2026005",
+  "key_facts": [
+    "Goal: safe and flood-safe (flomsikker) sewage handling",
+    "A new pumping station and pipes replace the existing facility; the existing station will be removed later",
+    "Documents at Arealplaner.no, plan-ID 2026005"
+  ],
+  "known_errors": [
+    "run 7: 'flood-safe' became 'efficient' (minor)"
+  ]
+}

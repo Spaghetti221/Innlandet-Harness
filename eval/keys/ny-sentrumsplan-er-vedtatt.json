@@ -1,0 +1,18 @@
+{
+  "slug": "ny-sentrumsplan-er-vedtatt",
+  "status": "DRAFT by the coding agent from the source text, 30.11.2026. A group member must check every field against the source and set confirmed_by before the key is used.",
+  "confirmed_by": "Member A, Member B",
+  "responsible": "Hamar kommunestyre",
+  "what": "Decision: the municipal sub-plan for Hamar city centre (sentrumsplan) was ADOPTED on 24 May 2023",
+  "where": "Hamar city centre",
+  "residents_can_do": "No right of appeal; read the plan documents at Arealplaner.no and the story map/3D model at hamar.kommune.no/sentrumsplan",
+  "deadline": null,
+  "case_number": null,
+  "key_facts": [
+    "Repeals in full: sub-plan for the centre (1995), the shore zone (2003), the south-eastern districts (2007)",
+    "Repeals for the parts inside the centre plan area: sub-plan for cultural heritage (2011) and the land-use part of the municipal plan (2018)",
+    "Comments from the consultation were assessed; changes are described in the case documents",
+    "No right of appeal on municipal sub-plans; the plan is binding at once for future land use, new projects, extensions and change of use"
+  ],
+  "known_errors": []
+}

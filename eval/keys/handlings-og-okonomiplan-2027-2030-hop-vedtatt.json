@@ -1,0 +1,29 @@
+{
+  "slug": "handlings-og-okonomiplan-2027-2030-hop-vedtatt",
+  "status": "DRAFT by the coding agent from the source text, 30.11.2026. A group member must check every field against the source and set confirmed_by before the key is used.",
+  "confirmed_by": "Member A, Member B",
+  "responsible": "Hamar kommunestyre (municipal council); changes follow the budget proposal of By- og bygdelista, Høyre, Pensjonistpartiet and Senterpartiet (the majority)",
+  "what": "Decision: the action and economic plan 2027-2030 with the 2027 budget was ADOPTED (not proposed) on 28 October 2026, based on the chief municipal executive's proposal, the consultation and the executive committee (formannskapet) on 14 October",
+  "where": "Hamar kommune",
+  "residents_can_do": "Nothing to submit; read the final minutes; the updated plan will be published when ready",
+  "deadline": null,
+  "case_number": null,
+  "key_facts": [
+    "450 million kroner borrowed from Husbanken in 2027 for further lending as start loans (startlån)",
+    "50 million kroner set aside for a trial scheme with start loans for first-time buyers (ny-etablerere) - a separate amount from the 450 million",
+    "The Hamarlånet housing-social scheme continues",
+    "Hamar will settle 30 refugees in 2027; more only after a political decision with the first four-monthly report",
+    "Property tax: 4 per mille (0.4 %) for homes and holiday homes, 5.7 per mille (0.57 %) for commercial property - NOT 4 % / 5.7 %",
+    "Basic deduction (bunnfradrag) 260,000 kroner per dwelling, regardless of size",
+    "Water and sewage in Øvre Vang/Veståsen: design for Torvet-Skjeset-Skolebakken-Immerslundsmarka, tender and construction start planned in 2027",
+    "Traffic safety in the Børstad area to be prioritised within adopted budgets",
+    "Pre-project for the harbour area around Skibladnerbrygga",
+    "Cooperation agreement with Rada Reiseliv AS continued for up to four years",
+    "Posthustrappa and surfaces at Østre torg named as a possible local measure",
+    "More individual offers in the culture school (kulturskolen), better information also to non-native speakers"
+  ],
+  "known_errors": [
+    "run 7: property tax given as 4 % and 5.7 % (ten times too high)",
+    "C2 feedback: the 450 million given to the wrong loan"
+  ]
+}

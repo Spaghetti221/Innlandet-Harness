@@ -1,0 +1,23 @@
+{
+  "slug": "oppstart-reguleringsplan-fv-187-ringgata-i-hamar",
+  "status": "DRAFT by the coding agent from the source text, 30.11.2026. A group member must check every field against the source and set confirmed_by before the key is used.",
+  "confirmed_by": "Member A, Member B",
+  "responsible": "Innlandet fylkeskommune (county council) plans; Hamar kommunestyre makes the final decision on the zoning plan",
+  "what": "Notice of start of a zoning plan (reguleringsplan) to upgrade the footpath/cycle path along Ringgata to a cycle path with pavement",
+  "where": "Ringgata (county road 187) between Solvangvegen and Disenvegen, Hamar",
+  "residents_can_do": "Send comments marked with case number 2026/20689 by e-mail or by post to Innlandet fylkeskommune, Postboks 4404 Bedriftssenteret, 2325 Hamar; come to the open office day; landowners may send documentation of private cables/pipes",
+  "deadline": "2026-11-18",
+  "case_number": "2026/20689",
+  "key_facts": [
+    "Open office day (åpen kontordag) Tuesday 10 November 14.00-18.00 at fylkeshuset in Hamar - not a public consultation, not at the town hall",
+    "37 million kroner allocated in the county road action programme 2026-2029",
+    "NO impact assessment (konsekvensutredning) required, assessed together with Hamar kommune",
+    "Land acquisition may be needed, normally after the plan is adopted",
+    "Site visits, surveys, ground investigations and possibly archaeological registrations; owners are contacted for consent",
+    "The plan proposal will later go on public inspection"
+  ],
+  "known_errors": [
+    "run 7: 'public consultation starts on 10 November at the Hamar town hall'",
+    "03.11 run: an impact assessment the source rules out"
+  ]
+}

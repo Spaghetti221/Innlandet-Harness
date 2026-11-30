@@ -1,0 +1,24 @@
+{
+  "slug": "offentlig-ettersyn-si-din-mening-om-detaljregulering-tjuvholmen-pumpestasjon",
+  "status": "DRAFT by the coding agent from the source text, 30.11.2026. A group member must check every field against the source and set confirmed_by before the key is used.",
+  "confirmed_by": "Member A, Member B",
+  "responsible": "Hamar kommune, Arealplan (plan proposal on public inspection); final decision by kommunestyret",
+  "what": "Public inspection (offentlig ettersyn) of a detailed zoning plan for a NEW sewage pumping station at Tjuvholmen with water and sewage pipes",
+  "where": "Tjuvholmen, Hamar (city centre / shore zone)",
+  "residents_can_do": "Send written comments via Arealplaner.no ('Si din mening'), by e-mail, or by post to Hamar kommune, Arealplan, Postboks 4063, 2306 Hamar; attend the open meeting",
+  "deadline": "2026-11-06",
+  "case_number": null,
+  "key_facts": [
+    "A NEW pumping station is built; the EXISTING one is removed (sanert) and returned to park - not repaired",
+    "Also allows a district cooling plant (fjernkjøleanlegg) with a pipe route",
+    "Existing parking area may be changed/extended",
+    "Temporary construction areas will be restored or made into park",
+    "The PLAN PROPOSAL is presented at an open meeting 26 October at 19.00 in Hamar rådhus (not the comments)",
+    "Paper copies at the town hall and the libraries",
+    "After the inspection, comments are assessed and changes made before final political decision in kommunestyret"
+  ],
+  "known_errors": [
+    "run 7: 'rectify the existing pumping station'",
+    "run 7: 'comments will be presented at an open meeting'"
+  ]
+}

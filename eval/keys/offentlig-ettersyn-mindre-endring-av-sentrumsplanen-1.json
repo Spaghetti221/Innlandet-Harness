@@ -1,0 +1,20 @@
+{
+  "slug": "offentlig-ettersyn-mindre-endring-av-sentrumsplanen-1",
+  "status": "DRAFT by the coding agent from the source text, 30.11.2026. A group member must check every field against the source and set confirmed_by before the key is used.",
+  "confirmed_by": "Member A, Member B",
+  "responsible": "Hamar kommunestyre (case 37/2026)",
+  "what": "Decision: three minor changes to the city centre plan were ADOPTED as proposed at the last consultation (after two rounds of consultation) - the consultation is over",
+  "where": "Hamar city centre",
+  "residents_can_do": "No right of appeal; questions to the case officer; updated documents at arealplaner.no",
+  "deadline": null,
+  "case_number": "37/2026 (political case number, not an archive case number)",
+  "key_facts": [
+    "Conservation consideration on the property Briskebyvegen 8d",
+    "Smaller zone with requirement for active ground floors, and changed provisions in § 1.6.b",
+    "Changed provision § 4.4.4 cultural environment zone: rooftop solar panels may be allowed after application if in line with Riksantikvaren's guidelines",
+    "Binding at once for future land use; cannot be appealed"
+  ],
+  "known_errors": [
+    "the slug says 'offentlig ettersyn', but the article is a decision, not an open consultation"
+  ]
+}
