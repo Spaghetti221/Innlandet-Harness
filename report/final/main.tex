@@ -557,11 +557,12 @@ white paper), each with what we corrected. Keep the appendix honest: this draft 
 with an agent and rewritten by us.}
 
 \section{Evaluation log}
-Raw output of one full evaluation run: Llama 3.2 3B, comparison run 1 (\texttt{out/compare/small-1}
-and \texttt{small-1-perturbed}), as written by \texttt{scripts/compare\_models.sh} on 30.11.2026. Long
-lines are wrapped; nothing else is changed.
-\TODO{Replace with the run from the tagged commit if we re-run after repairs.}
-{\scriptsize\verbatiminput{eval-log-small-1.txt}}
+Raw output of one full evaluation run: Llama 3.2 3B, comparison run 1 of the final comparison
+(\texttt{out/compare/small-1} and \texttt{small-1-perturbed}), as written by
+\texttt{scripts/compare\_models.sh} on 30.11.2026 at commit \texttt{052724e}, after tasks 016--020:
+\texttt{run.log} and every \texttt{check\_*.txt} of both directories. Lines longer than 100 characters
+are wrapped; nothing else is changed.
+{\scriptsize\verbatiminput{eval-log-final.txt}}
 
 \section{Meeting reports}
 % Required for C2; kept here as evidence of iterative reasoning. Meetings 1-5 as in report/c2;
