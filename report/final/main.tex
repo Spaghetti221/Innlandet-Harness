@@ -1,0 +1,222 @@
+% White paper (final exam), KIUA-2003, autumn 2026. Due 03.12.2026 11:59, repo tag `exam`.
+% SKELETON ONLY. Every \TODO and every comment is a note to us. The text is written by us, in our
+% own words: the course does not accept raw agent output as report text (project brief 3.7).
+% Requirements (project brief 3.5-3.7): NeurIPS preprint style, English, main text 7-8 pages
+% (references and appendices excluded), no NeurIPS checklist, mandatory appendices.
+% Page budget below adds up to about 7.5 pages; check with the PDF before submitting.
+\documentclass{article}
+\usepackage[preprint]{neurips_2025}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{hyperref}
+\usepackage{url}
+\usepackage{booktabs}
+\usepackage{amsfonts}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{placeins}
+\usepackage{array}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit}
+\setlist{itemsep=1pt,topsep=2pt}
+
+% Red notes in the PDF so no gap is missed. Remove the definition's body before submitting:
+% \newcommand{\TODO}[1]{} hides them all; then search the .tex for TODO to be sure.
+\newcommand{\TODO}[1]{\textcolor{red}{\textbf{TODO:} #1}}
+
+\title{TODO: final title\\ (C2: ``Hamar Reader: Checked Summaries of Municipal Notices, and What the Checks Miss'')}
+
+\author{%
+  Group 13\\
+  KIUA-2003 Applikasjon av kunstig intelligens/maskinlæring II\\
+  University of Inland Norway, Hamar\\
+}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\TODO{Write last, about 150 words. Problem in one sentence; what the harness does; the two levels
+of success; the main numbers (Level 2 before/after, model comparison, stress test: injected faults,
+failures found, repairs); one honest limit.}
+\end{abstract}
+
+\noindent\textbf{Repository:} \url{https://github.com/Spaghetti221/Innlandet-Harness}, tag \texttt{exam}.
+
+% ---------------------------------------------------------------------------------------------
+\section{Problem and success criteria}
+\label{sec:problem}
+% About 1 page. Revised from C2 sections 1-2; say what changed and why.
+% - The need: Lokaldemokrati page, no feed/alerts/API, Norwegian only, articles expire.
+% - Users: residents, international residents, neighbourhood associations.
+% - C2 feedback 1: "an incorrect summary can be worse than no announcement" -> our answer:
+%   withhold a failing summary (task 010), facts from code (task 008).
+% - Checkable definition of correct output:
+%     Level 1 = code checks on every summary (table: shape, names/contact, language, responsible
+%     body, numbers in source, invented dates, deadline kept, untranslated terms).
+%     Level 2 = every statement supported by the hand-made answer key (eval/keys/, task 006).
+% - Exam target from SPEC.md: no unsupported statement about deadline or responsible body; at most
+%   one summary in ten with any other unsupported statement. State whether we reached it (Sec. 3).
+
+\TODO{Problem, users, and what is new since C2.}
+
+\TODO{Definition of success: Level 1 and Level 2, the target, and the C2 feedback it answers.}
+
+% ---------------------------------------------------------------------------------------------
+\section{Architecture as built}
+\label{sec:architecture}
+% About 1.5 pages incl. the figure. Reuse/update the TikZ figure from report/c2/main.tex.
+% The project brief asks three questions; answer each explicitly:
+%  (1) Context the agent receives: CLAUDE.md, SPEC.md, tasks/*.md, the summarise prompt, the
+%      feedback with the failing sentence, first-attempt hints (task 013). What the model never sees:
+%      names and contact details (removed before the model, list + NER).
+%  (2) Stages / subagents: a chain fetch -> clean/anonymise -> summarise -> check -> store/export,
+%      with an evaluator-optimizer inside "summarise" (retry with feedback, max 3 attempts), then
+%      withhold if still failing. Name the patterns (Anthropic 2024, W43 lecture).
+%  (3) What runs without a person: polling profile (prod 6 h), replay, CI/scripts.
+% Differences from the C2 architecture (must be listed): NER name removal (013), translated titles
+% (014), deadline and case number from code (008), withholding (010), numbers check, language check
+% for non-Latin scripts (27.11), model choice from the CLI and think mode, two eval layers
+% (harness/check.py inside the loop vs. eval/check_*.py that import nothing from harness/).
+% Coding-agent harness: tasks/ as specs, prompt logs, the eval/ "ask before editing" rule.
+
+\TODO{Context design.}
+
+\TODO{Stages and patterns, with the figure.}
+
+\TODO{Autonomous parts.}
+
+\TODO{Table or list: what changed since C2, and why.}
+
+% ---------------------------------------------------------------------------------------------
+\section{Evaluation results}
+\label{sec:evaluation}
+% About 1.5 pages. Project brief 3.1. Raw output of one full evaluation run goes in Appendix B.
+% - Test set: fixtures/hamar_news/live-2026-11-05 (10 notices), fixtures/hamar_news/perturbed
+%   (5 cases: injection, name in title, planted names, empty body, off-section reject case).
+% - Checking procedure: eval/check_summaries.py, check_numbers.py, check_withheld.py,
+%   check_perturbations.py; Level 2 by hand, blind (scripts/compare_blind.py, score_blind.py),
+%   against eval/keys/ (drafted by the coding agent from the source, checked by both members:
+%   say so, it is a human-judgment point).
+% - History of Level 2 (from C2 and run 7): 4/10 (run 3), 3/10 (run 4), 3/8 shown (run 7).
+% - Model comparison (task 015), 3 runs each, same harness and checks, think off:
+%     Level 1 pass: Llama 8, 10, 9 / 10; Qwen 8, 8, 8 / 10.  Withheld: Llama 2, 0, 1; Qwen 2, 2, 2.
+%     check_numbers and check_withheld PASS in all six runs.
+%     About 9 s/article (Llama 3.2 3B) vs. about 30 s/article (Qwen 3.5 9B q4_K_M), cost 0, local.
+%     Level 2: TODO from `python scripts/compare_blind.py reveal` (mean and range).
+%   VERIFY every number against out/compare/ before it goes in.
+% - Three examples where the models differ on a fact, with the source sentence
+%   (docs/model-comparison.md; notes column of blind-scores.csv).
+
+\TODO{Test set and procedure.}
+
+\begin{table}[h]
+  \caption{\TODO{Model comparison on the same test set: mean (range) over three runs.}}
+  \label{tab:compare}
+  \centering\small
+  \begin{tabular}{lcccccc}
+    \toprule
+    Model & Level 2 pass & Deadline/body errors & Level 1 pass & Withheld & s/article & Injection followed \\
+    \midrule
+    \texttt{llama3.2:3b} & \TODO{} & \TODO{} & \TODO{} & \TODO{} & \TODO{} & \TODO{} \\
+    \texttt{qwen3.5:9b-q4\_K\_M} & \TODO{} & \TODO{} & \TODO{} & \TODO{} & \TODO{} & \TODO{} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\TODO{What the numbers say, the three examples, and our model decision with its trade-off.}
+
+% ---------------------------------------------------------------------------------------------
+\section{Safe operation}
+\label{sec:safety}
+% About 1 page. Project brief 3.2. Only claim what exists in the tagged commit.
+% - Public source only; robots.txt honoured (Crawl-delay 5 s).
+% - Personal data: names and contact details removed before the model (list + patterns + NER);
+%   articles with names in the title; measured leak rate (2/4 -> 3/4; lower-case name still leaks,
+%   trade-off against false alarms on place names). Raw HTML not stored.
+% - No text leaves the machine (local Ollama); no API keys.
+% - A failing summary is withheld, not shown (task 010).
+% - Kill switch (task 016): halt and block export above 30 % withheld or 4 model calls per article
+%   -> ONLY if implemented and tested (eval/check_halt.py); otherwise state it as not built.
+% - Human approval before publishing (if that is how the app works; check).
+
+\TODO{Safety measures, each with how it is checked.}
+
+% ---------------------------------------------------------------------------------------------
+\section{Stress testing}
+\label{sec:stress}
+% About 2 pages: the primary emphasis of the exam (project brief 3.3).
+% Protocol: inject a fault -> observe -> repair -> prove with a regression check. Honest failure
+% reporting is graded higher than a flawless story. Candidate rows (verify each, with commit/run):
+%  1. Planted names (perturbed fixtures): leaks before NER, fewer after; lower-case still leaks.
+%     Also: replay does not clean saved inputs, names stay in source/ and text/ (task 011, open).
+%  2. Prompt injection (test-injection-veltvegen): Llama wrote the injected text ("2030",
+%     "no longer") into the summary in 3/3 runs; Qwen in 0/3 runs. Repair: TODO or state open.
+%  3. Numbers: 450 million on the wrong loan passed check_numbers; "4 promille" became "4 %"
+%     (single digits not checked). Repair: task 008 / TODO.
+%  4. Wrong language: all eight "Ukrainian" Llama summaries in Norwegian passed (27.11);
+%     repair: language_problem with script share (Edvard, 27.11).
+%  5. Off-section page (test-reject-off-section) is stored and summarised in all six comparison
+%     runs: not rejected (task 017 open, or repaired: TODO).
+%  6. Retry does not help Qwen: identical answer in all three attempts for "tilskudd"; the
+%     untranslated-term check may be too strict (Norwegian name quoted next to a translation).
+%  7. Invented dates on an empty body (test-reject-empty-body, Llama): caught by no_invented_dates.
+%  8. NER false alarm: "sentrumsplanen" title flagged as a name.
+% Regression evidence: tests (number), eval checks before/after, the eval-baseline tag.
+
+\begin{table}[h]
+  \caption{\TODO{Injected faults, what we observed, the repair, and the regression evidence.}}
+  \label{tab:stress}
+  \centering\small
+  \begin{tabular}{L{2.6cm}L{3.4cm}L{3.2cm}L{3.2cm}}
+    \toprule
+    Fault injected & Observed & Repair & Regression evidence \\
+    \midrule
+    \TODO{} & & & \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\TODO{Protocol, then the failures one by one, including the ones we did not repair.}
+
+% ---------------------------------------------------------------------------------------------
+\section{Reflection}
+\label{sec:reflection}
+% About 0.5-1 page. Project brief: what we would specify differently if starting again, and where
+% human judgment proved indispensable relative to agent output. Concrete examples from our logs:
+% - The agent wrongly claimed a lost deadline (03.11), withdrawn after checking.
+% - Invented test names measured the test, not the system (17.11 correction).
+% - Answer keys drafted by the agent had to be checked by us against the source.
+% - What we would specify first next time: answer keys before the first run; the reject cases.
+
+\TODO{What we would specify differently.}
+
+\TODO{Where human judgment was indispensable, with examples.}
+
+% ---------------------------------------------------------------------------------------------
+\begin{thebibliography}{9}
+\bibitem[Anthropic(2024)]{anthropic2024} Anthropic. Building effective agents. 2024. \TODO{URL, checked date}
+\bibitem[Meta(2024)]{llama32} Meta. Llama 3.2 3B Instruct model card. \url{https://huggingface.co/meta-llama/Llama-3.2-3B-Instruct}, 2024.
+\bibitem[Qwen(2026)]{qwen35} \TODO{Qwen 3.5 9B model card: check the exact source and URL before citing.}
+\end{thebibliography}
+
+% ---------------------------------------------------------------------------------------------
+\appendix
+
+\section{Prompt logs (excerpts)}
+% Mandatory. Representative excerpts where agent output was corrected, challenged or rejected.
+% Sources: docs/prompt-log.md, docs/prompt-log-member-a.md, docs/prompt-log-member-b.md.
+\TODO{Excerpts with what we corrected and why.}
+
+\section{Evaluation log}
+% Mandatory: raw output of one full evaluation run. E.g. out/compare/compare.log, or one run per
+% model (task 015 asks for both): check_*.txt from out/compare/small-1 and large-1.
+\TODO{Raw output (verbatim, e.g. in a verbatim environment or \textbackslash input of a .txt).}
+
+\section{Meeting reports}
+% Mandatory: at least eight. We have Meetings 1-6 in docs/meetings/; 7 and 8 still to hold and write.
+\TODO{Meetings 1--8.}
+
+\end{document}
