@@ -226,7 +226,16 @@ verdict (not `unsupported_no_quote`) are listed in `out/judge/check-llama-6.md` 
 judge verdict and quote, Norwegian source passage with an English translation by the coding agent,
 and the key. One of us marks each "confirmed" or "not confirmed". The model and the judge's verdict
 are known to the reader, so this measures how many judge flags hold up, not the summaries' Level 2
-score; it does not change any hand score. Result: _to fill in._
+score; it does not change any hand score.
+
+Result (Member B, 01.12): **4 of 6 judge flags confirmed**: the Bufdir ranking (`5b5c0n03`,
+`8e1xbv8n`: "Bufdir will review and rank applications", source "deretter skal Hamar kommune rangere
+søknadene") and the Ringgata consultation start (`7bgpjlzb`, `94s2nceg`: "The public consultation
+for the plan starts on November 10th", source: an open office day on 10 November). **2 not confirmed**:
+the contact-person bullets (`6d2oszws`, `qttgpsyp`), where the source lists the contact persons with
+names and e-mail addresses removed and the judge said `not_in_source` (failure mode 8). The judge
+filed the Ringgata flags under `deadline`; the deadline in those bullets (18 November) is right, the
+error is the kind of event. No score was changed. Marked list: `out/judge/check-llama-6.md`.
 
 ## Prompt changes (step 3)
 
@@ -264,6 +273,11 @@ None: v1 was used for every result. See *Future work* for the quote-check fix.
    du som utleier inngår leieavtale direkte med flyktningen". Member B scored the summary as correct;
    that score stands and is not changed after seeing the judge. "Should" is weaker than "required"
    (run 7), so this is a borderline case on strength, where the judge is stricter than we are.
+8. **Text next to removed names and e-mails is judged "not in the source".** Blind set, Llama,
+   `6d2oszws` and `qttgpsyp`: "The plan's contact persons are available for inquiries …" marked
+   `not_in_source` (field `responsible`), although the source says "Kontaktpersoner for planen er:
+   [name removed], epost: [email removed]". The harness's placeholders seem to make the judge treat
+   the passage as missing. Found in the check of Llama's 6 deadline/body flags; both not confirmed.
 
 ## Future work (not built)
 

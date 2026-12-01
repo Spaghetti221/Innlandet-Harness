@@ -99,10 +99,20 @@ false alarms, 3 of them from the quote check.
   verdict (14 of 18), including all 6 deadline/body flags. None of these is checked by a person.
 - No hand score was changed. Output: `out/judge/compare-validation.txt`, `out/judge/compare-key.txt`.
 
+**Check of the judge's flags (not blind scoring).** Llama's 6 deadline/body flags with a real verdict
+were read by Member B with the model and the judge's verdict visible. Result (Member B, 01.12): **4 of 6 judge flags confirmed**: the Bufdir ranking (`5b5c0n03`,
+`8e1xbv8n`: "Bufdir will review and rank applications", source "deretter skal Hamar kommune rangere
+søknadene") and the Ringgata consultation start (`7bgpjlzb`, `94s2nceg`: "The public consultation
+for the plan starts on November 10th", source: an open office day on 10 November). **2 not confirmed**:
+the contact-person bullets (`6d2oszws`, `qttgpsyp`), where the source lists the contact persons with
+names and e-mail addresses removed and the judge said `not_in_source` (failure mode 8). The judge
+filed the Ringgata flags under `deadline`; the deadline in those bullets (18 November) is right, the
+error is the kind of event. No score was changed. Marked list: `out/judge/check-llama-6.md`.
+
 
 ## Known failure modes
 
-1 to 6 seen on development data (run 7) before the blind run; 2 extended and 7 added from the validation set.
+1 to 6 seen on development data (run 7) before the blind run; 2 extended and 7 added from the validation set; 8 from the check of Llama's flags.
 
 1. **Category wrong, score right.** Source "Kommunen rangerer søknadene før de sendes til Bufdir",
    claim "Bufdir ranks the applications": the judge said `not_in_source` with the right quote, where
@@ -132,6 +142,11 @@ false alarms, 3 of them from the quote check.
    du som utleier inngår leieavtale direkte med flyktningen". Member B scored the summary as correct;
    that score stands and is not changed after seeing the judge. "Should" is weaker than "required"
    (run 7), so this is a borderline case on strength, where the judge is stricter than we are.
+8. **Text next to removed names and e-mails is judged "not in the source".** Blind set, Llama,
+   `6d2oszws` and `qttgpsyp`: "The plan's contact persons are available for inquiries …" marked
+   `not_in_source` (field `responsible`), although the source says "Kontaktpersoner for planen er:
+   [name removed], epost: [email removed]". The harness's placeholders seem to make the judge treat
+   the passage as missing. Found in the check of Llama's 6 deadline/body flags; both not confirmed.
 
 ## Future work (not built)
 
