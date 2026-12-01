@@ -1200,11 +1200,27 @@ starts after each section.
    problem statement is unchanged. What changed is what counts as" in Section 1 from the PDF.
 2. Section 1, paragraph 1: Member A's changes put in (footnote date, "the notices are in Norwegian
    only", "9 on 01.12").
+3. Paragraph 2 kept. Paragraph 3: Member A's three changes put in after checks (see below).
+   Paragraph 4: Member A's Level 2 sentence put in after two corrections. Red marker removed.
+4. Merged task/021-llm-judge (ee81f55) with --no-ff on Member A's instruction; prompt-log conflict
+   resolved by keeping both sides; pytest 193 passed; pushed.
+5. Flagged for Member B in a comment in Section 3: its TODO "whether we use it (decision c, open)"
+   must agree with Section 1's "Level 2 is scored by an LLM judge". Section 3 does not call the judge a
+   departure from C2.
 
 ### Corrected or rejected
 
 - Page check: checked 01.12.2026 by Member A with Claude (web fetch of the Lokaldemokrati page): 9 articles listed ('Viser 1-7 av 9'), no RSS/e-mail/API, a general Language link to /sprak/. The agent in this session did not do the fetch and could not check the
   count against the repo; recorded here, in SPEC.md and as the source comment in main.tex.
+- Paragraph 3, checked: "a check seen to fail first" was not true of check_numbers (it passed); a
+  withheld file is not "title, dates and link only" and its translated title comes from a model call;
+  "no longer left to the model at all" does not hold for deadlines in bullets. Member A rewrote all three.
+- The agent wrote that deadline_problems only uses "deadline"/"frist" cues. Wrong: it also takes a date
+  directly after by, before, no later than, innen, senest, until, inntil, frem til (check.py:466-471).
+  Member A caught it from memory of task 020; tested. Remaining gap: "at the latest on <date>".
+- Paragraph 4, checked: "checks each claim against the key and the source" — the verdicts rest on the
+  source, the key is context (verify-v1.txt:23); "decided by" a judge — its counts are an upper bound
+  (tasks/021:211). Member A rewrote both and the C2 clause.
 
 ---
 

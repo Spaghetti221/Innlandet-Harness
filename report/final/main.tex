@@ -63,8 +63,7 @@ sentence on what we repaired before the exam tag.}
 % ---------------------------------------------------------------------------------------------
 \section{Problem and success criteria}
 \label{sec:problem}
-% DRAFT of Section 1 by the coding agent (01.12), checked against the repo; Member A rewrites it.
-\TODO{Section drafted by the agent from the repository: Member A rewrites it in their own words.}
+% Section 1: agent draft (01.12), edited by Member A paragraph by paragraph (01.12), each claim checked.
 
 \paragraph{The recurring need.} The \emph{Lokaldemokrati} page\footnote{\url{https://www.hamar.kommune.no/lokaldemokrati/}, checked 01.12.2026.}
 is where Hamar kommune announces what residents can act on: hearings, public inspection and start of
@@ -91,14 +90,24 @@ reader set a reminder three days before the deadline.
 \paragraph{What changed since Compulsory~2, and why.} The C2 feedback had two points: ``factual accuracy
 is low; for public announcements, an incorrect summary can be worse than having no announcement at all'',
 and ``name removal relies on a list of names and simple patterns''. We turned each point into tasks with
-a check written and seen to fail first (\texttt{docs/c2-feedback-plan.md}), and tagged the commit before
-any repair \texttt{eval-baseline}.
-% Sources: docs/c2-feedback-plan.md; git tag eval-baseline (also on origin).
+a check written first; three of the four failed before any repair, and the numbers check passed, which
+showed that a correct number can still sit in the wrong place (\texttt{docs/c2-feedback-plan.md}); we
+tagged the commit before any repair \texttt{eval-baseline}.
+% Sources: docs/c2-feedback-plan.md, "Measured before any change (17.11)": check_withheld, check_evidence,
+% check_perturbations FAIL, check_numbers PASS (HØP: 450 million on the wrong loan); git tag eval-baseline
+% = 6e817bd, 17.11 (also on origin).
 The problem statement is unchanged. What changed is what counts as
 correct output: a summary that fails its checks after the last attempt is no longer shown with a warning
-but \emph{withheld} (title, dates and link only), because a missing summary sends the reader to the
-source while a wrong one misleads them. The facts a reader acts on, the deadline and the case number,
-are no longer left to the model at all.
+but \emph{withheld}: the file keeps the parts code writes (the original title, dates, deadline, case number
+and links) and a translated title from a separate, checked model call, but not the model's summary text,
+because a missing summary sends the reader to the
+source while a wrong one misleads them. The deadline and case number in the header are taken from
+the source by code, and a date the model ties to a deadline word in a bullet must equal the code's
+(task 020).
+% Sources: withheld file out/compare/small-2/summaries/*sentrumsplanen-1.md; title call
+% harness/hamar_news/pipeline.py:125,198-226 (task 014); deadline_problems, check.py:462-490: cues
+% "deadline"/"*frist*" (within 8 words) or a date directly after by, before, no later than, innen,
+% senest, until, inntil, frem til.
 
 \paragraph{Definition of success.} We keep the two levels from C2, because our runs keep showing that a
 summary can pass every code check and still be wrong.
@@ -140,7 +149,12 @@ summary file or the export.
 \emph{Level 2, facts, decided against an answer key.} For each of the ten notices in the test set we
 wrote by hand who is responsible, what is happening, where, what residents can do, the deadline and the
 case number (\texttt{eval/keys/}, task 006). A shown summary passes if every statement it makes about
-these is supported by the key and none contradicts it. Target, set in C2: no unsupported statement about
+these is supported by the key and none contradicts it. Level~2 is scored by an LLM judge that checks
+each claim against the source, with the key as context (task 021), and validated on ten summaries we
+scored by hand, as planned in C2, where Level~2 was scored by hand and a judge was planned for the exam.
+% Sources: judge/prompts/verify-v1.txt:23 (verdicts on the source, key as context); tasks/021:195
+% (10 validation summaries, 5 per member); report/c2/main.tex:114 (judge planned for the exam).
+Target, set in C2: no unsupported statement about
 the deadline or the responsible body, and at most one shown summary in ten with any other unsupported
 statement. A run succeeds only if both levels pass. In run 7 we did not reach the Level~2 target
 (Section~\ref{sec:evaluation}). \TODO{Final Level 2 result per model (judge, task 021).}
@@ -309,6 +323,9 @@ Norwegian source sentences it is about and a translation, and we mark it ok or w
 \TODO{Task 021 result: how the judge was built, how far it agrees with our 10 hand scores, and whether
 we use it (decision c, open).}
 % Sources: tasks/015-model-comparison.md; out/compare-after-018/validation-ids.txt (seed 2026).
+% FOR MEMBER B: Section 1 now says "Level 2 is scored by an LLM judge ... as planned in C2". This section
+% does not call the judge a departure from C2 (checked 01.12), but its TODO still says "whether we use it
+% (decision c, open)": make the two agree when the judge result is in.
 
 \paragraph{History on one model.} Table~\ref{tab:history} follows Llama 3.2 3B \citep{llama32} from C2
 to now. Level~1 rose; Level~2 did not. Every repair raised the share of summaries that pass code, and
