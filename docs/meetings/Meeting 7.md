@@ -46,11 +46,11 @@ Feedback:
 
 ## Open points for the next meeting
 - The language switch in the app.
-- TODO: other open points agreed after the demonstration (no file records any).
+- Other open points agreed after the demonstration: none recorded.
 
 ## Action points
 | What | Who | When |
 |---|---|---|
 | Write down the feedback and failures from the demonstration | Member B, with answers from Member A | done 01.12 |
 | A check for units (promille vs. per cent), task 019 | Member A | done 30.11 |
-| Language switch in the app | TODO | open |
+| Language switch in the app | none: left open as a prototype bug (Section 5) | open |
