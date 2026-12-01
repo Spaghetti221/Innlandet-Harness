@@ -221,6 +221,13 @@ false alarms, 3 of them from the quote check.
   verdict (14 of 18), including all 6 deadline/body flags. None of these is checked by a person.
 - No hand score was changed. Output: `out/judge/compare-validation.txt`, `out/judge/compare-key.txt`.
 
+**Check of the judge's flags (not blind scoring), 01.12.** Llama's 6 deadline/body flags with a real
+verdict (not `unsupported_no_quote`) are listed in `out/judge/check-llama-6.md` (git-ignored): bullet,
+judge verdict and quote, Norwegian source passage with an English translation by the coding agent,
+and the key. One of us marks each "confirmed" or "not confirmed". The model and the judge's verdict
+are known to the reader, so this measures how many judge flags hold up, not the summaries' Level 2
+score; it does not change any hand score. Result: _to fill in._
+
 ## Prompt changes (step 3)
 
 None: v1 was used for every result. See *Future work* for the quote-check fix.
