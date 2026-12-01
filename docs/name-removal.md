@@ -23,3 +23,11 @@ Task 013 keeps the NER model away from lower-case words, because it labelled pla
 notices write names with capitals; a lower-case name is most likely a typo. We accept the leak, report
 it, and keep the name check after the model and the export filter as the second line.
 TODO (us): confirm this decision, and count the false alarms if we try a rule.
+
+## A lower-case rule that was tried, not merged (Member B, 30.11)
+
+Branch `edvard/tasks-30-11`: a listed first name in lower case followed by one more lower-case word,
+leaving out first names that are also words ("per", "dag", "jan"). It removed "ola berg" and gave 0
+false alarms in 38,392 words of saved texts, summaries and attempts (237 files; the notices had been
+cleaned once already). On ten other synthetic lower-case names it found only 4: the misses were first
+names not in the list (3) and first names that are also words (3). It narrows the leak and does not close it.
