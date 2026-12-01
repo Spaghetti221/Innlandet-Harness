@@ -264,6 +264,12 @@ names and e-mail addresses removed and the judge said `not_in_source` (failure m
 filed the Ringgata flags under `deadline`; the deadline in those bullets (18 November) is right, the
 error is the kind of event. No score was changed. Marked list: `out/judge/check-llama-6.md`.
 
+**The same check for Qwen, for a fair comparison (01.12).** `out/judge/check-qwen-3.md` (git-ignored)
+lists Qwen's 3 summaries with a real-verdict flag (`contradicted` or `not_in_source`, not
+`unsupported_no_quote`), one entry per flag, in the same format. Qwen had no such flag on the deadline
+or the responsible body, so the list takes flags in any field; the Llama list took only deadline/body
+flags. One of the 3 (`bs5sqvc7`) is a validation summary; its hand score stands. Result: _to fill in._
+
 ## Prompt changes (step 3)
 
 None: v1 was used for every result. See *Future work* for the quote-check fix.
