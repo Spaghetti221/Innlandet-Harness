@@ -65,7 +65,8 @@ Code appends the JSON schema to the prompt (as the Ollama docs advise) and build
 `out/compare-after-018/blind`: 58 blind summaries (two models, three runs each). The judge scores all
 58; we hand-score 10 (`validation-ids.txt`, drawn with seed 2026, 5 per member) without seeing the
 judge's verdicts, and compare with `judge.compare`. Recall on hand-found errors is the main number:
-a judge that misses errors we found is not usable as a Level 2 score. Errors the judge finds that we
+a judge that misses errors we found is not usable as a Level 2 score. The validation set had no
+hand-found error, so recall comes from the known-error check below. Errors the judge finds that we
 did not are listed separately; they never change a hand score.
 
 ### Results (prompts v1)
@@ -109,10 +110,52 @@ names and e-mail addresses removed and the judge said `not_in_source` (failure m
 filed the Ringgata flags under `deadline`; the deadline in those bullets (18 November) is right, the
 error is the kind of event. No score was changed. Marked list: `out/judge/check-llama-6.md`.
 
+**The same check for Qwen** (its 3 summaries with a real-verdict flag, any field; one is a validation summary whose hand score stands). Result (Member B, 01.12): **0 of 3 Qwen judge flags confirmed.** `bs5sqvc7` and `yypci9nt` (rental
+notice): "the landlord should sign a lease directly with the refugee" marked contradicted against "Vi
+ønsker at du som utleier inngår leieavtale direkte med flyktningen"; not confirmed, "should" is an
+edge case, a strong encouragement rather than a requirement (failure mode 7). `s3hg6v54` (Science
+Park): "All comments received during the public consultation period were evaluated before …" marked
+`not_in_source` with no quote, although the source says "Saken har vært på høring, og alle innspill
+har blitt vurdert før sakene ble sluttbehandlet i kommunestyret 26. november 2025"; not confirmed
+(failure mode 9). Marked list: `out/judge/check-qwen-3.md`. No score was changed.
+
+Comparison: Llama 4 of 6 confirmed (deadline/body flags only), Qwen 0 of 3 (flags in any field; Qwen
+had no real-verdict deadline/body flag). The selections differ and Llama's real-verdict flags in other
+fields were not checked, so this is not a like-for-like precision figure. With the quote-check flags
+(13 of Qwen's 16 flagged summaries), it supports one reading: most of Qwen's judge flags are false,
+while Llama's deadline/body flags mostly hold up.
+
+
+### Known-error check (recall)
+
+Result (01.12, prompts v1 unchanged, same setting as the blind run; `out/judge/known-errors.jsonl`).
+Confirmed "wrong fact" rows in `docs/level2-run7.md` (Member B, 9b32cfc): #1 HØP, #4 Tjuvholmen,
+#6 Ringgata, #7 Tilskudd; #2 stays "small error" and is left out. **The judge found 6 of 6 known
+errors on the bullet that holds them: 5 of 5 meaning errors, and the unit error reported apart.**
+
+| | Known error (summary bullet) | Judge | Judge's quote (in the source) |
+|---|---|---|---|
+| E2 | Tjuvholmen B3 "rectify the existing pumping station" | contradicted (`what`) | "Den eksisterende pumpestasjonen vil bli sanert og tilbakeført, som del av parkområdet." |
+| E3 | Tjuvholmen B5 "comments will be presented at an open meeting" | contradicted (`what`) | "Planforslaget blir presentert i et åpent møte 26. oktober klokka 19.00 i Hamar rådhus." |
+| E4 | Ringgata B2 "public consultation … starts on November 10" | contradicted (`where`), one claim with E5 | "Innlandet fylkeskommune inviterer til åpen kontordag tirsdag 10. november fra klokken 14.00 til 18.00 på fylkeshuset på Hamar." |
+| E5 | Ringgata B2 "at the Hamar town hall" | the same claim as E4 | as E4 |
+| E6 | Tilskudd B5 "Bufdir will review and rank applications" | contradicted (`responsible`) | "Søknadene går direkte til Bufdir, deretter skal Hamar kommune rangere søknadene før de behandles på nyåret." |
+| E1, unit | HØP B3 "4% … 5.7%" | contradicted (`what`) | "Skattesatsen for bolig- og fritidseiendommer videreføres med 4 promille og for næringseiendommer 5,7 promille." |
+
+- Extra flags in the same 4 summaries: 3, all `unsupported_no_quote` from quotes glued across a heading
+  or shortened with "..." (failure mode 2): HØP B3 (Hamarlånet, 30 refugees), Ringgata B5 and B6.
+- HØP and Tilskudd gave the same verdicts as in the step 3 timing run (temperature 0 is deterministic).
+- **Caveats:** (1) E1 is a unit, which the judge is told to leave to code (task 019), so it is reported
+  apart from the meaning errors. (2) Not fully independent: HØP and Tilskudd were among the 3 step 3
+  timing summaries, and v1 was written by someone who knew the run 7 errors (the examples copied from
+  them were removed before any run; v1 was not changed after any result, same sha256 as the blind run).
+  (3) A small set: 6 errors in 4 summaries. (4) The flag is right but the field is not reliable: E4/E5
+  went under `where`, the confirmed blind Ringgata flags under `deadline`; the error is the kind of
+  event. So the judge's column split is less trustworthy than its flags.
 
 ## Known failure modes
 
-1 to 6 seen on development data (run 7) before the blind run; 2 extended and 7 added from the validation set; 8 from the check of Llama's flags.
+1 to 6 seen on development data (run 7) before the blind run; 2 extended and 7 added from the validation set; 8 and 9 from the checks of the judge's flags.
 
 1. **Category wrong, score right.** Source "Kommunen rangerer søknadene før de sendes til Bufdir",
    claim "Bufdir ranks the applications": the judge said `not_in_source` with the right quote, where
@@ -141,12 +184,20 @@ error is the kind of event. No score was changed. Marked list: `out/judge/check-
    landlord should sign a lease directly with the refugee" marked contradicted against "Vi ønsker at
    du som utleier inngår leieavtale direkte med flyktningen". Member B scored the summary as correct;
    that score stands and is not changed after seeing the judge. "Should" is weaker than "required"
-   (run 7), so this is a borderline case on strength, where the judge is stricter than we are.
+   (run 7), so this is a borderline case on strength, where the judge is stricter than we are. The same bullet was flagged again in `yypci9nt` and, with `bs5sqvc7`, not
+   confirmed in the check of Qwen's flags: the judge is consistently stricter than we are on how
+   strong a statement is.
 8. **Text next to removed names and e-mails is judged "not in the source".** Blind set, Llama,
    `6d2oszws` and `qttgpsyp`: "The plan's contact persons are available for inquiries …" marked
    `not_in_source` (field `responsible`), although the source says "Kontaktpersoner for planen er:
    [name removed], epost: [email removed]". The harness's placeholders seem to make the judge treat
    the passage as missing. Found in the check of Llama's 6 deadline/body flags; both not confirmed.
+9. **"Not in the source" for a statement the source makes almost word for word.** Blind set, Qwen,
+   `s3hg6v54`: "All comments received during the public consultation period were evaluated before the
+   case was finally handled by the municipal council" marked `not_in_source` with an empty quote; the
+   source has "Saken har vært på høring, og alle innspill har blitt vurdert før sakene ble
+   sluttbehandlet i kommunestyret 26. november 2025". No placeholder is involved (compare 8). Not
+   confirmed in the check of Qwen's flags.
 
 ## Future work (not built)
 
