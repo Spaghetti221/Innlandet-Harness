@@ -4,7 +4,8 @@
 #   scripts/compare_models.sh            # 3 runs per model (default)
 #   RUNS=2 scripts/compare_models.sh     # fewer runs if time is short (say so in the report)
 #
-# Only the config file changes between the arms: config.json (small) and config.model-large.json.
+# Only the config file changes between the arms: config.model-small.json (llama3.2:3b) and
+# config.model-large.json (qwen3.5:9b-q4_K_M, the default in config.json since 01.12, task 015).
 # Check the large model's tag with `ollama list` first, and that nothing else uses the Mac's memory.
 set -uo pipefail
 cd "$(dirname "$0")/.."
@@ -32,7 +33,7 @@ run_arm() {  # $1 = small | large, $2 = config file
 }
 
 # The checks may exit 1 (FAIL); that is a result to report, not a reason to stop the comparison.
-run_arm small config.json
+run_arm small config.model-small.json
 run_arm large config.model-large.json
 
 echo "Done. Next: python scripts/compare_blind.py make $OUT/small-? $OUT/large-?  (live runs only)"

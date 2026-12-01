@@ -78,11 +78,24 @@ The group decided not to hand-score all 58 blind summaries. Instead:
 
 ## Decisions (01.12)
 
-- **Default model, provisional:** `llama3.2:3b` is the default (`config.json`). We revisit this when
-  the judge's Level 2 per model is known. If Qwen has clearly fewer wrong facts in shown summaries,
-  we switch, and say so in the white paper. Facts at the time: final comparison Level 1 Llama 10, 9, 9
-  and Qwen 10, 10, 10; injection shown 0/3 for both; 7-8 s vs 22-24 s per article; model files on
-  disk 2.0 GB vs 6.6 GB; Qwen halted once on a capitalised planted name.
+- **Default model, provisional (01.12, morning):** `llama3.2:3b` is the default (`config.json`). We
+  revisit this when the judge's Level 2 per model is known. If Qwen has clearly fewer wrong facts in
+  shown summaries, we switch, and say so in the white paper.
+- **Default model, final (01.12, Member A): `qwen3.5:9b-q4_K_M`, thinking off** (`config.json`;
+  `llama3.2:3b` kept in `config.model-small.json`, which `scripts/compare_models.sh` uses for the
+  small arm). Facts (Qwen vs Llama):
+  1. Level 1, final code `052724e`: 10, 10, 10 with nothing withheld vs 10, 9, 9 (sentrumsplanen-1
+     withheld twice); injected deadline shown 0/3 for both.
+  2. Level 2, LLM judge (task 021) on the blind set: errors confirmed by a person 0 of 30 vs 4 of 28
+     (responsible body twice, kind of event twice); judge flags 16/30 (13 only from the quote check)
+     vs 18/28, an upper bound. Qwen's flags were not checked by a person; recall is not measured.
+  3. Time per article: 22-24 s vs 7-8 s (live runs, Apple M4, 24 GB).
+  4. Memory: model files on disk 6.6 GB vs 2.0 GB (`ollama list`); memory in use not measured.
+  5. Risk: Qwen halted 1 of 3 perturbed runs (a capitalised planted name, task 011); the kill switch
+     worked. Llama did not halt.
+  Caveat: the judge scored the summaries of `out/compare-after-018`, the code after tasks 011, 017
+  and 018 but before 016, 019 and 020, the same code for both models. The Level 2 comparison is
+  therefore not of the final code.
 - **3-6 bullet rule, decided:** kept unchanged, also for very short notices. Qwen wrote 2 bullets for
   the two-sentence synthetic title case (before the fixes) and failed the shape check; no real notice
   is that short (shortest of the ten: 147 words, at least ten sentences). Known limit in Section 5 of

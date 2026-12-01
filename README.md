@@ -5,8 +5,8 @@ The problem, users and definition of success are in [SPEC.md](SPEC.md).
 
 ## Reproduce a normal run and an eval run
 
-Needs Python 3.11 or newer. Real (non-mock) runs also need Ollama with `llama3.2:3b` (see *Setup*
-below); `requirements.txt` installs the spaCy name models they require.
+Needs Python 3.11 or newer. Real (non-mock) runs also need Ollama with `qwen3.5:9b-q4_K_M`, the default model
+(or `llama3.2:3b` with `--config config.model-small.json`; see *Setup* below); `requirements.txt` installs the spaCy name models they require.
 
 ```bash
 python3 -m venv .venv && source .venv/bin/activate   # Windows: .\.venv\Scripts\activate
@@ -117,7 +117,8 @@ pip install -r requirements.txt
 For real (non-mock) runs, on the machine that runs the model:
 
 ```bash
-ollama pull llama3.2:3b
+ollama pull qwen3.5:9b-q4_K_M     # the default (config.json); 6.6 GB on disk
+ollama pull llama3.2:3b           # only for config.model-small.json and the model comparison
 ollama serve                       # listens on http://localhost:11434
 ```
 
@@ -149,8 +150,8 @@ Scheduler or cron.
 |---|---|---|
 | `language` | `English` | Summary language. Set by `--language` / `--set-language` and used by all later runs |
 | `ollama_url` | `http://localhost:11434` | Ollama server (`OLLAMA_URL` overrides it) |
-| `model` | `llama3.2:3b` | Ollama model tag. Set by `--model` / `--set-model`; check the tag with `ollama list` |
-| `think` | not set | Thinking mode sent to Ollama: `true`/`false`, or left out. Set by `--think on/off/unset`; `off` makes Qwen 3.x much faster |
+| `model` | `qwen3.5:9b-q4_K_M` (`config.json`; `llama3.2:3b` if the file has no `model`) | Ollama model tag. Set by `--model` / `--set-model`; check the tag with `ollama list` |
+| `think` | `false` (`config.json`; not sent if the file has no `think`) | Thinking mode sent to Ollama: `true`/`false`, or left out. Set by `--think on/off/unset`; `off` makes Qwen 3.x much faster |
 | `num_ctx` | `8192` | Context window requested from Ollama (see below) |
 | `max_input_tokens` | `6000` | Article text is cut (at a paragraph if possible) above this estimate |
 | `max_listing_pages` | `3` | How many listing pages to scan per run |

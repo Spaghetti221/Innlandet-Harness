@@ -138,8 +138,9 @@ Results of every run so far are in the report (`report/c2/`, Table 2).
   new name, because the model labels a name differently once the name beside it is replaced.
   A name can still be missed; the name check and the export filter are the second line.
 - Saved inputs keep only what the evaluation needs: title, lead, body text and dates.
-- A local model (Llama 3.2 3B via Ollama), so no article text leaves the machine. Qwen 3.5 9B
-  (`config.model-large.json`) is compared on the same test set in task 015.
+- A local model via Ollama, so no article text leaves the machine. Default since 01.12: Qwen 3.5 9B
+  (`qwen3.5:9b-q4_K_M`, thinking off, `config.json`); Llama 3.2 3B stays in
+  `config.model-small.json` so the comparison in task 015 can be re-run.
 - Summaries are not published anywhere automatically; a person reads them before export.
 
 ## Out of scope (Compulsory 2)

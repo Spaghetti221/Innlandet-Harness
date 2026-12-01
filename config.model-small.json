@@ -1,0 +1,20 @@
+{
+  "language": "English",
+  "ollama_url": "http://localhost:11434",
+  "model": "llama3.2:3b",
+  "num_ctx": 8192,
+  "max_input_tokens": 6000,
+  "max_listing_pages": 3,
+  "request_delay_seconds": 5,
+  "max_attempts": 3,
+  "halt_withheld_ratio": 0.3,
+  "max_model_calls_per_article": 4,
+  "profiles": {
+    "prod": {
+      "interval_seconds": 21600
+    },
+    "test": {
+      "interval_seconds": 30
+    }
+  }
+}
