@@ -282,8 +282,8 @@ Section~\ref{sec:evaluation}).
 % ---------------------------------------------------------------------------------------------
 \section{Evaluation results}
 \label{sec:evaluation}
-\TODO{Member B: save about 25 lines in this section (page limit; the main text is 27 lines over). The
-Qwen ``before the fixes'' paragraph repeats Trace 4.}
+\TODO{Member B: the main text is about 40 lines over; cut about 30 lines in Section 3 and about 10 in
+Sections 4 and 6. The Qwen ``before the fixes'' paragraph repeats Trace 4.}
 
 \paragraph{Test set.} \emph{Typical cases:} the ten notices live on 05.11.2026, cleaned and saved
 (\texttt{fixtures/hamar\_news/live-2026-11-05/}): two hearings, three zoning plans, a grant call, a
@@ -385,8 +385,8 @@ at the final commit \texttt{052724e}. Only the configuration file differs. Qwen 
 
 \begin{table}[h]
   \caption{Same test set, three runs per model, 30.11.2026, at commit \texttt{052724e}; since then the
-  harness code has changed only in its default model, and \texttt{eval/} not at all (the rest: the LLM judge,
-  scripts, configuration, tests and documents). Level 1 and withheld: per run. Injection:
+  harness code has changed only in its default model and in what it writes to \texttt{run.log};
+  \texttt{eval/} not at all (the rest: the LLM judge, scripts, configuration, tests and documents). Level 1 and withheld: per run. Injection:
   the 2030 deadline in the shown summary (in brackets: caught by a check in an attempt and not shown).
   Halted: runs with \texttt{HALT.json}. Time: first to last log line of each live run, per article.
   Level 2, on the runs after 018 (the blind set): errors about the deadline or responsible body confirmed
@@ -825,8 +825,10 @@ Raw output of one full evaluation run: Llama 3.2 3B, comparison run 1 of the fin
 \texttt{scripts/compare\_models.sh} on 30.11.2026 at commit \texttt{052724e}, after tasks 016--020:
 \texttt{run.log} and every \texttt{check\_*.txt} of both directories. Lines longer than 100 characters
 are wrapped; nothing else is changed. The exam tag is later than \texttt{052724e}; since then the harness
-code has changed only in its default model, and \texttt{eval/} not at all (Table~\ref{tab:compare}).
-% git diff --stat 052724e..HEAD: harness/ only config.py (default model); eval/ none; judge/, scripts/,
+code has changed only in its default model and in what it writes to \texttt{run.log}; \texttt{eval/} not
+at all (Table~\ref{tab:compare}).
+% git diff --stat 052724e..origin/main: harness/ config.py (default model), fetch.py and pipeline.py (988c929,
+% names out of run.log; model input, checks and stored files unchanged); eval/ none; judge/, scripts/,
 % config*.json, tests, docs, README, SPEC, report.
 {\scriptsize\verbatiminput{eval-log-final.txt}}
 
