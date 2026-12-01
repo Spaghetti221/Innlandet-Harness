@@ -12,7 +12,7 @@ Present: Member A, Member B.
 
 ## Discussed
 - The project and possible problem definitions.
-- Guidance from Changkyu on how to go on with the project and how to work with Claude Code.
+- Guidance from the lecturer on how to go on with the project and how to work with Claude Code.
 
 ## Decided and done
 - Tighter permissions for the agent (commit `161845a`, same day): deny reads of `.env`,

@@ -1,6 +1,6 @@
 # Meeting 5 (Week 45)
-Supervision meeting on Teams with Changkyu Choi (lecturer), 03.11.26, about one hour.
-Present: Member A, Member B, Changkyu Choi.
+Supervision meeting on Teams with the lecturer, 03.11.26, about one hour.
+Present: Member A, Member B, the lecturer.
 
 ## Topics discussed
 We went through the candidates we have worked on so far:
