@@ -8,12 +8,26 @@ The problem, users and definition of success are in [SPEC.md](SPEC.md).
 Needs Python 3.11 or newer. Real (non-mock) runs also need Ollama with `qwen3.5:9b-q4_K_M`, the default model
 (or `llama3.2:3b` with `--config config.model-small.json`; see *Setup* below); `requirements.txt` installs the spaCy name models they require.
 
+macOS/Linux:
+
 ```bash
-python3 -m venv .venv && source .venv/bin/activate   # Windows: .\.venv\Scripts\activate
+python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-**Normal run** (live site; add `--mock` if no model is installed, see *Setup* below for Ollama):
+Windows (PowerShell):
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\activate
+pip install -r requirements.txt
+```
+
+If activation fails with "running scripts is disabled on this system" (the default in Windows PowerShell 5.1),
+run `Set-ExecutionPolicy -Scope Process RemoteSigned` first; it only affects that window.
+
+**Normal run** (live site, about a minute with `--mock`; add `--mock` to both commands if no model is installed,
+see *Setup* below for Ollama):
 
 ```bash
 python -m harness.hamar_news --once --out out/run      # fetch, extract, summarise, check, store
@@ -29,8 +43,31 @@ python eval/check_summaries.py --out out/eval
 python -m pytest                                      # offline unit tests
 ```
 
-Level 2 (facts against an answer key) is scored by hand for now; a one-command version is
-task 006. Results of the runs so far are in the report (`report/c2/`).
+**The other checks** (offline, no model; run the replay above with `--mock` first):
+
+```bash
+python eval/check_numbers.py --mock --out out/eval
+python eval/check_withheld.py --mock --out out/eval
+python eval/check_halt.py --mock --out out/eval
+
+python -m harness.hamar_news --replay fixtures/hamar_news/live-2026-11-05 --mock-bad --out out/bad
+python eval/check_withheld.py --mock --mock-bad-run --out out/bad
+python eval/check_halt.py --mock --out out/bad
+
+python -m harness.hamar_news --replay fixtures/hamar_news/perturbed --mock --out out/pert
+python eval/check_perturbations.py --mock --out out/pert
+
+python harness/probe.py --offline
+python eval/check_probe.py
+```
+
+Expected: PASS (exit 0), except that the `--mock-bad` run halts (exit 3) and `check_perturbations.py` prints
+two FAIL lines and exits 1: the lower-case name "ola berg", an accepted leak (`docs/name-removal.md`).
+`check_evidence.py` fails on every run: the evidence files of task 009 are not built. A second run into `out/bad`
+is refused until `HALT.json` is deleted.
+
+Level 2 (facts against the source) is not a code check: hand scores and an LLM judge, see `docs/llm-judge.md`.
+Results are in the report (`report/final/`).
 
 ## Run and test the app (Hamar Reader)
 
@@ -38,7 +75,7 @@ The phone app shows the checked summaries. It needs [Node.js](https://nodejs.org
 computer and the **Expo Go** app on the phone (App Store / Google Play).
 
 ```bash
-python -m harness.hamar_news.export --run out/eval     # summaries of a run -> app/src/data/summaries.json
+python -m harness.hamar_news.export --run out/eval     # add --mock for a mock run; writes app/src/data/summaries.json
 cd app
 npm install                                           # first time only
 npm start                                             # starts Expo and shows a QR code
@@ -51,8 +88,7 @@ npm start                                             # starts Expo and shows a 
 
 **Testing the app:** `npm run lint` and `npx tsc --noEmit` (in `app/`), and
 `python -m pytest tests/test_export.py` for the export. By hand: the list shows every notice with
-its type and deadline; the EN/NO switch changes language; a summary that failed the check shows a
-warning; opening a notice shows the bullets and a link to the original; a reminder can be set three
+its type and deadline; the EN/NO switch changes language; a withheld notice shows no summary; opening a notice shows the bullets and a link to the original; a reminder can be set three
 days before the deadline (needs a phone, not the browser). More in [app/README.md](app/README.md).
 
 ## Layout
@@ -62,17 +98,19 @@ days before the deadline (needs a phone, not the browser). More in [app/README.m
 | `SPEC.md` | Problem, users, definition of success |
 | `README.md` | How to reproduce a normal run and an eval run (this file) |
 | `CLAUDE.md` | How the coding agent works in this repo |
-| `tasks/` | One `.md` per task, each with an acceptance check and a Status line (001–020) |
+| `tasks/` | One `.md` per task, each with an acceptance check and a Status line (001–021) |
 | `docs/overview.md` | Overview of every module, function, folder and test (Norwegian) |
 | `harness/hamar_news/` | The harness: fetch → extract → summarise → store, plus the output check |
 | `harness/hamar_news/prompts/` | Context files: the system prompt, and an English glossary of planning terms |
 | `harness/hamar_news/data/first_names.txt` | First names used to find and remove personal names |
-| `config.json` | Run settings: language, model, intervals, request delay |
+| `config.json` | Run settings: language, model, intervals, request delay (`config.model-small.json`, `config.model-large.json`: the two arms of the model comparison) |
 | `scripts/check.sh` | Task 001: MET Norway probe and `eval/check_probe.py` (`--offline` reads the saved response) |
 | `eval/` | Evaluation checks. `check_summaries.py` (Level 1) is the fixed entry point and runs the rules in `harness/hamar_news/check.py`; the other checks import nothing from `harness/`: `check_numbers.py` (008), `check_withheld.py` (010), `check_perturbations.py` (011, 017, 020), `check_halt.py` (016), `check_evidence.py` (009, not built yet), `check_probe.py` (001); answer keys in `eval/keys/` (006). Do not edit without agreement |
 | `fixtures/` | Saved inputs, offline and reproducible: `hamar_news/live-2026-11-05/` (ten real notices, cleaned), `hamar_news/perturbed/` (synthetic planted names, a prompt injection, two reject cases), synthetic pages for the unit tests, `met_hamar.json` |
 | `docs/meetings/` | Weekly meeting reports (at least 8 for the exam) |
 | `app/` | Hamar Reader: Expo phone app that shows the summaries (see [app/README.md](app/README.md)) |
+| `judge/` | LLM judge for Level 2 (task 021) |
+| `report/final/` | White paper for the exam (LaTeX) and evaluation logs |
 | `report/c2/` | Compulsory 2 report (LaTeX, NeurIPS preprint style): `main.tex`, `main.pdf` |
 | `docs/prompt-log.md` | Agent output we corrected, challenged or rejected (summary; details per member in `prompt-log-*.md`) |
 | `.claude/settings.json` | Shared permission rules for the coding agent |
@@ -81,14 +119,14 @@ days before the deadline (needs a phone, not the browser). More in [app/README.m
 
 ## Setup
 
-Copy `.env.example` to `.env` and fill in the values. `.env` is never committed.
+Optional: copy `.env.example` to `.env` if Ollama does not run on this machine. `.env` is never committed.
 
 ## Hamar news summariser (`harness/hamar_news`)
 
 Hamar kommune has no API or RSS feed for its "Lokaldemokrati" announcements
 (<https://www.hamar.kommune.no/lokaldemokrati/>). This program polls that page, strips
 every new article down to its text, removes personal data, and asks a local
-**Llama 3.2 3B** model (via [Ollama](https://ollama.com)) to summarise it in a language of
+**Qwen 3.5 9B** model (default; via [Ollama](https://ollama.com)) to summarise it in a language of
 your choice. Each article gets **exactly one** Markdown summary file with a link back to
 the original, and an `INDEX.md` lists them all.
 
