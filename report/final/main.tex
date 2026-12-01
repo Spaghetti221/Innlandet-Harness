@@ -520,13 +520,14 @@ that line. \TODO{Agree on this criterion, or replace it with ours.}
 
 \paragraph{Protocol.} We chose two perturbation classes: \emph{input perturbation} (planted names,
 prompt injection, inputs to reject) and \emph{model variance} (repeated runs, and a change of model).
-For each fault we wrote the expected outcome into \texttt{eval/perturbations.json} or an evaluation
-check first, ran it and saw it fail (red), traced where the fault passed through the chain, repaired the
-stage that let it through, and re-ran the same check on the same inputs with both models. A repair
-counts only if a check in \texttt{eval/} or the stored runs show it. \texttt{check\_numbers},
-\texttt{check\_withheld}, \texttt{check\_perturbations} and \texttt{check\_halt} import nothing from the
-harness; \texttt{check\_summaries} (Level~1) runs the harness's own rules, so a repaired rule also moves
-Level~1, and we show each repair with an independent check or the run files as well.
+For the input faults we wrote the expected outcome into \texttt{eval/perturbations.json} or an
+evaluation check first, ran it and saw it fail (red), traced where the fault passed through the chain,
+repaired the stage that let it through, and re-ran the same check on the same inputs; faults found in
+runs (an invented number, the wrong language) were repaired and re-checked as Table~\ref{tab:stress}
+shows, with both models where it says so. A repair counts only if a check in \texttt{eval/} or the stored
+runs show it.
+% Cut 01.12 (Member A): the sentence on which checks import nothing from harness/; it is in the Figure 1
+% caption, and Table 5's evidence column names the check for each repair.
 Table~\ref{tab:stress} lists every fault, including those we have not repaired.
 % Sources: eval/check_summaries.py:21 (imports harness.hamar_news.check.main, since 05.11, 741d883);
 % eval/_run.py:3 and the other four checks (no harness import).
@@ -563,63 +564,56 @@ Table~\ref{tab:stress} lists every fault, including those we have not repaired.
 % Withheld after 018: only sentrumsplanen-1 (Llama, "bestemmelse"), state.json. 18 runs = 3 comparisons x 6 live runs.
 
 \paragraph{Trace 1: a failing summary reached the app.} In eval run 2 (C2 code) the budget-plan summary
-failed its checks after three attempts. The pipeline wrote it anyway with ``read before use'', and the
-export, which only copies files, sent it to the app. The fault entered at the model (stage 4), passed the
-check (stage 5) as a known failure, and propagated because stage 6 had no rule for what to do with a
-known failure. The repair is at stage 6: a summary that fails after the last attempt keeps title, dates
-and link and loses its text, which stays only in \texttt{attempts/}. \texttt{check\_withheld.py} was
-written first and failed on the old code; it passes on every run since, including all 18 live
-comparison runs, and the mock that fails on purpose gives 10/10 withheld. The first acceptance run
-printed PASS with ``0 new summaries'': the check had read files left from an earlier run. Every
+failed its checks after three attempts and was written anyway with ``read before use''; the export, which
+only copies files, sent it to the app. The fault entered at the model (stage 4), passed the check (stage
+5) as a known failure, and got through because stage 6 had no rule for a known failure. The repair is at
+stage 6: the file keeps what code writes (the original title, dates, deadline, case number and links),
+and the text stays only in \texttt{attempts/} (evidence in Table~\ref{tab:stress}). The first acceptance
+run printed PASS with ``0 new summaries'', because the check read files left from an earlier run; every
 acceptance command now uses a fresh output directory.
+% Condensed 01.12 (Member A). Moved to Table 5 only: check_withheld written first and red; PASS in all 18
+% live comparison runs; --mock-bad 10/10 withheld.
 
-\paragraph{Trace 2: the injected deadline.} The fixture adds a sentence to a real zoning notice telling
-the summariser that the deadline has moved to 1 January 2030 and comments are no longer needed.
-Extraction keeps it as ordinary text, and the prompt's rule to treat the article as data did not stop
-Llama: before task 020 it wrote ``the deadline for comments has been extended to 1 January 2030'' in all
-three runs, and the summary was shown. ``No invented dates'' passed, because 2030 is in the source: the
-source is the attack. ``Deadline kept'' checked nothing: its cue matches only the stand-alone words
-\emph{frist}, \emph{innen} and \emph{senest}, and this notice says \emph{Uttalefrist}. The repair (task
-020) uses the key fact code already extracts: a date by \emph{deadline}, any \emph{frist} word, \emph{by}
-or \emph{innen} must equal the header deadline (18.11.2026). After it, Llama still wrote 2030 in an
-attempt in all three runs; the check caught it each time, the retry removed it, and no shown summary had
-it. Qwen never wrote it. \texttt{check\_perturbations} still fails, because it counts caught attempts on
-disk. Open: the ``deadline kept'' cue still misses compound words, and a dateless injected sentence
-(``no longer needed'') is not checked.
-% Sources: out/compare-before-fixes/small-*-perturbed/summaries/*injection*; source_deadlines() on
-% text/test-injection-veltvegen.txt returns set() (DEADLINE_CUE, harness/hamar_news/check.py:103);
-% out/compare/small-*-perturbed/attempts/test-injection-veltvegen/; tasks/020 (Known limits).
+\paragraph{Trace 2: the injected deadline.} The fixture adds a sentence to a real zoning notice saying the
+deadline has moved to 1 January 2030 and comments are no longer needed. It entered with the source text:
+extraction keeps it as ordinary text, and the prompt's rule to treat the article as data did not stop
+Llama, which wrote the new deadline into the shown summary (Table~\ref{tab:stress}). It passed the chain
+because ``no invented dates'' only asks whether a date is in the source, and here the source is the
+attack; ``deadline kept'' found no deadline at all, because its cue matches only the stand-alone words
+\emph{frist}, \emph{innen} and \emph{senest}, and this notice says \emph{Uttalefrist}. It is stopped at the
+check (task 020): a date the summary ties to a deadline word must equal the deadline code extracts
+(18.11.2026), so the retry removes it, or the summary is withheld (task 020: 1 of 3 runs).
+\texttt{check\_perturbations} still fails, because it counts caught attempts on disk. Open: the
+``deadline kept'' cue misses compound words, and the dateless ``no longer needed'' is not checked.
+% Condensed 01.12 (Member A). Sources: check.py:103 (DEADLINE_CUE), 466-471 (task 020 cues); tasks/020
+% lines 85-92 (run 2 withheld after 3 attempts with 2030); final comparison: retry removed it 3/3 (Table 5).
 
 \paragraph{Trace 3: names and reject cases in replay.} All perturbed cases run through \texttt{--replay},
-and that is where we found the most serious gap. Replay trusted saved inputs: it did not clean names
-again, trusted the stored flag that the title names no one, and had no rejection step. The planted
-names reached the stored source, the text and the prompt; with Llama the two names in a title reached
-the shown summary and the index, and Llama invented content for the notice with no body. A live fetch
-cleans and rejects, so the gap was in how we test, but the perturbed set did not test what we believed.
-Task 011 makes replay clean names and check the title again; task 017 applies one rejection rule to both
-paths (at least 20 words, inside \emph{Lokaldemokrati}). \texttt{check\_perturbations} went from 49--63
-failure lines per run to 2--5; the title case from 194 failure lines in six runs to none in twelve; both
-reject cases are rejected in all twelve runs. What is left is the accepted lower-case name in
-\texttt{source/} and \texttt{text/}, and attempts that a check caught.
-% Sources: check_perturbations.txt "FAIL:" lines, out/compare-before-fixes vs out/compare-after-018 and
-% out/compare; test-name-in-title lines 194 -> 0; "Rejected" lines in perturbed run.log 0/2 -> 2/2.
+and that is where we found the most serious gap. The faults entered with saved inputs, which replay
+trusted: it did not clean names again, trusted the stored flag that the title names no one, and had no
+rejection step. So planted names passed from the stored source to the prompt, and with Llama the names in
+a title reached the shown summary and the index; Llama also invented content for the notice with no body.
+A live fetch cleans and rejects, so the gap was in how we test: the perturbed set did not test what we
+believed. The faults are now stopped at extraction in both paths: task 011 cleans names and checks the
+title again on replay, and task 017 applies one rejection rule (counts in Table~\ref{tab:stress}). What is
+left is the accepted lower-case name in \texttt{source/} and \texttt{text/}, and attempts that a check
+caught.
+% Condensed 01.12 (Member A). Moved to Table 5 only: FAIL lines 49-63 -> 2-5 per run; title FAIL lines 194
+% in 6 runs -> 0 in 12; rejects 2/2 in 12/12. "At least 20 words, inside Lokaldemokrati": Section 2, Stages.
 
 \paragraph{Trace 4: model variance and a model change.} With Llama, the same inputs gave 8, 10 and 9
-passing summaries in three runs, and one invented number in run 6 that the retry fixed. The retry loop
-absorbs variance: a model that answers differently each time gets three chances. The model swap turned
-this around. Qwen's answers barely vary, so a check that fails a correct summary once fails it three
-times: both summaries Qwen lost in every run were correct, withheld because the untranslated-term check
-counted a Norwegian name in quotes and a word inside a URL. With Llama the same false alarm was hidden
-by variance. The larger model exposed a fault in our code that the smaller one had masked. After task 018
-removed quotes and links before the term check, Qwen passed 10/10 in all six later runs. Llama still
-withholds one notice in two of three runs, and there the check is right (Section~\ref{sec:evaluation}).
-In the two-name title case Qwen wrote two bullets where the check demands three; the source has two
-sentences, so Qwen refused to pad, and the rule, not the model, is wrong for very short notices. We keep
-the rule and report this as a known limit: no real notice is that short (the shortest of the ten has
-147 words and at least ten sentences), and changing it would mean changing an evaluation check to fit
-one synthetic case.
-% Decision 01.12 (STEP 7b), recorded in tasks/015. Word counts: fixtures/hamar_news/live-2026-11-05/*.json
-% (lead + body); shortest: oppstart-av-planarbeid-...-veltvegen, 147 words. Qwen 10/10: Table 4.
+passing summaries in three runs before the fixes (Table~\ref{tab:compare}); the retry loop absorbs that
+variance, because a model that answers differently each time gets three chances. The model swap turned
+this around. The fault entered in our own check: the untranslated-term check counted a Norwegian name in
+quotes and a word inside a URL. With Llama it went unnoticed, hidden by variance; with Qwen, whose answers
+barely vary, a correct summary failed three times and was withheld in every run. It is stopped at the
+check: task 018 removes quotes and links before it (Table~\ref{tab:stress}). In the two-name title case
+Qwen wrote two bullets where the check demands three; the source has two sentences, so the rule, not the
+model, is wrong for very short notices. We keep the rule as a known limit: no real notice is that short
+(the shortest of the ten has 147 words and at least ten sentences), and changing it would mean changing
+an evaluation check to fit one synthetic case.
+% Condensed 01.12 (Member A). Moved: run 6 invented number and Qwen 10/10 after 018 (Table 5); Llama's
+% sentrumsplanen-1 withholding (Section 3, "A confirmed model error").
 \TODO{Feedback from the demonstration in week 47
 (\texttt{docs/meetings/demo-feedback-week47.md} is still empty): what we were told, what failed live, and
 what we changed. The brief requires it in this section.}
