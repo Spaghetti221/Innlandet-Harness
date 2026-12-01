@@ -1429,3 +1429,15 @@ marked as a draft for Member B in Section 3.
   sentence) are "the agent, checking wording suggested by Member A with Claude in the app".
 - Moving Table 2 to Appendix D renumbered the tables: history is now Table 2, comparison 3, stress 4,
   corrections 5, changes since C2 6. All references in the text use \ref.
+
+## 2026-12-02 — Hidden Trace 5 sentence; corrections table row 13
+
+- Member A found that "It was stopped by withholding," in Trace 5 was at the end of a % comment line,
+  so hidden: the agent's bug from ff7e4c7 (comment lines inserted mid-sentence), the second of its
+  kind after the Section 1 sentence on 01.12. Moved out; the whole file searched (comment lines followed
+  by a continuing sentence, LaTeX markup inside comments, inline comments): nothing else hidden.
+  -halt-on-error does not catch this kind of bug; only reading the PDF or the search does.
+- Row 13 of the corrections table now covers both (Section 1, Trace 5; 01.12-02.12).
+- Corrected: the agent reported the stale .git/index.lock (00:14) as left by its own pull. Member A:
+  it came from an interrupted git pull run in this folder from Claude in the app.
+
