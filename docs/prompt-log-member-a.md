@@ -1101,3 +1101,24 @@ A source comment next to each number. Figure 1 with the reject step and the kill
    the agent discarded the rebuilt PDF and popped the stash, then checked that the edits were back.
 5. Page count: main text now ends on page 9 (19 lines), "Use of AI tools" and References on page 9;
    before these edits they started on pages 8 and 9. Over the 7-8 page target: not cut by the agent.
+
+---
+
+## 2026-12-01 — Step 7 a) and b)
+
+### Prompt (condensed)
+
+a) as provisional: Llama is the default, revisit when the judge's Level 2 per model is known; switch
+if Qwen has clearly fewer wrong facts. b) as decided, with the known limit in Section 5.
+
+### What the agent did
+
+Wrote both into `report/final/main.tex` (a paragraph replacing the default-model TODO in Section 2;
+two sentences in Trace 4) and into tasks/015 ("Decisions"). Before writing, it re-checked two facts
+it had given in the step-7 summary without verifying: the "memory" figures were the model file sizes
+on disk (`ollama list`: 2.0 GB and 6.6 GB), not measured memory; and the shortest real notice has 147
+words and at least ten sentences, not "4 or more". Both corrected in the text.
+
+### Corrected or rejected
+
+- We made a) provisional instead of final, because Level 2 per model is not known yet.

@@ -239,9 +239,11 @@ have been finished and tested before the demonstration.
   \end{tabular}
 \end{table}
 
-\TODO{Decide and state the default model in the tagged commit. On 30.11 \texttt{config.json} on
-\texttt{main} still says \texttt{llama3.2:3b}; Qwen runs through \texttt{config.model-large.json} and the
-\texttt{qwen3.5-9b} branch (which also removes the glossary). If we switch, say it here and in Table~\ref{tab:diff}.}
+\paragraph{Default model (provisional).} \texttt{llama3.2:3b} is the default (\texttt{config.json});
+Qwen runs through \texttt{config.model-large.json}. We revisit this when the judge's Level~2 per model
+is known. If Qwen has clearly fewer wrong facts in shown summaries, we switch, and say so.
+% Decision 01.12 (STEP 7a), recorded in tasks/015. Facts: Table 4 (final block); model files on disk
+% (ollama list): llama3.2:3b 2.0 GB, qwen3.5:9b-q4_K_M 6.6 GB.
 
 % ---------------------------------------------------------------------------------------------
 \section{Evaluation results}
@@ -540,7 +542,11 @@ check counted a Norwegian name in quotes and a word inside a URL. With Llama the
 hidden by variance, because a different wording on the next attempt happened to avoid it. The larger
 model exposed a fault in our code that the smaller one had masked. In the two-name title case Qwen
 wrote two bullets where the check demands three; the source has two sentences, so Qwen refused to pad,
-and the rule, not the model, is wrong for very short notices. \TODO{Feedback from the demonstration in week 47
+and the rule, not the model, is wrong for very short notices. We keep the rule and report this as a
+known limit: no real notice is that short (the shortest of the ten has 147 words and at least ten
+sentences), and changing it would mean changing an evaluation check to fit one synthetic case.
+% Decision 01.12 (STEP 7b), recorded in tasks/015. Word counts: fixtures/hamar_news/live-2026-11-05/*.json
+% (lead + body); shortest: oppstart-av-planarbeid-...-veltvegen, 147 words. \TODO{Feedback from the demonstration in week 47
 (\texttt{docs/meetings/demo-feedback-week47.md} is still empty): what we were told, what failed live, and
 what we changed. The brief requires it in this section.}
 

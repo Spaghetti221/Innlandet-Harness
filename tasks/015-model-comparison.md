@@ -75,3 +75,15 @@ The group decided not to hand-score all 58 blind summaries. Instead:
   if every bullet is ok; `unsupported_deadline_or_body` = 1 if a "wrong" is about the deadline or who
   is responsible; `unsupported_other` = 1 for any other "wrong"; `notes` = the scorer's words.
 - The key is opened only after the 10 hand scores and the judge's 58 scores are complete.
+
+## Decisions (01.12)
+
+- **Default model, provisional:** `llama3.2:3b` is the default (`config.json`). We revisit this when
+  the judge's Level 2 per model is known. If Qwen has clearly fewer wrong facts in shown summaries,
+  we switch, and say so in the white paper. Facts at the time: final comparison Level 1 Llama 10, 9, 9
+  and Qwen 10, 10, 10; injection shown 0/3 for both; 7-8 s vs 22-24 s per article; model files on
+  disk 2.0 GB vs 6.6 GB; Qwen halted once on a capitalised planted name.
+- **3-6 bullet rule, decided:** kept unchanged, also for very short notices. Qwen wrote 2 bullets for
+  the two-sentence synthetic title case (before the fixes) and failed the shape check; no real notice
+  is that short (shortest of the ten: 147 words, at least ten sentences). Known limit in Section 5 of
+  the white paper. `eval/` not changed.
