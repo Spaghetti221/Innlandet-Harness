@@ -384,7 +384,9 @@ at the final commit \texttt{052724e}. Only the configuration file differs. Qwen 
 (macOS 15.7), offline, with no crawl delay.
 
 \begin{table}[h]
-  \caption{Same test set, three runs per model, 30.11.2026. Level 1 and withheld: per run. Injection:
+  \caption{Same test set, three runs per model, 30.11.2026, at commit \texttt{052724e}; since then the
+  harness code has changed only in its default model, and \texttt{eval/} not at all (the rest: the LLM judge,
+  scripts, configuration, tests and documents). Level 1 and withheld: per run. Injection:
   the 2030 deadline in the shown summary (in brackets: caught by a check in an attempt and not shown).
   Halted: runs with \texttt{HALT.json}. Time: first to last log line of each live run, per article.
   Level 2, on the runs after 018 (the blind set): errors about the deadline or responsible body confirmed
@@ -489,7 +491,10 @@ names people is anonymised and linked to the listing page, because its URL conta
 stop if the named-entity model is missing (fail closed). The name check after the model and the export
 filter are the second line. Measured on four realistic synthetic names, list and patterns removed two,
 with the named-entity model three; a name in lower case still leaks. We accept that leak as a trade-off
-against false alarms on lower-case place words, and report it (Section~\ref{sec:stress}).
+against false alarms on lower-case place words, and report it (Section~\ref{sec:stress}). Known limit:
+the retry messages of the term check (task 018) and the deadline check (task 020) quote the failing
+sentence, so a name the model wrote can be sent back to the local model; nothing leaves the machine.
+% Added 01.12 from Member B's review; check.py:404, :491 (sentence not passed through scrub_person_names).
 
 \paragraph{Secrets.} The harness has no secret: the model runs locally through Ollama, so no API key
 exists and no article text leaves the machine. \texttt{.env} is git-ignored, \texttt{.env.example} holds
@@ -568,7 +573,7 @@ Table~\ref{tab:stress} lists every fault, including those we have not repaired.
     Unit change & ``4 promille'' became ``4\,\%'' and passed (run 7) & unit check in the loop (019) & Llama budget plan: wrong unit 3/3 (after 018) $\to$ right 3/3 (final), counted by script, not an eval check \\
     Check too strict & good summary withheld: term inside a URL (run 7) & term check skips links (018) & no summary withheld for a term in a link in 12 runs \\
     False alarm in a check (model change) & Qwen's correct summaries withheld 2/10 per run: term in quotes or URL & term check skips quotes and links (018) & Qwen withheld 2, 2, 2 $\to$ 0 in all 6 runs after 018 \\
-    Lower-case name, capitalised (model change) & Qwen wrote ``Ola Berg'' in all 3 attempts; the retry message never repeats a name & withheld (010), kill switch halted (016); \textbf{open}: quote the sentence with \texttt{[name]} & \texttt{check\_halt} PASS; nothing shown or exported (final, Qwen run 2) \\
+    Lower-case name, capitalised (model change) & Qwen wrote ``Ola Berg'' in all 3 attempts; the name check's retry message never repeats a name & withheld (010), kill switch halted (016); \textbf{open}: quote the sentence with \texttt{[name]} & \texttt{check\_halt} PASS; nothing shown or exported (final, Qwen run 2) \\
     \bottomrule
   \end{tabular}
 \end{table}
@@ -641,8 +646,11 @@ Section~\ref{sec:problem}: the notices are in Norwegian only. The lecturer's fee
 \paragraph{Trace 5: a name the retry cannot fix.} In the final comparison (30.11), run~2 of Qwen halted
 on the planted names. The fault entered at name removal: the lower-case ``ola berg'' passes it, our
 accepted leak, and Qwen capitalised it (``applications to Ola Berg''). \texttt{no\_personal\_names} caught
-it on every attempt, but the retry could not help: by design the message never repeats a name, only ``1
-personal name(s) in the summary'', so attempts 2 and 3 were identical. It was stopped by withholding,
+it on every attempt, but the retry could not help: by design the name check's message never repeats a
+name, only ``1 personal name(s) in the summary'', so attempts 2 and 3 were identical. (The term and
+deadline checks quote the failing sentence and can repeat a name; Section~\ref{sec:safety}.)
+% check.py:404 (untranslated_problems) and :491 (deadline_problems) quote the sentence unscrubbed;
+% numbers, unit and responsible-body messages pass it through scrub_person_names (:147, :191, :346). It was stopped by withholding,
 and 1 of 3 withheld is over 30\,\%, so the kill switch halted the run (Table~\ref{tab:stress}).
 % Condensed 01.12 (Member A). Moved to Table 5 only: check_halt PASS, nothing shown or exported; the
 % possible fix (quote the failing sentence with [name]). Full trace: tasks/011, Known limits.
@@ -816,7 +824,10 @@ Raw output of one full evaluation run: Llama 3.2 3B, comparison run 1 of the fin
 (\texttt{out/compare/small-1} and \texttt{small-1-perturbed}), as written by
 \texttt{scripts/compare\_models.sh} on 30.11.2026 at commit \texttt{052724e}, after tasks 016--020:
 \texttt{run.log} and every \texttt{check\_*.txt} of both directories. Lines longer than 100 characters
-are wrapped; nothing else is changed.
+are wrapped; nothing else is changed. The exam tag is later than \texttt{052724e}; since then the harness
+code has changed only in its default model, and \texttt{eval/} not at all (Table~\ref{tab:compare}).
+% git diff --stat 052724e..HEAD: harness/ only config.py (default model); eval/ none; judge/, scripts/,
+% config*.json, tests, docs, README, SPEC, report.
 {\scriptsize\verbatiminput{eval-log-final.txt}}
 
 \section{Meeting reports}

@@ -84,3 +84,11 @@ Names inside attached PDFs (not fetched). State as a limitation.
   attempt 1 and was gone in attempt 2.
 - **Possible fix (OPEN, not built):** quote the failing sentence with the name replaced by `[name]`,
   so the model knows where the name is without the message repeating it.
+- **A name can be sent back to the local model in a quoted sentence (found 01.12, Member B's review
+  of the white paper).** The name check's retry message never repeats a name, but the retry messages of
+  the term check (task 018, `check.py:404`, `untranslated_problems`) and the deadline check (task 020,
+  `check.py:491`, `deadline_problems`) quote the failing sentence as the model wrote it, without
+  `scrub_person_names` (the numbers, unit and responsible-body messages scrub it: `check.py:147, 191,
+  346`). So a name the model wrote can reach the model again in the retry; nothing leaves the machine,
+  the attempt is stored in `attempts/` like every attempt, and the name check still fails the summary.
+  Possible fix (OPEN, not built): pass those two sentences through `scrub_person_names` as well.
