@@ -102,3 +102,28 @@ def test_run_blind_folder_writes_judge_scores_csv(tmp_path):
     assert list(rows["id1"])[:len(JUDGE_COLS)] == JUDGE_COLS
     assert (rows["id1"]["article"], rows["id1"]["level2_pass"], rows["id1"]["unsupported_deadline_or_body"]) == ("sok", "0", "2")
     assert rows["id2"]["notes"] == "withheld"
+
+
+def test_per_model_table_shows_no_quote_flags_separately(tmp_path, capsys):
+    hand = write(tmp_path / "hand.csv", HAND_COLS, [("a", "x", "1", "0", "0", "")])
+    judge = write(tmp_path / "judge.csv", JUDGE_COLS, [
+        ("a", "x", "0", "0", "1", "0", ""),   # flagged only by a quote-check failure
+        ("b", "x", "0", "1", "1", "0", ""),   # a real contradiction (body) plus a no-quote claim
+        ("c", "x", "1", "0", "0", "0", ""),
+        ("d", "x", "0", "0", "1", "0", "")])  # other model: a not_in_source claim
+    details = tmp_path / "details.jsonl"
+    claim = lambda final, field="what": {"final": final, "field": field}
+    details.write_text("\n".join(json.dumps(d) for d in [
+        {"id": "a", "claims": [claim("supported"), claim("unsupported_no_quote")]},
+        {"id": "b", "claims": [claim("contradicted", "responsible"), claim("unsupported_no_quote")]},
+        {"id": "c", "claims": [claim("supported")]},
+        {"id": "d", "claims": [claim("not_in_source")]}]) + "\n")
+    key = tmp_path / "key.json"
+    key.write_text(json.dumps({i: {"run": f"{m}-1", "arm": m, "model": f"m-{m}", "article": "x"}
+                               for i, m in [("a", "small"), ("b", "small"), ("c", "small"), ("d", "large")]}))
+    assert compare.main(["--hand", str(hand), "--judge", str(judge), "--key", str(key),
+                         "--details", str(details)]) == 0
+    out = capsys.readouterr().out
+    # small: 3 summaries, 2 flagged, 1 flagged only by the quote check, 1 left without no-quote flags
+    assert "| `m-small` | 3 | 2 | 1 | 1 | 1 | 1 |" in out
+    assert "| `m-large` | 1 | 1 | 0 | 1 | 0 | 0 |" in out

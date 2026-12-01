@@ -1,7 +1,7 @@
 """Compare the judge's scores with the hand scores (tasks/021).
 
     python -m judge.compare --hand <blind-scores.csv> --judge <judge-scores.csv>
-                            [--ids <validation-ids.txt>] [--key <blind-key.json>]
+                            [--ids <validation-ids.txt>] [--key <blind-key.json>] [--details <details.jsonl>]
 
 Only rows with a hand level2_pass of 0 or 1 are compared (--ids: only those ids). Hand columns are
 0/1; the judge's counts are read as "has an error" when above 0. Rows the judge marked uncertain are
@@ -109,12 +109,41 @@ def judge_only_by_model(judge: dict, key: dict) -> None:
               f"| {sum((r.get('judge_uncertain') or '') == '1' for r in rows)} |")
 
 
+def judge_by_model_without_no_quote(judge: dict, key: dict, details_path) -> None:
+    """The same per model, with flags that come only from the quote check shown apart: a claim is
+    `unsupported_no_quote` when the model said "supported" but its quote is not in the source word
+    for word, which on the validation set was a false error 3 times out of 4 flags."""
+    claims = {}
+    for line in Path(details_path).read_text(encoding="utf-8").splitlines():
+        if line.strip():
+            d = json.loads(line)
+            claims[d["id"]] = d.get("claims", [])
+    real = {"contradicted", "not_in_source"}
+    print("\n## Judge scores per model, with flags from the quote check alone shown apart\n")
+    print("| Model | Summaries | Flagged | Flagged only by no-quote | Flagged without no-quote "
+          "| Deadline/body flagged | Deadline/body without no-quote | Uncertain |")
+    print("|---|---|---|---|---|---|---|---|")
+    for model in sorted({v.get("model") or v.get("arm") for v in key.values()}):
+        ids = [k for k, r in judge.items() if (key.get(k, {}).get("model") or key.get(k, {}).get("arm")) == model
+               and (r.get("notes") or "") != "withheld"]
+        flagged = [k for k in ids if judge[k]["level2_pass"] == "0" and (judge[k].get("judge_uncertain") or "") != "1"]
+        with_real = [k for k in flagged if any(c["final"] in real for c in claims.get(k, []))]
+        body = [k for k in ids if has_error(judge[k], "unsupported_deadline_or_body")]
+        body_real = [k for k in ids if any(c["final"] in real and c["field"] in ("responsible", "deadline")
+                                           for c in claims.get(k, []))]
+        print(f"| `{model}` | {len(ids)} | {len(flagged)} | {len(flagged) - len(with_real)} | {len(with_real)} "
+              f"| {len(body)} | {len(body_real)} "
+              f"| {sum((judge[k].get('judge_uncertain') or '') == '1' for k in ids)} |")
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="python -m judge.compare")
     ap.add_argument("--hand", required=True)
     ap.add_argument("--judge", required=True)
     ap.add_argument("--ids", help="only these blind ids (one per line), e.g. validation-ids.txt")
     ap.add_argument("--key", help="blind-key.json: adds per-model results (reveals the models)")
+    ap.add_argument("--details", help="details.jsonl from judge.run: with --key, shows flags from the "
+                                      "quote check alone apart")
     a = ap.parse_args(argv)
     hand, judge = read(a.hand), read(a.judge)
     ids = read_ids(a.ids) if a.ids else None
@@ -127,6 +156,8 @@ def main(argv=None) -> int:
             print_report(compare({k: v for k, v in hand.items() if k in sub}, judge, ids), judge,
                          f"Model `{model}`")
         judge_only_by_model(judge, key)
+        if a.details:
+            judge_by_model_without_no_quote(judge, key, a.details)
     return 0
 
 

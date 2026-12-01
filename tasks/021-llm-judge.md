@@ -190,11 +190,42 @@ those known errors it finds, with the bullet and the judge's quote.
     written by someone who knew the run 7 errors (the examples copied from them were removed before
     any run, see the prompt-log entry). v1 was not changed after any judge result was seen.
 
+## Results (01.12, prompts v1)
+
+Validation set (10 summaries, hand-scored blind by both members, 5 each; compared without the key):
+
+| Column | Agree | Judge error, hand ok | Hand error, judge ok |
+|---|---|---|---|
+| level2_pass | 6 | 4 | 0 |
+| unsupported_deadline_or_body | 10 | 0 | 0 |
+| unsupported_other | 6 | 4 | 0 |
+
+- **Recall cannot be measured on the validation set**: the hand scores found no error in the 10.
+  Recall rests on the known-error check (run 7, confirmed rows).
+- Precision of judge-found errors: 0 of 4. Uncertain: 0.
+- Of the 4 judge flags, 3 are false errors from the quote check (failure mode 2: list markers left
+  out twice, a 15-character quote, a quote shortened with "..."); 1 is a disagreement the hand score
+  keeps (failure mode 7).
+
+All 58 blind summaries, per model (after the key was opened, 01.12, with both hand score sets complete).
+**These are the judge's counts, an upper bound on errors**: on the validation set 4 of 10 flags were
+false alarms, 3 of them from the quote check.
+
+| Model | Summaries | Flagged (level2_pass 0) | Flagged only by `unsupported_no_quote` | Flagged with a contradicted / not_in_source claim | Deadline/body flagged | Deadline/body without no-quote | Uncertain |
+|---|---|---|---|---|---|---|---|
+| `llama3.2:3b` | 28 | 18 | 4 | 14 | 6 | 6 | 0 |
+| `qwen3.5:9b-q4_K_M` | 30 | 16 | 13 | 3 | 2 | 0 | 0 |
+
+- For Qwen, most flags come from the quote check alone (13 of 16), and both of its deadline/body
+  flags are quote-check failures; for Llama most flags carry a real contradicted or not_in_source
+  verdict (14 of 18), including all 6 deadline/body flags. None of these is checked by a person.
+- No hand score was changed. Output: `out/judge/compare-validation.txt`, `out/judge/compare-key.txt`.
+
 ## Prompt changes (step 3)
 
-_None yet._
+None: v1 was used for every result. See *Future work* for the quote-check fix.
 
-## Known failure modes (seen so far)
+## Known failure modes
 
 1. **Category wrong, score right.** Test call 01.12: source "Kommunen rangerer søknadene før de
    sendes til Bufdir", claim "Bufdir ranks the applications": the judge said `not_in_source` with
@@ -204,7 +235,10 @@ _None yet._
    think off: the quote joins two real sentences across the subheading "Bosetting av flyktninger".
    Grant notice, two calls: quotes shortened with "...". Grant, think on: `'` instead of the
    source's `"`. In each case the claim is true, but the quote is not in the source word for word, so
-   code makes it `unsupported_no_quote`: a false error caused by the code check.
+   code makes it `unsupported_no_quote`: a false error caused by the code check. Blind validation set: the model **left out the `- ` list markers** when it
+   quoted a bulleted list as one passage (`km7figyj`, `vy9ox1on`), a quote of 15 characters
+   ("i Hamar rådhus.", `s60mi196`), and a quote shortened with "..." whose two parts are both in the
+   source (`s60mi196`). 3 of the 4 validation flags.
 3. **Judges units although told not to.** HØP, think off (both modes): "4% … 5.7%" marked
    contradicted against "4 promille … 5,7 promille". Right in fact, and it agrees with the hand
    score, but units are task 019's job; with think on the judge left it alone, as instructed.
@@ -218,6 +252,19 @@ _None yet._
 6. **Two calls flag more, mostly wrongly.** Grant, two calls: "Bufdir is launching the grant" marked
    contradicted (`responsible`), although the source says only "er lyst ut" (passive) and the key
    says the scheme is administered by Bufdir. One false error in `unsupported_deadline_or_body`.
+7. **A disagreement the hand score keeps.** Validation `bs5sqvc7` (rental notice), bullet 2: "The
+   landlord should sign a lease directly with the refugee" marked contradicted against "Vi ønsker at
+   du som utleier inngår leieavtale direkte med flyktningen". Member B scored the summary as correct;
+   that score stands and is not changed after seeing the judge. "Should" is weaker than "required"
+   (run 7), so this is a borderline case on strength, where the judge is stricter than we are.
+
+## Future work (not built)
+
+**Quote-check fix**: ignore list markers (`- ` at the start of a source line) when matching; accept a
+quote with "..." when every part is at least 20 characters and in the source, in order; and ask the
+prompt for whole, unshortened quotes. Designed **after seeing the validation set**, so it would need
+new validation (new hand scores, or the known-error check) before its results could be reported. Not
+built (Member A, 01.12).
 
 ## Out of scope
 
