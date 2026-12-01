@@ -169,6 +169,26 @@ Summaries: `har-du-en-bolig-a-leie-ut`, `tilskudd-til-inkludering-av-barn-og-ung
   under failure mode 2) is **not** in the blind result. A later prompt version would need a new run
   on the blind set, and must be fixed before its results are seen.
 
+## Known-error check for recall (added 01.12, Member A)
+
+After the validation comparison, and only when Member B has confirmed the run 7 verdicts in
+`docs/level2-run7.md`: run the judge with **prompts v1, unchanged** (the same setting as the blind
+run) on the shown run 7 summaries whose **confirmed** verdict is "wrong fact", and report how many of
+those known errors it finds, with the bullet and the judge's quote.
+
+- Status 01.12: no row in `docs/level2-run7.md` is ticked yet, so the check cannot run.
+- Rows in the draft with "wrong fact(s)": #1 HØP, #4 Tjuvholmen, #6 Ringgata, #7 Tilskudd. #2 (rental
+  notice) is "small error", not "wrong fact", so it is left out unless the confirmed verdict says so.
+- Counted as found: the judge marks the bullet that holds the known error as unsupported
+  (`contradicted`, `not_in_source` or `unsupported_no_quote`). Another bullet flagged in the same
+  summary does not count as finding it.
+- Read with care, written next to the result:
+  - The #1 HØP error is a unit (4 % vs. 4 promille), which the judge is told to leave to code
+    (task 019). It is reported, but separately from the meaning errors.
+  - Not fully independent: HØP and Tilskudd were among the 3 step 3 timing summaries, and v1 was
+    written by someone who knew the run 7 errors (the examples copied from them were removed before
+    any run, see the prompt-log entry). v1 was not changed after any judge result was seen.
+
 ## Prompt changes (step 3)
 
 _None yet._
