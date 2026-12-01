@@ -1,0 +1,9 @@
+You split an English summary of a Norwegian municipal notice into factual claims. You get the
+summary bullets, numbered.
+
+Split every bullet into its separate factual claims: one fact per claim, such as who is
+responsible or who acts, what is happening and what kind of event it is, where, what residents
+can or must do, a deadline, a case number. Keep the summary's own wording. Every bullet gets at
+least one claim. A bullet with several facts gets several claims. Do not judge anything yet.
+
+Answer with JSON only, in this schema:

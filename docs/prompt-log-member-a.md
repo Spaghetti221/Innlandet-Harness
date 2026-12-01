@@ -1185,3 +1185,60 @@ paragraph (condition, mechanism, test, known limit). Do not cut stress-test evid
 5. Result: "Use of AI tools" and References start on page 9, after 27 lines of main text. Still over
    8 pages; further cuts proposed to Member A, not made.
 
+
+---
+
+## 2026-12-01 — Task 021: an LLM judge for Level 2, steps 1 to 4
+
+### Prompt (condensed)
+
+Build task 021, an LLM judge for Level 2 that can be measured against our blind hand scores, in
+`judge/` (independent of `harness/` and `eval/`), local `qwen3.5:9b-q4_K_M` through Ollama, versioned
+prompts. Decomposed: claims per bullet, then per claim a verdict (supported / contradicted / not in
+source), a Norwegian quote and the key field; code checks the quote and counts into the
+`blind-scores.csv` columns. Leave numbers, units, dates and names to code. Three samples with a
+majority vote. Check the Ollama `format` parameter first. Red tests with a mock model. Develop on
+run 7 and `compare-before-fixes`, never on the blind set; measure the time and propose a cheaper
+setting if 58 summaries take over 60 minutes. Prepare `judge.run` and `judge.compare`, write
+`docs/llm-judge.md`, commit on `task/021-llm-judge`. Stop at each step. Never open `blind-key.json`;
+the judge never changes a hand score.
+
+### What the agent did
+
+1. Read CLAUDE.md, SPEC.md, tasks 006, 009, 015 and the keys. Found that the live repo is
+   `~/PycharmProjects/Innlandet-Harness`, not the old checkout in `~/Innlandet-Harness`.
+2. Read the Ollama docs (`format`: "json" or a JSON schema; `temperature` and `num_ctx` in `options`;
+   `think` at the top level). The docs say nothing on `think` together with `format`, so it tested
+   one call on a made-up sentence: it works; 129 s; and a second identical call returned the same
+   2118 tokens, so three samples at temperature 0 would measure nothing. Wrote the plan into
+   `tasks/021` with three proposed changes and stopped.
+3. Step 2: 27 tests first (red: no module), then `judge/quotes.py`, `inputs.py`, `core.py`,
+   `model.py` and three prompts; 184 tests green. Added two things not asked for: the key's
+   `known_errors` is never shown to the model (it holds the run 7 answers), and a failed JSON answer
+   is sent back with the problem (a plain retry at temperature 0 repeats itself). Removed prompt
+   examples it had first written that were our own known run 7 errors.
+4. Step 3, time on 3 run 7 summaries: one call, think off 59 s per summary (~57 min for 58); think
+   on 505 s (the thinking filled the 8192-token context every time); two calls, think off 104 s.
+   Six failure modes written down (the first: "Bufdir ranks" marked "not in source" instead of
+   "contradicted", score right). Proposed one call, think off; two fixes for false quote errors
+   (prompt v2, and `'` = `"` in the quote check) proposed, not made.
+5. On instruction, started the judge on all 58 blind summaries in the background with prompts v1
+   frozen (`out/judge/manifest.json` records the hashes). The blind copies had no "Saved source"
+   line, so the source is now found from the article URL (tested; pre-flight by counts only, 58/58).
+   Output goes to files only; no verdict was shown or read.
+6. Step 4: `judge.compare` (confusion per column, recall, precision, uncertain, errors the judge
+   found that we did not, per model with `--key`) and a `judge.run` end-to-end test, both with the
+   mock; `docs/llm-judge.md`. Committed in a separate worktree, so the shared working tree stays on
+   `main` for the other session.
+
+### Corrected or rejected
+
+- We rejected three samples as the main measurement: one sample at temperature 0; voting only behind
+  a flag, and only if time allows (it does not).
+- We asked to also try claims and verdicts in one call; one call was kept because two calls were not
+  better (one false error about the responsible body).
+- We changed the minimum quote length from 15 to 20, the same as `eval/check_evidence.py`.
+- We chose thinking off and recorded it as a known limit.
+- We changed our own rule and let the judge run on the blind set before the validation scores were
+  saved, on condition that no result is shown until both members' scores are saved.
+- Pending: the two quote fixes (prompt v2) are not approved; the blind run uses v1.
