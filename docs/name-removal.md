@@ -31,3 +31,22 @@ leaving out first names that are also words ("per", "dag", "jan"). It removed "o
 false alarms in 38,392 words of saved texts, summaries and attempts (237 files; the notices had been
 cleaned once already). On ten other synthetic lower-case names it found only 4: the misses were first
 names not in the list (3) and first names that are also words (3). It narrows the leak and does not close it.
+
+## Names in `run.log` (fixed 01.12) and known limits (Member B, 01.12)
+
+Found on a live mock run: when a connection was reset, `fetch.py` logged the article URL, which holds the
+title and so the names in it; `pipeline.py` did the same for pages it could not fetch or skipped. Messages
+from tasks 018 and 020 also quoted the model's sentence with a name in it. `run.log` now gets a hash of the
+slug, the error type and messages without names (`tests/test_log_privacy.py`, red before the change). Only
+the log lines changed: the model input, the checks and the stored files are the same, so the results
+measured at `052724e` stand. A mock replay of both fixture sets before and after gave the same output files
+(timestamps aside).
+
+Not changed, because it would change code after the final measurements:
+
+- `attempts/` and the retry feedback keep a name the model itself wrote (`no_personal_names` still withholds it).
+- A URL inside the body that holds a name is not removed (a URL without names is kept).
+- The language check still counts words in URLs, so a long Norwegian URL can make it fail.
+- The untranslated check skips quotes in translated titles too (`Public "høring" on plan` passes).
+- A surname alone in the genitive and a street address of a contact person were not removed from a live
+  notice about an endowment on 01.12.

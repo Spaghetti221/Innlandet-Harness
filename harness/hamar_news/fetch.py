@@ -55,6 +55,17 @@ def anonymous_slug(slug: str) -> str:
     return ANON_PREFIX + digest(slug)
 
 
+# An article URL holds the title, which can name people, and request errors repeat the URL. Logs get
+# a hash of the slug (the same as in "anon-<hash>") and the error type instead (01.12).
+def log_name(url: str) -> str:
+    return "the listing" if normalise_url(url) == LISTING_URL.rstrip("/") else anonymous_slug(slug_of(url))
+
+
+def log_error(exc: Exception) -> str:
+    status = getattr(getattr(exc, "response", None), "status_code", None)
+    return type(exc).__name__ + (f" {status}" if status else "")
+
+
 def article_links(html: str, base_url: str = LISTING_URL) -> list[str]:
     soup = BeautifulSoup(html, "html.parser")
     links: dict[str, None] = {}
@@ -112,7 +123,7 @@ class Fetcher:
             resp = self.session.get(url, timeout=self.timeout)
         except requests.ConnectionError as exc:
             # The site reset one connection in the 17.11 live run; try once more, politely.
-            log.info("Connection to %s failed (%s); retrying in %d s", url, exc, delay)
+            log.info("Connection to %s failed (%s); retrying in %d s", log_name(url), log_error(exc), delay)
             time.sleep(delay)
             resp = self.session.get(url, timeout=self.timeout)
         finally:

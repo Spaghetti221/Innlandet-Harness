@@ -10,8 +10,9 @@ import requests
 
 from .check import clean_title, source_actors, title_problems, validate_summary
 from .extract import Article, clean_saved_article, extract_article, reject_reason
-from .fetch import discover_articles, slug_of
+from .fetch import discover_articles, log_error, log_name, slug_of
 from .killswitch import HaltedError, crossed, limits, measure, refuse_if_halted, write_halt
+from .names import PLACEHOLDER, find_person_names, ner_lang, scrub_person_names
 from .store import Store
 from .summarise import build_hints, needs_title_translation, truncate
 
@@ -66,11 +67,11 @@ def run_once(config: dict, fetcher, summariser, store: Store) -> list[Path]:
         try:
             html = fetcher.get(url)
         except Exception as exc:
-            log.warning("Could not fetch %s: %s", url, exc)
+            log.warning("Could not fetch %s: %s", log_name(url), log_error(exc))
             continue
         article = extract_article(html, url)
         if article is None:
-            log.info("Skipping %s: not a single-article page", url)
+            log.info("Skipping %s: not a single-article page", log_name(url))
             store.mark_skipped(slug_of(url))
             continue
         if article.names_in_title:
@@ -167,6 +168,16 @@ def run_replay(config: dict, source_dir: Path, summariser, store: Store) -> list
     return written
 
 
+def _for_log(problems: list[str], answer: str, language: str) -> str:
+    """The problems without names, for run.log: some messages quote the model's sentence (tasks 018,
+    020). Only the log line changes; the feedback to the model and attempts/ keep the messages."""
+    lang = ner_lang(language)
+    text = "; ".join(problems)
+    for name in find_person_names(answer, lang):
+        text = text.replace(name, PLACEHOLDER)
+    return scrub_person_names(text, lang)
+
+
 def summarise_checked(summariser, article, text: str, language: str, max_attempts: int,
                       store: Store | None = None, budget: Budget | None = None) -> tuple[str, int, list[str]]:
     """Summarise, check the result with code, and if it breaks a rule, give the problems back
@@ -190,7 +201,8 @@ def summarise_checked(summariser, article, text: str, language: str, max_attempt
             budget.after_call()
         if not problems:
             return summary, attempt, []
-        log.info("Attempt %d for %s failed the check: %s", attempt, article.slug, "; ".join(problems))
+        log.info("Attempt %d for %s failed the check: %s", attempt, article.slug,
+                 _for_log(problems, summary, language))
         previous = summary
     return summary, attempt, problems
 
@@ -218,7 +230,8 @@ def translate_title_checked(summariser, article, language: str, max_attempts: in
                 budget.after_call()
             if not problems:
                 return title
-            log.info("Title attempt %d for %s failed the check: %s", attempt, article.slug, "; ".join(problems))
+            log.info("Title attempt %d for %s failed the check: %s", attempt, article.slug,
+                     _for_log(problems, title, language))
             previous = raw
     except (requests.ConnectionError, BudgetExceeded):
         raise
