@@ -2,7 +2,7 @@
 Working session, 30.11.26 (evening). Plan and division of work until the white paper
 (due 03.12.26 11:59; we submit by 10:00; the submitted commit is tagged `exam`).
 
-- **Present:** Member A. TODO: Member B present, or informed afterwards by message?
+- **Present:** Member A and Member B.
 
 ## Status the same day
 - Merged into `main` on 30.11: tasks 011 (replay cleans like a live fetch), 017 (reject
@@ -53,6 +53,23 @@ Each member works with a coding agent from a written prompt (logged in
 
 ## Open points
 - Task 009 (evidence quote per bullet) not built: future work in the white paper.
-- Task 012 (stress script) replaced by the before/after comparison runs.
+- Task 012 (stress script): on 30.11 planned to be replaced by the before/after comparison runs, which are what
+  the report uses. Member B finished the script on 01.12, pushed at 13:08 (`81182d9`): `scripts/stress.sh`,
+  `scripts/summarise_runs.py`, `tests/test_scripts.py`. `docs/stress-test.md` is not written.
 - Known limits to report: the lower-case name leak, "no longer" without a date, an injected
   earlier deadline, glossary gaps, the whole-run ratio of the kill switch.
+
+## Follow-up on 01.12 (added by Member B)
+- **Level 2 changed:** instead of hand-scoring all 58 summaries, an LLM judge (task 021) scores them and is
+  validated on 10 scored by hand, 5 per member (`tasks/015`). So "no LLM judge" and the odd/even split above
+  were not kept. Member B scored 5.
+- **Run 7 verdicts:** Member B confirmed seven shown rows, changed the "Ny sentrumsplan" row, and did not
+  confirm Veltvegen and "Mindre endring av sentrumsplanen" (`docs/level2-run7.md`).
+- **Default model, decided by Member A:** Qwen 3.5 9B, thinking off (`1aecd4d`). The 3–6 bullet rule is kept.
+- **Demo feedback** (`b199ec3`, Member A's part `c64ad35`) and the Meeting 7 report written.
+- **Merges reviewed** by Member B's agent: no merge touches `eval/`. Tasks 013 and 014 set to done by Member B (`5b292ea`).
+- **README tested on a clean clone on Windows** and corrected (`76cbb72`).
+- **Names in `run.log`:** found in the README test and fixed (`988c929`); only log lines change, so the results
+  measured at `052724e` stand. The remaining limits are in `docs/name-removal.md`.
+- **Agreed:** no change from now on that would mean redoing results; other findings are known limits.
+- Left: Sections 3, 4 and 6 (Member B), reading each other's sections, final checks, tag and submission.
