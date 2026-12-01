@@ -65,7 +65,8 @@ Code appends the JSON schema to the prompt (as the Ollama docs advise) and build
 `out/compare-after-018/blind`: 58 blind summaries (two models, three runs each). The judge scores all
 58; we hand-score 10 (`validation-ids.txt`, drawn with seed 2026, 5 per member) without seeing the
 judge's verdicts, and compare with `judge.compare`. Recall on hand-found errors is the main number:
-a judge that misses errors we found is not usable as a Level 2 score. Errors the judge finds that we
+a judge that misses errors we found is not usable as a Level 2 score. The validation set had no
+hand-found error, so recall comes from the known-error check below. Errors the judge finds that we
 did not are listed separately; they never change a hand score.
 
 ### Results (prompts v1)
@@ -109,6 +110,33 @@ names and e-mail addresses removed and the judge said `not_in_source` (failure m
 filed the Ringgata flags under `deadline`; the deadline in those bullets (18 November) is right, the
 error is the kind of event. No score was changed. Marked list: `out/judge/check-llama-6.md`.
 
+
+### Known-error check (recall)
+
+Result (01.12, prompts v1 unchanged, same setting as the blind run; `out/judge/known-errors.jsonl`).
+Confirmed "wrong fact" rows in `docs/level2-run7.md` (Member B, 9b32cfc): #1 HØP, #4 Tjuvholmen,
+#6 Ringgata, #7 Tilskudd; #2 stays "small error" and is left out. **The judge found 6 of 6 known
+errors on the bullet that holds them: 5 of 5 meaning errors, and the unit error reported apart.**
+
+| | Known error (summary bullet) | Judge | Judge's quote (in the source) |
+|---|---|---|---|
+| E2 | Tjuvholmen B3 "rectify the existing pumping station" | contradicted (`what`) | "Den eksisterende pumpestasjonen vil bli sanert og tilbakeført, som del av parkområdet." |
+| E3 | Tjuvholmen B5 "comments will be presented at an open meeting" | contradicted (`what`) | "Planforslaget blir presentert i et åpent møte 26. oktober klokka 19.00 i Hamar rådhus." |
+| E4 | Ringgata B2 "public consultation … starts on November 10" | contradicted (`where`), one claim with E5 | "Innlandet fylkeskommune inviterer til åpen kontordag tirsdag 10. november fra klokken 14.00 til 18.00 på fylkeshuset på Hamar." |
+| E5 | Ringgata B2 "at the Hamar town hall" | the same claim as E4 | as E4 |
+| E6 | Tilskudd B5 "Bufdir will review and rank applications" | contradicted (`responsible`) | "Søknadene går direkte til Bufdir, deretter skal Hamar kommune rangere søknadene før de behandles på nyåret." |
+| E1, unit | HØP B3 "4% … 5.7%" | contradicted (`what`) | "Skattesatsen for bolig- og fritidseiendommer videreføres med 4 promille og for næringseiendommer 5,7 promille." |
+
+- Extra flags in the same 4 summaries: 3, all `unsupported_no_quote` from quotes glued across a heading
+  or shortened with "..." (failure mode 2): HØP B3 (Hamarlånet, 30 refugees), Ringgata B5 and B6.
+- HØP and Tilskudd gave the same verdicts as in the step 3 timing run (temperature 0 is deterministic).
+- **Caveats:** (1) E1 is a unit, which the judge is told to leave to code (task 019), so it is reported
+  apart from the meaning errors. (2) Not fully independent: HØP and Tilskudd were among the 3 step 3
+  timing summaries, and v1 was written by someone who knew the run 7 errors (the examples copied from
+  them were removed before any run; v1 was not changed after any result, same sha256 as the blind run).
+  (3) A small set: 6 errors in 4 summaries. (4) The flag is right but the field is not reliable: E4/E5
+  went under `where`, the confirmed blind Ringgata flags under `deadline`; the error is the kind of
+  event. So the judge's column split is less trustworthy than its flags.
 
 ## Known failure modes
 
