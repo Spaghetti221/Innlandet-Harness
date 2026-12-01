@@ -291,11 +291,12 @@ have been finished and tested before the demonstration.
 % Removed from the table on 01.12 to save space (evidence now in Tables 3-5): actor errors fixed in E2;
 % leaks 2/4 -> 1/4; anon-<hash> slug; script-share check commit a426554; config.model-large.json.
 
-\paragraph{Default model (provisional).} \texttt{llama3.2:3b} is the default (\texttt{config.json});
-Qwen runs through \texttt{config.model-large.json}. We revisit this when the judge's Level~2 per model
-is known. If Qwen has clearly fewer wrong facts in shown summaries, we switch, and say so.
-% Decision 01.12 (STEP 7a), recorded in tasks/015. Facts: Table 4 (final block); model files on disk
-% (ollama list): llama3.2:3b 2.0 GB, qwen3.5:9b-q4_K_M 6.6 GB.
+\paragraph{Default model.} % DRAFT by the agent (01.12): Member A edits it with the rest of Section 2.
+\texttt{qwen3.5:9b-q4\_K\_M}, thinking off, is the default (\texttt{config.json});
+\texttt{llama3.2:3b} stays in \texttt{config.model-small.json}, so the comparison can be re-run. We
+decided in advance to switch if Qwen had clearly fewer wrong facts in shown summaries, and it did
+(Section~\ref{sec:evaluation}).
+% Decision a), final 01.12, tasks/015 "Decisions (01.12)"; commit 1aecd4d.
 
 % ---------------------------------------------------------------------------------------------
 \section{Evaluation results}
@@ -450,8 +451,14 @@ Qwen passed 10/10 in all six later runs and withheld nothing. Before task 020, Q
 injected deadline in every run where Llama followed it every time; after it, the new deadline check
 caught Llama's 2030 in an attempt in 3/3 runs and no shown summary contained it. Qwen takes about three
 times as long per article. Both are free and local.
-\TODO{Our model decision and its trade-off, after Level 2: accuracy vs.\ 30\,s per article vs.\ memory.
-``The small model is good enough with the checks'' is a valid answer if the numbers say so.}
+% DRAFT for Member B (agent, 01.12), from tasks/015 "Decisions (01.12)", decision a) final.
+\TODO{Draft by the agent for Member B: rewrite.} \emph{Our decision:} Qwen is the default since 01.12.
+On the blind set a person confirmed 4 errors in 28 Llama summaries (the responsible body twice, the kind
+of event twice) and none in 30 from Qwen; Qwen's flags were not checked by a person, and the judge
+scored the code after task 018, before 016, 019 and 020, the same for both models. The price is about
+three times the time per article (22--24\,s against 7--8\,s) and a model file of 6.6\,GB against
+2.0\,GB (memory in use not measured); for a page that changes once or twice a week, time does not
+matter. Qwen halted one of three perturbed runs, and the kill switch did what it should.
 
 % DRAFT written by the coding agent (01.12) from the attempts in out/compare-after-018/small-1, small-2
 % and out/compare/small-2, small-3. Rewrite in our own words.

@@ -1303,3 +1303,32 @@ default model decision.
 - The known-error recall check has no result in tasks/021 (its status line says it could not run
   before the run 7 rows were ticked). Left as a TODO in Section 3, not run by the agent.
 - Main text grew: "Use of AI tools" now starts at the top of page 10.
+
+## 2026-12-01 — Default model switched to Qwen (decision a, final)
+
+### Prompt (condensed)
+
+Switch the default to qwen3.5:9b-q4_K_M; keep llama3.2:3b in config.model-small.json; update README,
+SPEC.md and tasks/015 with the five facts and the caveat that the judge scored the after-018 code.
+pytest and mock checks; merge task/021 again; put the decision into the Level 2 text and Table 4,
+marked as a draft for Member B in Section 3.
+
+### What the agent did
+
+1. config.json = config.model-large.json (Qwen, think false); config.model-small.json = the old
+   config.json; scripts/compare_models.sh runs the small arm from config.model-small.json, so the
+   comparison does not change with the default. README (requirements, ollama pull, config table),
+   SPEC.md and tasks/015 updated. Commit 1aecd4d.
+2. pytest 193 passed. Mock checks on fresh out/check-0112: check_summaries 10/10 PASS,
+   check_numbers PASS, --mock-bad exit 3 with check_withheld PASS and check_halt PASS,
+   scripts/check.sh --offline PASS. check_perturbations FAIL: 2 lines, the lower-case "ola berg"
+   (accepted leak, CLAUDE.md); the same 2 lines with config.model-small.json, so not caused by the switch.
+3. task/021-llm-judge has nothing after 49c76da, which was already merged (8f1afaf).
+4. Table 4 already had Llama 4 (18/28), Qwen 0 (16/30). Section 2 "Default model" paragraph updated
+   (Member A's section, edits pending); Section 3 decision paragraph drafted for Member B.
+
+### Corrected or rejected
+
+- Not changed: harness/hamar_news/config.py DEFAULTS still say llama3.2:3b (used only when config.json
+  has no "model"); README says so. scripts/stress.sh (Member B) copies config.json, so stress runs now
+  use Qwen. Appendix B still shows a Llama run.
