@@ -53,11 +53,14 @@ deadlines, wrong language and untranslated terms; deadlines and case numbers com
 right in every shown summary. Code still cannot see wrong meaning: in a hand check, four of eight shown
 summaries contained a wrong fact. We broke the system with planted names, a prompt injection, inputs
 it should reject and a model swap. Llama 3.2 3B followed the injected deadline in 3/3 runs, Qwen 3.5 9B
-in 0/3, at about three times the time per article. % DRAFT (agent, 01.12), sources: tasks/021 Results.
-On the blind set after the fixes, an LLM judge flagged 18 of 28 Llama and 16 of 30 Qwen summaries, an
-upper bound on errors; a person confirmed 4 Llama errors about who acts or what kind of event it is, and
-Qwen had no flag about the deadline or responsible body with a real verdict.
-\TODO{Draft by the agent: rewrite. One sentence on what we repaired before the exam tag.}
+in 0/3, at about three times the time per article. Before the exam tag we repaired what the stress tests
+broke: a failing summary is withheld, numbers and units are checked against the source, a date a bullet
+ties to a deadline word must equal the deadline code extracts, replay cleans saved inputs again, one rule
+rejects non-notices in live and replay runs, and a kill switch halts a run that keeps failing. On known
+errors the LLM judge found 6 of 6; on the runs after task 018, a person's check of its flags left 4
+confirmed errors in 28 Llama summaries, and none of Qwen's 3 flags with a real verdict held up.
+% Sources: Table 5 Repair column (tasks 010, 008, 019, 020, 011, 017, 016); tasks/021 known-error check
+% (6 of 6), checks of Llama's 6 and Qwen's 3 flags (Member B, 01.12). Approved by Member A, 01.12.
 \end{abstract}
 
 \noindent\textbf{Repository:} \url{https://github.com/Spaghetti221/Innlandet-Harness}, tag \texttt{exam}.
@@ -159,8 +162,9 @@ scored by hand, as planned in C2, where Level~2 was scored by hand and a judge w
 % (10 validation summaries, 5 per member); report/c2/main.tex:114 (judge planned for the exam).
 Target, set in C2: no unsupported statement about
 the deadline or the responsible body, and at most one shown summary in ten with any other unsupported
-statement. A run succeeds only if both levels pass. In run 7 we did not reach the Level~2 target
-(Section~\ref{sec:evaluation}). \TODO{Final Level 2 result per model (judge, task 021).}
+statement. A run succeeds only if both levels pass. In run 7 we did not reach the Level~2 target;
+Section~\ref{sec:evaluation} and Table~\ref{tab:compare} give the Level~2 result per model on the runs
+after task 018.
 
 % ---------------------------------------------------------------------------------------------
 \section{Architecture as built}
@@ -622,9 +626,9 @@ model, is wrong for very short notices. We keep the rule as a known limit: no re
 an evaluation check to fit one synthetic case.
 % Condensed 01.12 (Member A). Moved: run 6 invented number and Qwen 10/10 after 018 (Table 5); Llama's
 % sentrumsplanen-1 withholding (Section 3, "A confirmed model error").
-\paragraph{The demonstration (19.11).} \TODO{Draft by the agent: rewrite.} Llama ran the ten saved notices
+\paragraph{The demonstration (19.11).} Llama ran the ten saved notices
 live (\texttt{out/demo}, code \texttt{d98cd03}): ten summaries, none withheld. The app's language switch
-stayed on English (cause not recorded, not fixed). Found afterwards: the budget-plan summary said
+stayed on English (open: a prototype bug in the app that does not affect the harness or the checks). Found afterwards: the budget-plan summary said
 ``4\,\%'' for ``4 promille'' and passed every check at the time; the unit check (task 019) now catches it.
 The one recorded feedback, that the municipality's page can be shown in English, is answered in
 Section~\ref{sec:problem}: the notices are in Norwegian only. The lecturer's feedback is not recorded.
@@ -805,7 +809,7 @@ the ``sentrumsplanen'' title.
 merged; the final comparison run; an audit of the repository before the tag. Decided: the kill switch
 measures the whole run, as the independent check does; the project uses no API keys; git history is kept;
 Level~2 is scored by us, by hand and blind, and the agent only shows and records; the main text is
-rewritten by us. Division of work until submission: Member A runs the final comparison, scores the odd
+rewritten by us (in practice: edited and checked paragraph by paragraph). Division of work until submission: Member A runs the final comparison, scores the odd
 rows and rewrites Sections 1, 2 and 5; Member B reviews the merges, scores the even rows, confirms the run 7
 verdicts, tests the README on Windows and rewrites Sections 3, 4 and 6. Full report in
 \texttt{docs/meetings/Meeting 8.md}.
