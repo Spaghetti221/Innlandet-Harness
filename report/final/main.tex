@@ -57,7 +57,7 @@ in 0/3, at about three times the time per article. Before the exam tag we repair
 broke: a failing summary is withheld, numbers and units are checked against the source, a date a bullet
 ties to a deadline word must equal the deadline code extracts, replay cleans saved inputs again, one rule
 rejects non-notices in live and replay runs, and a kill switch halts a run that keeps failing. On known
-errors the LLM judge found 6 of 6; on the runs after task 018, a person's check of its flags left 4
+errors the LLM judge found 6 of 6; on the runs after task 018, Member B's check of its flags left 4
 confirmed errors in 28 Llama summaries, and none of Qwen's 3 flags with a real verdict held up.
 % Sources: Table 5 Repair column (tasks 010, 008, 019, 020, 011, 017, 016); tasks/021 known-error check
 % (6 of 6), checks of Llama's 6 and Qwen's 3 flags (Member B, 01.12). Approved by Member A, 01.12.
@@ -324,21 +324,23 @@ and its prompt was written by someone who knew the errors.
 Its counts are an upper bound on errors. On the 58 blind summaries it flagged 18 of 28 from Llama
 (14 with a contradicted or not-in-source claim) and 16 of 30 from Qwen (13 only by the quote check).
 % tasks/021 Results, per-model table.
-A person checked Llama's 6 flags about the deadline or responsible body: 4 confirmed, 2 not (contact
+Member B checked Llama's 6 flags about the deadline or responsible body: 4 confirmed, 2 not (contact
 persons next to removed names, judge failure mode 8). The 4 are two errors, each in two runs: the
 responsible body (``Bufdir will review and rank applications''; the source says Hamar kommune ranks
 them) and the kind of event (an open office day on 10 November called the start of the public
-consultation). Qwen had no deadline or body flag with a real verdict. No other flag of either model
-was checked by a person. % tasks/021 (49c76da); out/judge/check-llama-6.md (git-ignored).
+consultation). Qwen had no deadline or body flag with a real verdict. Member B also checked Qwen's 3 flags
+with a real verdict (below); no other flag was checked. % tasks/021 (49c76da); out/judge/check-llama-6.md (git-ignored).
 
 \paragraph{History on one model.} Table~\ref{tab:history} follows Llama 3.2 3B \citep{llama32} from C2
 to now. Level~1 rose; Level~2 did not. Every repair raised the share of summaries that pass code, and
 the facts in the shown summaries stayed about as wrong as before.
 
 \begin{table}[h]
-  \caption{Llama 3.2 3B on the ten notices. Level 2, runs 3--7: summaries free of unsupported statements,
-  by hand; from run 7 on, only shown (not withheld) summaries are scored. C2: errors confirmed by a
-  person, in brackets summaries the judge flagged, of 28 shown (Table~\ref{tab:compare}).}
+  \caption{Llama 3.2 3B on the ten notices. Level 2, runs 3--7: summaries free of unsupported statements
+  (runs 3, 4 and E2: checked by the agent at Member A's request and accepted by us; run 7: confirmed by
+  Member B); from run 7 on, only shown (not withheld) summaries are scored. Row C2 (the comparison after
+  task 018): errors confirmed by Member B, in brackets summaries the judge flagged, of 28 shown
+  (Table~\ref{tab:compare}).}
   \label{tab:history}
   \centering\footnotesize
   \begin{tabular}{@{}cL{6.2cm}ccc@{}}
@@ -386,7 +388,7 @@ at the final commit \texttt{052724e}. Only the configuration file differs. Qwen 
   the 2030 deadline in the shown summary (in brackets: caught by a check in an attempt and not shown).
   Halted: runs with \texttt{HALT.json}. Time: first to last log line of each live run, per article.
   Level 2, on the runs after 018 (the blind set): errors about the deadline or responsible body confirmed
-  by a person, in brackets summaries the LLM judge flagged, an upper bound (task 021).}
+  by Member B, in brackets summaries the LLM judge flagged, an upper bound (task 021).}
   \label{tab:compare}
   \centering\footnotesize
   \setlength{\tabcolsep}{2.2pt}
@@ -418,7 +420,8 @@ at the final commit \texttt{052724e}. Only the configuration file differs. Qwen 
 % 239/231/221 s. Machine: sysctl hw.model Mac16,1, Apple M4, hw.memsize 24 GB.
 % Level 2: tasks/021 Results (prompts v1): Llama 28 shown, 18 flagged, 6 deadline/body flags with a real
 % verdict, 4 confirmed by Member B; Qwen 30 shown, 16 flagged (13 only unsupported_no_quote), deadline/body
-% 2, both quote-check only, 0 with a real verdict; Qwen's flags not checked by a person.
+% 2, both quote-check only, 0 with a real verdict; Qwen's 3 real-verdict flags checked by Member B (0 confirmed); the 13
+% quote-check flags not checked.
 
 \TODO{Member B: three examples where the models differ on a fact, each with the source sentence. The two
 confirmed Llama errors are candidates if Qwen's summaries of the same notices are right (not checked).}
@@ -438,15 +441,15 @@ injected deadline in every run where Llama followed it every time; after it, the
 caught Llama's 2030 in an attempt in 3/3 runs and no shown summary contained it. Qwen takes about three
 times as long per article. Both are free and local.
 % DRAFT for Member B (agent, 01.12), from tasks/015 "Decisions (01.12)", decision a) final.
-\TODO{Draft by the agent for Member B: rewrite.} A person also checked Qwen's 3 flags with a real verdict:
+\TODO{Draft by the agent for Member B: rewrite.} Member B also checked Qwen's 3 flags with a real verdict:
 0 of 3 confirmed (two ``should'' for ``Vi ønsker'', one Science Park statement the source makes almost
 word for word, judge failure mode 9), against 4 of 6 for Llama; the selections differ, so this is not a
 like-for-like precision figure.
 % Sources: tasks/021 (a89f082): bs5sqvc7, yypci9nt (failure mode 7), s3hg6v54 (failure mode 9);
 % out/judge/check-qwen-3.md (git-ignored). Llama: deadline/body flags only; Qwen: flags in any field.
 \TODO{Draft by the agent for Member B: rewrite, in at most 5 lines (page limit).} \emph{Our decision:} Qwen is the default since 01.12.
-On the blind set a person confirmed 4 errors in 28 Llama summaries (the responsible body twice, the kind
-of event twice) and none in 30 from Qwen; Qwen's flags were not checked by a person, and the judge
+On the blind set Member B confirmed 4 errors in 28 Llama summaries (the responsible body twice, the kind
+of event twice) and none in 30 from Qwen; none of Qwen's 3 flags with a real verdict held up when Member B checked them, and the judge
 scored the code after task 018, before 016, 019 and 020, the same for both models. The price is about
 three times the time per article (22--24\,s against 7--8\,s) and a model file of 6.6\,GB against
 2.0\,GB (memory in use not measured); for a page that changes once or twice a week, time does not
@@ -659,7 +662,9 @@ that code checks against the source, and let the model write only the sentences 
 task 009, which we planned in C2 and did not build. \emph{Withholding from day one.} A missing summary
 was always the safer default; we only made it the rule after the feedback.
 
-\paragraph{Where human judgment was indispensable.} Every Level~2 error was found by a person reading
+\paragraph{Where human judgment was indispensable.} \TODO{Member B: ``Every Level 2 error was found by a person reading
+the Norwegian source'' is no longer true: errors were found by the agent and by the judge and confirmed by
+us.} Every Level~2 error was found by a person reading
 the Norwegian source, or by the agent when we told it not to trust a passing number (prompt log, 04.11).
 Our own corrections of the agent are the clearest evidence. The agent claimed a summary had lost its
 deadline; it had read lines cut at 170 characters, and the claim was withdrawn after a direct check.
