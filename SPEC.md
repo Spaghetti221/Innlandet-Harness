@@ -11,6 +11,7 @@ find what is new, read it, and pass on the deadline.
 
 The source is small: 10–16 live notices at a time (16 on 22.10, 11 on 05.11) and one or two new
 ones a week. The test set therefore grows by saving each new notice (see *Test set*).
+Page count on 01.12: checked 01.12.2026 by Member A with Claude (web fetch of the Lokaldemokrati page): 9 articles listed ('Viser 1-7 av 9'), no RSS/e-mail/API, a general Language link to /sprak/.
 
 ## Users
 

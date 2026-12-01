@@ -1185,3 +1185,23 @@ paragraph (condition, mechanism, test, known limit). Do not cut stress-test evid
 5. Result: "Use of AI tools" and References start on page 9, after 27 lines of main text. Still over
    8 pages; further cuts proposed to Member A, not made.
 
+## 2026-12-01 — Member A edits Sections 1, 2 and 5, one paragraph at a time
+
+### Prompt (condensed)
+
+For each paragraph: the agent shows it as plain text with the source of each number; Member A replies
+with an edited version, "keep" or a change; the agent checks every number, file and claim against the
+repo, says what is wrong without rewording, and puts it into main.tex. Report where "Use of AI tools"
+starts after each section.
+
+### What the agent did
+
+1. Found and fixed its own bug from ae77691: a source comment on the same line hid the sentence "The
+   problem statement is unchanged. What changed is what counts as" in Section 1 from the PDF.
+2. Section 1, paragraph 1: Member A's changes put in (footnote date, "the notices are in Norwegian
+   only", "9 on 01.12").
+
+### Corrected or rejected
+
+- Page check: checked 01.12.2026 by Member A with Claude (web fetch of the Lokaldemokrati page): 9 articles listed ('Viser 1-7 av 9'), no RSS/e-mail/API, a general Language link to /sprak/. The agent in this session did not do the fetch and could not check the
+  count against the repo; recorded here, in SPEC.md and as the source comment in main.tex.

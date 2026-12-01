@@ -66,13 +66,15 @@ sentence on what we repaired before the exam tag.}
 % DRAFT of Section 1 by the coding agent (01.12), checked against the repo; Member A rewrites it.
 \TODO{Section drafted by the agent from the repository: Member A rewrites it in their own words.}
 
-\paragraph{The recurring need.} The \emph{Lokaldemokrati} page\footnote{\url{https://www.hamar.kommune.no/lokaldemokrati/}, checked 04.11.2026.}
+\paragraph{The recurring need.} The \emph{Lokaldemokrati} page\footnote{\url{https://www.hamar.kommune.no/lokaldemokrati/}, checked 01.12.2026.}
 is where Hamar kommune announces what residents can act on: hearings, public inspection and start of
-zoning plans, grant schemes and council decisions. It has no RSS feed, e-mail subscription or API, it is
-in Norwegian only, and notices disappear when they expire: 16 were listed on 22.10 and 11 on 05.11. A
+zoning plans, grant schemes and council decisions. It has no RSS feed, e-mail subscription or API, the notices are
+in Norwegian only, and notices disappear when they expire: 16 were listed on 22.10, 11 on 05.11 and 9 on
+01.12. A
 resident who looks once a month can miss a notice and its deadline entirely. Keeping up is weekly manual work:
 open the page, find what is new, read the Norwegian and note the deadline.
-% Sources: report/c2/main.tex:52 (footnote, page checked 04.11); SPEC.md:12 (16 on 22.10, 11 on 05.11);
+% Sources: checked 01.12.2026 by Member A with Claude (web fetch of the Lokaldemokrati page): 9 articles listed ('Viser 1-7 av 9'), no RSS/e-mail/API, a general Language link to /sprak/;
+% SPEC.md:12 (16 on 22.10, 11 on 05.11);
 % fixtures/hamar_news/live-2026-11-05/README.md (11 on the page on 05.11, 10 saved: one title named
 % people). report/c2/main.tex:56 says "11 on 03.11"; SPEC.md and the fixture README say 05.11.
 
@@ -91,7 +93,8 @@ is low; for public announcements, an incorrect summary can be worse than having 
 and ``name removal relies on a list of names and simple patterns''. We turned each point into tasks with
 a check written and seen to fail first (\texttt{docs/c2-feedback-plan.md}), and tagged the commit before
 any repair \texttt{eval-baseline}.
-% Sources: docs/c2-feedback-plan.md; git tag eval-baseline (also on origin). The problem statement is unchanged. What changed is what counts as
+% Sources: docs/c2-feedback-plan.md; git tag eval-baseline (also on origin).
+The problem statement is unchanged. What changed is what counts as
 correct output: a summary that fails its checks after the last attempt is no longer shown with a warning
 but \emph{withheld} (title, dates and link only), because a missing summary sends the reader to the
 source while a wrong one misleads them. The facts a reader acts on, the deadline and the case number,
