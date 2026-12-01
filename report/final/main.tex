@@ -622,9 +622,14 @@ model, is wrong for very short notices. We keep the rule as a known limit: no re
 an evaluation check to fit one synthetic case.
 % Condensed 01.12 (Member A). Moved: run 6 invented number and Qwen 10/10 after 018 (Table 5); Llama's
 % sentrumsplanen-1 withholding (Section 3, "A confirmed model error").
-\TODO{Feedback from the demonstration in week 47
-(\texttt{docs/meetings/demo-feedback-week47.md} is still empty): what we were told, what failed live, and
-what we changed. The brief requires it in this section.}
+\paragraph{The demonstration (19.11).} \TODO{Draft by the agent: rewrite.} Llama ran the ten saved notices
+live (\texttt{out/demo}, code \texttt{d98cd03}): ten summaries, none withheld. The app's language switch
+stayed on English (cause not recorded, not fixed). Found afterwards: the budget-plan summary said
+``4\,\%'' for ``4 promille'' and passed every check at the time; the unit check (task 019) now catches it.
+The one recorded feedback, that the municipality's page can be shown in English, is answered in
+Section~\ref{sec:problem}: the notices are in Norwegian only. The lecturer's feedback is not recorded.
+% Source: docs/meetings/demo-feedback-week47.md (c64ad35): failures 1-2, feedback 1-2; checks at d98cd03
+% on out/demo all PASS, today's check_summaries 9/10 (unit_changed), re-run 01.12.
 
 \paragraph{Trace 5: a name the retry cannot fix.} In the final comparison (30.11), run~2 of Qwen halted
 on the planted names. The fault entered at name removal: the lower-case ``ola berg'' passes it, our
