@@ -1415,3 +1415,17 @@ marked as a draft for Member B in Section 3.
 - Trace 4: Llama's 8, 10, 9 are from before the fixes; said so.
 - Page: line-level cuts move "Use of AI tools" little, because floats set the page breaks.
 
+
+## 2026-12-01 — Member A's four TODOs; corrections table in Appendix A
+
+- Section 1 points to Section 3 and Table 4 for Level 2; abstract: repairs from Table 5's repair
+  column and the judge's recall 6 of 6 / 4 confirmed Llama errors / 0 of Qwen's 3 flags; Section 5
+  demonstration paragraph approved; Meeting 8 says the text was "edited and checked paragraph by
+  paragraph". All wording Member A's, checked by the agent.
+- Appendix A: the 13 corrections of 01.12 as a table, ordered by weight, each row checked against this
+  log. Caught by, as Member A specified: row "deadline cues" is "Member A, prompted by Claude in the
+  app" (the entry above says "from memory of task 020"; Member A's account is the exact one); rows
+  where the wording came from Member A's suggestion (withheld file, "one of three Llama runs", the judge
+  sentence) are "the agent, checking wording suggested by Member A with Claude in the app".
+- Moving Table 2 to Appendix D renumbered the tables: history is now Table 2, comparison 3, stress 4,
+  corrections 5, changes since C2 6. All references in the text use \ref.

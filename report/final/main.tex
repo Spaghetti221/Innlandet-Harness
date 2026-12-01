@@ -773,8 +773,38 @@ files and in git metadata. \emph{Decided by us:} remove the broken steps rather 
 names in files; keep git history and the repository handle rather than rewrite history before the tag.
 
 \paragraph{This white paper.} The first full draft was written by a coding agent from the repository,
-with every number traced to a file and every gap marked in red. \TODO{Say what we changed when rewriting,
-for example which claims we found wrong or too strong.}
+with every number traced to a file and every gap marked in red. We then edited and checked it paragraph by
+paragraph against the repository; Table~\ref{tab:corrections} lists the claims corrected on 01.12, and
+who caught each.
+
+\begin{table}[!h]
+  \caption{Corrections to the drafted text of this white paper (01.12), by weight: 1--6 would have misled
+  a reader about results, 7--12 are smaller inaccuracies, 13 is the agent's \LaTeX{} bug. Source:
+  \texttt{docs/prompt-log-member-a.md}, entries of 01.12.}
+  \label{tab:corrections}
+  \centering\footnotesize
+  \setlength{\tabcolsep}{3pt}
+  \begin{tabular}{@{}rL{4.6cm}L{5.2cm}L{3.2cm}@{}}
+    \toprule
+    \# & What the draft said & What the repository showed & Caught by \\
+    \midrule
+    1 & ``the checks in \texttt{eval/} import nothing from \texttt{harness/}'' (Figure~1, Section~5, README) & \texttt{check\_summaries.py} runs the harness's own rules; only the other checks are independent & the agent, while checking \\
+    2 & ``Level~2 is decided by a judge'' that checks claims ``against the key and the source'' & its counts are an upper bound, and its verdicts rest on the source, with the key as context & the agent, checking wording suggested by Member A with Claude in the app \\
+    3 & Trace 2: ``deadline kept'' passed because of the header deadline & it found no deadline at all: its cue misses the compound word \emph{Uttalefrist} (open in task 020) & the agent, by running the code \\
+    4 & a withheld file keeps ``title, dates and link only''; deadline and case number ``no longer left to the model at all'' & it also keeps deadline and case number from code; the translated title is a model call; bullets can still state a deadline & the agent, checking wording suggested by Member A with Claude in the app \\
+    5 & ``a check written and seen to fail first'' & the numbers check passed before any repair & the agent \\
+    6 & ``one of three Llama runs kept 2030'' & true of the task 020 runs; in the final comparison the retry removed it 3/3 & the agent, checking wording suggested by Member A with Claude in the app \\
+    7 & the task 020 deadline cues are only ``deadline'' and \emph{frist} & they also include by, before, no later than, \emph{innen}, \emph{senest}, until, \emph{inntil}, \emph{frem til} & Member A, prompted by Claude in the app \\
+    8 & the prompt has case numbers ``copied exactly'' & rule 2 says never to repeat case numbers & the agent \\
+    9 & the kill switch checks ``after every model call and every pass'' & the 30\,\% withheld limit is checked only after a pass & the agent \\
+    10 & \texttt{compare\_models.sh} runs ``all evaluation checks'' & it runs four, not \texttt{check\_halt} & the agent \\
+    11 & the numbers check was built because of ``500 million'' (run~6) & run~6 is where the check worked; the invented number had passed in an earlier run & the agent \\
+    12 & model memory ``6.6 / 2\,GB''; the shortest notice has ``4 or more'' sentences & 6.6 / 2\,GB are the files on disk, not memory in use; the shortest notice has at least ten sentences & the agent (its own figures, re-checked) \\
+    13 & a source comment hid a sentence of Section~1 from the PDF & the agent's own \LaTeX{} bug; fixed, and every build now uses \texttt{-halt-on-error} & the agent \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+\FloatBarrier
 
 \section{Evaluation log}
 Raw output of one full evaluation run: Llama 3.2 3B, comparison run 1 of the final comparison
