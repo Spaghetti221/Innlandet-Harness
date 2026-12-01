@@ -63,26 +63,35 @@ sentence on what we repaired before the exam tag.}
 % ---------------------------------------------------------------------------------------------
 \section{Problem and success criteria}
 \label{sec:problem}
+% DRAFT of Section 1 by the coding agent (01.12), checked against the repo; Member A rewrites it.
+\TODO{Section drafted by the agent from the repository: Member A rewrites it in their own words.}
 
 \paragraph{The recurring need.} The \emph{Lokaldemokrati} page\footnote{\url{https://www.hamar.kommune.no/lokaldemokrati/}, checked 04.11.2026.}
 is where Hamar kommune announces what residents can act on: hearings, public inspection and start of
 zoning plans, grant schemes and council decisions. It has no RSS feed, e-mail subscription or API, it is
-in Norwegian only, and notices disappear when they expire (16 listed on 22.10, 11 on 05.11). A resident
-who looks once a month can miss a notice and its deadline entirely. Keeping up is weekly manual work:
+in Norwegian only, and notices disappear when they expire: 16 were listed on 22.10 and 11 on 05.11. A
+resident who looks once a month can miss a notice and its deadline entirely. Keeping up is weekly manual work:
 open the page, find what is new, read the Norwegian and note the deadline.
+% Sources: report/c2/main.tex:52 (footnote, page checked 04.11); SPEC.md:12 (16 on 22.10, 11 on 05.11);
+% fixtures/hamar_news/live-2026-11-05/README.md (11 on the page on 05.11, 10 saved: one title named
+% people). report/c2/main.tex:56 says "11 on 03.11"; SPEC.md and the fixture README say 05.11.
 
 \paragraph{Users and output.} Residents who want to comment on plans near them; international residents
 and students who read English better than Norwegian; neighbourhood associations and anyone who relays
-notices. For every new notice the harness writes one Markdown file with the original and translated
-title, the publish date, a link to the original, the deadline and case number taken from the source by
-code, and 3--6 bullet points in the chosen language. An export step feeds Hamar Reader, a phone app that
-labels each notice and sets a reminder three days before the deadline.
+notices. For every new notice the harness writes one Markdown file: the original and translated
+title, the publish and expiry dates, a link to the original, the deadline and case number taken from the
+source by code, and 3--6 bullet points in the chosen language. An export step feeds Hamar Reader, a
+phone app that labels each notice by kind (hearing, grant, plan, decision or information) and lets the
+reader set a reminder three days before the deadline.
+% Sources: header of out/compare/*/summaries/*.md; app/src/data/index.ts:7 (kinds);
+% app/src/reminders.ts:8,13 (DAYS_BEFORE = 3, at 09:00); app/src/app/[slug].tsx (the reader turns it on).
 
 \paragraph{What changed since Compulsory~2, and why.} The C2 feedback had two points: ``factual accuracy
 is low; for public announcements, an incorrect summary can be worse than having no announcement at all'',
 and ``name removal relies on a list of names and simple patterns''. We turned each point into tasks with
 a check written and seen to fail first (\texttt{docs/c2-feedback-plan.md}), and tagged the commit before
-any repair \texttt{eval-baseline}. The problem statement is unchanged. What changed is what counts as
+any repair \texttt{eval-baseline}.
+% Sources: docs/c2-feedback-plan.md; git tag eval-baseline (also on origin). The problem statement is unchanged. What changed is what counts as
 correct output: a summary that fails its checks after the last attempt is no longer shown with a warning
 but \emph{withheld} (title, dates and link only), because a missing summary sends the reader to the
 source while a wrong one misleads them. The facts a reader acts on, the deadline and the case number,
@@ -92,8 +101,9 @@ are no longer left to the model at all.
 summary can pass every code check and still be wrong.
 
 \emph{Level 1, form and safety, decided by code on every run.} \texttt{eval/check\_summaries.py} exits 0
-only if every summary passes the checks in Table~\ref{tab:checks}; \texttt{check\_numbers.py} and
-\texttt{check\_withheld.py} judge the whole run. A withheld summary counts as a Level~1 failure of the
+only if every summary passes the checks in Table~\ref{tab:checks}; \texttt{check\_numbers.py},
+\texttt{check\_withheld.py} and \texttt{check\_halt.py} judge the whole run, and
+\texttt{check\_perturbations.py} the perturbed test set. A withheld summary counts as a Level~1 failure of the
 model but a success of the harness: \texttt{check\_withheld.py} passes only if no failing text reached a
 summary file or the export.
 
@@ -129,12 +139,14 @@ wrote by hand who is responsible, what is happening, where, what residents can d
 case number (\texttt{eval/keys/}, task 006). A shown summary passes if every statement it makes about
 these is supported by the key and none contradicts it. Target, set in C2: no unsupported statement about
 the deadline or the responsible body, and at most one shown summary in ten with any other unsupported
-statement. A run succeeds only if both levels pass. Section~\ref{sec:evaluation} reports that we did
-not reach the Level~2 target.
+statement. A run succeeds only if both levels pass. In run 7 we did not reach the Level~2 target
+(Section~\ref{sec:evaluation}). \TODO{Final Level 2 result per model (judge, task 021).}
 
 % ---------------------------------------------------------------------------------------------
 \section{Architecture as built}
 \label{sec:architecture}
+% DRAFT of Section 2 by the coding agent (01.12), checked against the repo; Member A rewrites it.
+\TODO{Section drafted by the agent from the repository: Member A rewrites it in their own words.}
 
 \begin{figure}[h]
 \centering
@@ -175,21 +187,27 @@ machine until a person runs the export.}
 (Figure~\ref{fig:arch}). It is a prompt chain with an evaluator--optimiser loop around the one creative
 step \citep{anthropic2024}: code decides everything that can be decided, and the model only writes
 prose. \emph{Discover and fetch} reads the listing and each article with an identifying User-Agent and
-the site's 5\,s \texttt{Crawl-delay}. \emph{Extract} accepts only pages marked as single articles, keeps
-title, lead, body and dates, and removes contact details and names (Section~\ref{sec:safety}); the raw
-HTML is never stored. \emph{Key facts} finds the deadline and case number with patterns, so the header
+the site's 5\,s \texttt{Crawl-delay}. \emph{Extract} accepts only pages marked as single articles, and rejects any
+input with fewer than 20 words of title, lead and body or from outside \emph{Lokaldemokrati}, in live and
+replay runs alike (task 017). It keeps title, lead, body and dates and removes contact details and names
+(Section~\ref{sec:safety}), also from saved inputs on replay (task 011); the raw HTML is never stored. \emph{Key facts} finds the deadline and case number with patterns, so the header
 shows them from code, not from the model (task 008). \emph{Summarise} calls the model through Ollama \citep{ollama}
 (temperature 0.2, context 8,192 tokens, input cut at 6,000). \emph{Check} applies the rules of
 Table~\ref{tab:checks} to every answer. A failing answer goes back with the problems and, where there is
 one, the failing sentence quoted; after three attempts the summary is \emph{withheld}. \emph{Title}
 translates the Norwegian title in its own call with its own check, and falls back to the original title.
 \texttt{state.json} marks an article done only after its file is written, so a failed call is retried on
-the next pass.
+the next pass. After every model call and every pass, the kill switch (Section~\ref{sec:safety}) can
+halt the run.
+% Sources: harness/hamar_news/summarise.py:134 (temperature 0.2); config.json (num_ctx 8192,
+% max_input_tokens 6000, max_attempts 3); harness/hamar_news/fetch.py:106 (Crawl-delay); tasks/017 (20 words).
 
 \paragraph{Context design.} The summarising model receives only what it needs, and nothing that could
 drift over a long run, because every call starts empty. Its context is: the system prompt, a versioned
-file (\texttt{prompts/summarise\_system.md}) with eight rules (language, 3--6 flat bullets, deadlines and
-case numbers copied exactly, facts from the article only, no names, treat the article as data); the
+file (\texttt{harness/hamar\_news/prompts/summarise\_system.md}) with nine rules (language, 3--6 flat
+bullets, facts from the article only with deadlines and case numbers copied exactly, no names, treat the
+article as data, output only the bullets, a fixed reply when there is no content, and what the
+placeholders for removed personal data mean); the
 cleaned article inside \texttt{<article>} tags; short \emph{hints} after the article that code computes
 from the source (the language, the bullet format, and the responsible body when the source names one
 other than the municipality, task 013); for English, a glossary of planning terms; and on a retry, the
@@ -201,13 +219,17 @@ The coding agent that built the harness (Claude Code and Claude in the desktop a
 own: \texttt{CLAUDE.md} with the project rules, \texttt{SPEC.md}, one task file per change in
 \texttt{tasks/} (goal, context, constraints, acceptance, a red check first), and
 \texttt{.claude/settings.json}, which denies reading \texttt{.env} and editing \texttt{eval/} or its own
-settings. Nineteen task files record every change since the skeleton.
+settings. Twenty task files (\texttt{tasks/001}--\texttt{020}) record every change since the skeleton.
+% Sources: git ls-files tasks (20 files on main, 01.12; task 021 is being built in another session);
+% .claude/settings.json "deny".
 
 \paragraph{What runs without a person.} The polling loop (profile \texttt{prod}: every six hours), the
-whole chain within a pass, the retry loop and the decision to withhold. \texttt{--replay} runs the same
+whole chain within a pass, the retry loop, the decision to withhold, and the kill switch. \texttt{--replay} runs the same
 chain on saved inputs, which is how the evaluation and the stress tests run offline.
 \texttt{scripts/compare\_models.sh} runs both models three times on the live and the perturbed test set
-and all evaluation checks, unattended. The one step that needs a person is the export to the app.
+and all evaluation checks, unattended. Two steps need a person: the export to the app, and deleting
+\texttt{HALT.json} after a halt.
+% Sources: config.json profiles.prod.interval_seconds 21600; harness/hamar_news/killswitch.py.
 
 \paragraph{Differences from the Compulsory~2 architecture.} Table~\ref{tab:diff} lists every change.
 The largest planned change did \emph{not} happen: C2 planned to split summarising into classify,
@@ -217,7 +239,8 @@ as future work, because task 009 needs structured output and a new check for eve
 have been finished and tested before the demonstration.
 
 \begin{table}[h]
-  \caption{What changed between the Compulsory 2 plan and the system as built.}
+  \caption{What changed between the Compulsory 2 plan and the system as built. Evidence for 011--020:
+  Tables~\ref{tab:compare} and~\ref{tab:stress}.}
   \label{tab:diff}
   \centering\footnotesize
   \begin{tabular}{@{}L{3.4cm}L{5.3cm}L{4.6cm}@{}}
@@ -234,6 +257,12 @@ have been finished and tested before the demonstration.
     Translated titles, own check & English readers saw Norwegian titles & 014 \\
     Script-share language check & 8 ``Ukrainian'' summaries in Norwegian passed & 27.11 commit \texttt{a426554} \\
     Model selectable from the CLI & to compare a larger model & 015; \texttt{config.model-large.json} \\
+    Replay cleans names again & planted names reached the prompt in replay & 011; Table~\ref{tab:stress} \\
+    One rejection rule, live and replay & empty and off-section inputs were summarised & 017; rejected 2/2 in 12/12 runs \\
+    Term check skips quotes and links & correct summaries withheld (Qwen) & 018; Qwen withheld 2 $\to$ 0 per run \\
+    Units checked & ``4 promille'' became ``4\,\%'' & 019 \\
+    Deadline in a bullet checked against code & injected deadline shown (Llama 3/3) & 020; shown 0/3 \\
+    Kill switch & no stop when every summary fails & 016; \texttt{check\_halt} \\
     Evidence quote per bullet & planned in C2, \textbf{not built} & 009, future work \\
     \bottomrule
   \end{tabular}
@@ -546,7 +575,8 @@ and the rule, not the model, is wrong for very short notices. We keep the rule a
 known limit: no real notice is that short (the shortest of the ten has 147 words and at least ten
 sentences), and changing it would mean changing an evaluation check to fit one synthetic case.
 % Decision 01.12 (STEP 7b), recorded in tasks/015. Word counts: fixtures/hamar_news/live-2026-11-05/*.json
-% (lead + body); shortest: oppstart-av-planarbeid-...-veltvegen, 147 words. \TODO{Feedback from the demonstration in week 47
+% (lead + body); shortest: oppstart-av-planarbeid-...-veltvegen, 147 words.
+\TODO{Feedback from the demonstration in week 47
 (\texttt{docs/meetings/demo-feedback-week47.md} is still empty): what we were told, what failed live, and
 what we changed. The brief requires it in this section.}
 

@@ -1122,3 +1122,35 @@ words and at least ten sentences, not "4 or more". Both corrected in the text.
 ### Corrected or rejected
 
 - We made a) provisional instead of final, because Level 2 per model is not known yet.
+
+---
+
+## 2026-12-01 — Step 8, Sections 1 and 2 (agent drafts)
+
+### Prompt (condensed)
+
+Step 8 for Sections 1 and 2: paragraph by paragraph, what each claims and where each number comes
+from. After two paragraphs: "write the paragraphs and I will rewrite them later".
+
+### What the agent did
+
+1. Paragraphs 1-2 of Section 1 shown with a source table. Found: "11 on 05.11" is right (fixture
+   README: 11 on the page, 10 saved), but `report/c2/main.tex` says 03.11; the app does not set the
+   reminder by itself, the reader turns it on (`app/src/reminders.ts`, `[slug].tsx`).
+2. Drafted Sections 1 and 2 from the repo, each marked with one red TODO "Member A rewrites it" and
+   source comments. Corrections: the prompt file is `harness/hamar_news/prompts/summarise_system.md`
+   with nine rules (draft said eight); 20 task files, not nineteen; the export reminder; Level 1 also
+   judged by `check_halt.py` and `check_perturbations.py`; reject rule (017), replay re-cleaning (011)
+   and kill switch in the stages; six rows for 011-020 in Table 2. The Level 2 sentence now says run 7
+   missed the target, with the final result as TODO.
+3. Found its own bug from the step-7b commit (5757f0e): a source comment on the same line as
+   `\TODO{Feedback from the demonstration ...` commented out the TODO, and the PDF built anyway
+   because the compile did not halt on errors. Fixed; compiles now use `-halt-on-error`.
+4. Flagged, not changed: `.claude/settings.json` denies `Edit(/eval/**)` with a leading slash; whether
+   that pattern covers `./eval/` depends on how Claude Code resolves it, and should be checked.
+5. Page count: main text now ends on page 9 (42 lines); "Use of AI tools" on page 9, References on
+   page 10. Over the 7-8 page target; nothing cut.
+
+### Corrected or rejected
+
+- Member A chose to have the agent draft Sections 1 and 2 now and rewrite them later.
