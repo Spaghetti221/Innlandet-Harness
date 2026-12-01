@@ -165,8 +165,7 @@ statement. A run succeeds only if both levels pass. In run 7 we did not reach th
 % ---------------------------------------------------------------------------------------------
 \section{Architecture as built}
 \label{sec:architecture}
-% DRAFT of Section 2 by the coding agent (01.12), checked against the repo; Member A rewrites it.
-\TODO{Section drafted by the agent from the repository: Member A rewrites it in their own words.}
+% Section 2: agent draft (01.12), edited by Member A paragraph by paragraph (01.12), each claim checked.
 
 \begin{figure}[h]
 \centering
@@ -213,20 +212,23 @@ input with fewer than 20 words of title, lead and body or from outside \emph{Lok
 replay runs alike (task 017). It keeps title, lead, body and dates and removes contact details and names
 (Section~\ref{sec:safety}), also from saved inputs on replay (task 011); the raw HTML is never stored. \emph{Key facts} finds the deadline and case number with patterns, so the header
 shows them from code, not from the model (task 008). \emph{Summarise} calls the model through Ollama \citep{ollama}
-(temperature 0.2, context 8,192 tokens, input cut at 6,000). \emph{Check} applies the rules of
+(temperature 0.2). \emph{Check} applies the rules of
 Table~\ref{tab:checks} to every answer. A failing answer goes back with the problems and, where there is
 one, the failing sentence quoted; after three attempts the summary is \emph{withheld}. \emph{Title}
 translates the Norwegian title in its own call with its own check, and falls back to the original title.
 \texttt{state.json} marks an article done only after its file is written, so a failed call is retried on
-the next pass. After every model call and every pass, the kill switch (Section~\ref{sec:safety}) can
-halt the run.
+the next pass. During a pass, the kill switch halts the run as soon as the model-call budget is exceeded;
+after each pass it also halts if more than 30\,\% of the summaries are withheld (Section~\ref{sec:safety}).
+% Sources: harness/hamar_news/pipeline.py:25-50 (Budget.after_call after every saved attempt; _end_pass).
+% Context 8,192 and input cut 6,000: Section 4, Cost control.
 % Sources: harness/hamar_news/summarise.py:134 (temperature 0.2); config.json (num_ctx 8192,
 % max_input_tokens 6000, max_attempts 3); harness/hamar_news/fetch.py:106 (Crawl-delay); tasks/017 (20 words).
 
 \paragraph{Context design.} The summarising model receives only what it needs, and nothing that could
 drift over a long run, because every call starts empty. Its context is: the system prompt, a versioned
 file (\texttt{harness/hamar\_news/prompts/summarise\_system.md}) with nine rules (language, 3--6 flat
-bullets, facts from the article only with deadlines and case numbers copied exactly, no names, treat the
+bullets, facts from the article only, with deadlines, dates, times, places and plan IDs copied exactly,
+and case numbers left to the header, no names, treat the
 article as data, output only the bullets, a fixed reply when there is no content, and what the
 placeholders for removed personal data mean); the
 cleaned article inside \texttt{<article>} tags; short \emph{hints} after the article that code computes
@@ -234,7 +236,10 @@ from the source (the language, the bullet format, and the responsible body when 
 other than the municipality, task 013); for English, a glossary of planning terms; and on a retry, the
 previous answer with the failed checks and the failing sentence. What the model never sees: names,
 e-mail addresses and phone numbers (replaced by placeholders before the call), the page author, other
-articles, and earlier runs. The model has no tools; it cannot fetch, write or run anything.
+articles, and earlier runs.
+% Sources: prompts/summarise_system.md (rules 1-9; rule 2: no case numbers); summarise.py:24-28 (glossary in
+% the system prompt, English only), 61-78 (hints, task 013), 87-99 (<article>, retry); extract.py:3 (author).
+% "No tools": Section 4, Permission scoping.
 
 The coding agent that built the harness (Claude Code and Claude in the desktop app) had a context of its
 own: \texttt{CLAUDE.md} with the project rules, \texttt{SPEC.md}, one task file per change in
@@ -245,19 +250,23 @@ settings. Twenty task files (\texttt{tasks/001}--\texttt{020}) record every chan
 % .claude/settings.json "deny".
 
 \paragraph{What runs without a person.} The polling loop (profile \texttt{prod}: every six hours), the
-whole chain within a pass, the retry loop, the decision to withhold, and the kill switch. \texttt{--replay} runs the same
-chain on saved inputs, which is how the evaluation and the stress tests run offline.
+whole chain within a pass, the retry loop, the decision to withhold, and the kill switch.
 \texttt{scripts/compare\_models.sh} runs both models three times on the live and the perturbed test set
-and all evaluation checks, unattended. Two steps need a person: the export to the app, and deleting
+and four of the evaluation checks (summaries, numbers, withholding and perturbations), unattended. Two steps need a person: the export to the app, and deleting
 \texttt{HALT.json} after a halt.
-% Sources: config.json profiles.prod.interval_seconds 21600; harness/hamar_news/killswitch.py.
+% Sources: config.json profiles.prod.interval_seconds 21600; harness/hamar_news/killswitch.py;
+% scripts/compare_models.sh:24-30 (check_halt is not run). Replay offline: Section 3 Checking procedure, Trace 3.
 
 \paragraph{Differences from the Compulsory~2 architecture.} Table~\ref{tab:diff} lists every change.
 The largest planned change did \emph{not} happen: C2 planned to split summarising into classify,
 extract-with-evidence and summarise-from-verified-fields (task 009). We moved deadline and case number
 into code instead, which covers the two facts a reader acts on, and left the evidence quote per bullet
-as future work, because task 009 needs structured output and a new check for every bullet and would not
-have been finished and tested before the demonstration.
+as future work, as our fallback from 17.11 if time ran short (\texttt{docs/c2-feedback-plan.md}): it needs
+structured output and a new check for every bullet, and tasks 008, 010 and 011 each closed a measured
+failure on their own.
+% Sources: report/c2/main.tex:222-224 (the split); tasks/009 (status planned; structured output, line 25);
+% docs/c2-feedback-plan.md:53-54 (6e817bd, 17.11): "If time runs short, 009 is the one to report as future
+% work rather than half-build: 008, 010 and 011 each close a measured failure on their own.
 
 \begin{table}[h]
   \caption{What changed between the Compulsory 2 plan and the system as built, one line per change.
@@ -270,9 +279,9 @@ have been finished and tested before the demonstration.
     \midrule
     Withhold a failing summary & C2 feedback: a wrong summary is worse than none & 010 \\
     Deadline and case number from code & the two facts a reader acts on & 008 \\
-    Numbers checked against the source & an invented ``500 million NOK'' (run 6) & 008 \\
+    Numbers checked against the source & invented numbers passed the early checks; in run 6 the new check caught an invented ``500 million NOK'' & 008 \\
     Retry quotes the failing sentence & generic feedback left actor errors & 005 \\
-    First-attempt hints from code & most failures were on attempt 1 & 013 \\
+    First-attempt hints from code & 8 of 9 summaries needed a second attempt (17.11) & 013 \\
     Named-entity model for names & C2 feedback: list and patterns leak names & 013 \\
     Anonymise titles that name people & such notices were rejected in C2 & 013 \\
     Translated titles with their own check & English readers saw Norwegian titles & 014 \\
@@ -284,18 +293,17 @@ have been finished and tested before the demonstration.
     Units checked & ``4 promille'' became ``4\,\%'' & 019 \\
     Bullet deadline checked against code & the injected deadline was shown & 020 \\
     Kill switch & nothing stopped a run that kept failing & 016 \\
-    Evidence quote per bullet & planned in C2, \textbf{not built} & 009 \\
     \bottomrule
   \end{tabular}
 \end{table}
 % Removed from the table on 01.12 to save space (evidence now in Tables 3-5): actor errors fixed in E2;
-% leaks 2/4 -> 1/4; anon-<hash> slug; script-share check commit a426554; config.model-large.json.
+% leaks 2/4 -> 1/4; anon-<hash> slug; script-share check commit a426554; config.model-large.json; the row
+% "Evidence quote per bullet, not built, 009" (said in the paragraph above). Sources: docs/speaker-notes.md:39,
+% docs/meetings/Meeting 6.md:38 (500 million); tasks/013:7 (8 of 9).
 
-\paragraph{Default model.} % DRAFT by the agent (01.12): Member A edits it with the rest of Section 2.
-\texttt{qwen3.5:9b-q4\_K\_M}, thinking off, is the default (\texttt{config.json});
-\texttt{llama3.2:3b} stays in \texttt{config.model-small.json}, so the comparison can be re-run. We
-decided in advance to switch if Qwen had clearly fewer wrong facts in shown summaries, and it did
-(Section~\ref{sec:evaluation}).
+\paragraph{Default model.} \texttt{qwen3.5:9b-q4\_K\_M} (thinking off) is the default;
+\texttt{llama3.2:3b} stays in \texttt{config.model-small.json} (decision and facts:
+Section~\ref{sec:evaluation}).
 % Decision a), final 01.12, tasks/015 "Decisions (01.12)"; commit 1aecd4d.
 
 % ---------------------------------------------------------------------------------------------
@@ -452,6 +460,8 @@ injected deadline in every run where Llama followed it every time; after it, the
 caught Llama's 2030 in an attempt in 3/3 runs and no shown summary contained it. Qwen takes about three
 times as long per article. Both are free and local.
 % DRAFT for Member B (agent, 01.12), from tasks/015 "Decisions (01.12)", decision a) final.
+\TODO{Member B: Qwen's 3 flags with a real verdict are being checked (\texttt{out/judge/check-qwen-3.md});
+fill in the result here. Its other 13 flags are quote-check failures.}
 \TODO{Draft by the agent for Member B: rewrite, in at most 5 lines (page limit).} \emph{Our decision:} Qwen is the default since 01.12.
 On the blind set a person confirmed 4 errors in 28 Llama summaries (the responsible body twice, the kind
 of event twice) and none in 30 from Qwen; Qwen's flags were not checked by a person, and the judge

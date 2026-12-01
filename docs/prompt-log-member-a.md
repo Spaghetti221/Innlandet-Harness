@@ -1332,3 +1332,24 @@ marked as a draft for Member B in Section 3.
 - Not changed: harness/hamar_news/config.py DEFAULTS still say llama3.2:3b (used only when config.json
   has no "model"); README says so. scripts/stress.sh (Member B) copies config.json, so stress runs now
   use Qwen. Appendix B still shows a Llama run.
+
+## 2026-12-01 — Member A edits Section 2; size of the big cuts measured
+
+### What the agent did
+
+1. Section 2 edited paragraph by paragraph and checked; red marker removed. Four cuts accepted
+   (context/input numbers, "no tools", the --replay sentence, the last Table 2 row; Default model to
+   one sentence). The four line-level cuts did not move "Use of AI tools" (floats set the breaks).
+2. TODO in Section 3 for Member B: Qwen's 3 real-verdict flags (out/judge/check-qwen-3.md).
+3. Measured the big cuts by compiling copies: base page 10 + 6 lines (~60 lines over 8 pages); Table 2
+   to an appendix ~26 lines; Table 1 to an appendix ~20; both ~43; all five traces removed ~58 (upper
+   bound for condensing them).
+
+### Corrected or rejected
+
+- Paragraph 1: "after every model call and every pass" was only half right (withheld limit after a
+  pass). Paragraph 2: case numbers are not copied into bullets (rule 2). Paragraph 3: compare_models.sh
+  runs four checks, not check_halt. Paragraph 4: "500 million (run 6)" was where the check worked, not
+  why it was built; "most failures on attempt 1" was "8 of 9 needed a second attempt"; the 009 reason
+  was found in docs/c2-feedback-plan.md:53-54 (a fallback, said of 008, 010 and 011 only).
+
