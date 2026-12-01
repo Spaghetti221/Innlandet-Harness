@@ -257,7 +257,8 @@ and four of the evaluation checks (summaries, numbers, withholding and perturbat
 % Sources: config.json profiles.prod.interval_seconds 21600; harness/hamar_news/killswitch.py;
 % scripts/compare_models.sh:24-30 (check_halt is not run). Replay offline: Section 3 Checking procedure, Trace 3.
 
-\paragraph{Differences from the Compulsory~2 architecture.} Table~\ref{tab:diff} lists every change.
+\paragraph{Differences from the Compulsory~2 architecture.} Table~\ref{tab:diff} in
+Appendix~\ref{app:diff} lists every change.
 The largest planned change did \emph{not} happen: C2 planned to split summarising into classify,
 extract-with-evidence and summarise-from-verified-fields (task 009). We moved deadline and case number
 into code instead, which covers the two facts a reader acts on, and left the evidence quote per bullet
@@ -268,38 +269,6 @@ failure on their own.
 % docs/c2-feedback-plan.md:53-54 (6e817bd, 17.11): "If time runs short, 009 is the one to report as future
 % work rather than half-build: 008, 010 and 011 each close a measured failure on their own.
 
-\begin{table}[h]
-  \caption{What changed between the Compulsory 2 plan and the system as built, one line per change.
-  Evidence: Tables~\ref{tab:history}, \ref{tab:compare} and~\ref{tab:stress}.}
-  \label{tab:diff}
-  \centering\footnotesize
-  \begin{tabular}{@{}L{4.6cm}L{6.6cm}l@{}}
-    \toprule
-    Change & Why & Task \\
-    \midrule
-    Withhold a failing summary & C2 feedback: a wrong summary is worse than none & 010 \\
-    Deadline and case number from code & the two facts a reader acts on & 008 \\
-    Numbers checked against the source & invented numbers passed the early checks; in run 6 the new check caught an invented ``500 million NOK'' & 008 \\
-    Retry quotes the failing sentence & generic feedback left actor errors & 005 \\
-    First-attempt hints from code & 8 of 9 summaries needed a second attempt (17.11) & 013 \\
-    Named-entity model for names & C2 feedback: list and patterns leak names & 013 \\
-    Anonymise titles that name people & such notices were rejected in C2 & 013 \\
-    Translated titles with their own check & English readers saw Norwegian titles & 014 \\
-    Script-share language check & Norwegian passed as Ukrainian (27.11) & -- \\
-    Model selectable from the CLI & to compare a larger model & 015 \\
-    Replay cleans names again & planted names reached the prompt in replay & 011 \\
-    One rejection rule, live and replay & empty and off-section inputs were summarised & 017 \\
-    Term check skips quotes and links & correct summaries were withheld & 018 \\
-    Units checked & ``4 promille'' became ``4\,\%'' & 019 \\
-    Bullet deadline checked against code & the injected deadline was shown & 020 \\
-    Kill switch & nothing stopped a run that kept failing & 016 \\
-    \bottomrule
-  \end{tabular}
-\end{table}
-% Removed from the table on 01.12 to save space (evidence now in Tables 3-5): actor errors fixed in E2;
-% leaks 2/4 -> 1/4; anon-<hash> slug; script-share check commit a426554; config.model-large.json; the row
-% "Evidence quote per bullet, not built, 009" (said in the paragraph above). Sources: docs/speaker-notes.md:39,
-% docs/meetings/Meeting 6.md:38 (500 million); tasks/013:7 (8 of 9).
 
 \paragraph{Default model.} \texttt{qwen3.5:9b-q4\_K\_M} (thinking off) is the default;
 \texttt{llama3.2:3b} stays in \texttt{config.model-small.json} (decision and facts:
@@ -309,6 +278,7 @@ Section~\ref{sec:evaluation}).
 % ---------------------------------------------------------------------------------------------
 \section{Evaluation results}
 \label{sec:evaluation}
+\TODO{Member B: save about 10 lines in this section (page limit).}
 
 \paragraph{Test set.} \emph{Typical cases:} the ten notices live on 05.11.2026, cleaned and saved
 (\texttt{fixtures/hamar\_news/live-2026-11-05/}): two hearings, three zoning plans, a grant call, a
@@ -669,6 +639,7 @@ with the name replaced by \texttt{[name]}, so the model knows where it is withou
 % ---------------------------------------------------------------------------------------------
 \section{Reflection}
 \label{sec:reflection}
+\TODO{Member B: Reflection at most half a page (page limit).}
 
 \paragraph{What we would specify differently.} \emph{Answer keys before the first run.} We wrote the keys
 in task 006, after six runs. Until then every Level~2 number was a one-off hand check, and a repair could
@@ -835,5 +806,42 @@ rewritten by us. Division of work until submission: Member A runs the final comp
 rows and rewrites Sections 1, 2 and 5; Member B reviews the merges, scores the even rows, confirms the run 7
 verdicts, tests the README on Windows and rewrites Sections 3, 4 and 6. Full report in
 \texttt{docs/meetings/Meeting 8.md}.
+
+
+\section{Changes since Compulsory 2}
+\label{app:diff}
+% Moved from Section 2 on 01.12 to keep the main text within 8 pages (Member A).
+\begin{table}[h]
+  \caption{What changed between the Compulsory 2 plan and the system as built, one line per change.
+  Evidence: Tables~\ref{tab:history}, \ref{tab:compare} and~\ref{tab:stress}.}
+  \label{tab:diff}
+  \centering\footnotesize
+  \begin{tabular}{@{}L{4.6cm}L{6.6cm}l@{}}
+    \toprule
+    Change & Why & Task \\
+    \midrule
+    Withhold a failing summary & C2 feedback: a wrong summary is worse than none & 010 \\
+    Deadline and case number from code & the two facts a reader acts on & 008 \\
+    Numbers checked against the source & invented numbers passed the early checks; in run 6 the new check caught an invented ``500 million NOK'' & 008 \\
+    Retry quotes the failing sentence & generic feedback left actor errors & 005 \\
+    First-attempt hints from code & 8 of 9 summaries needed a second attempt (17.11) & 013 \\
+    Named-entity model for names & C2 feedback: list and patterns leak names & 013 \\
+    Anonymise titles that name people & such notices were rejected in C2 & 013 \\
+    Translated titles with their own check & English readers saw Norwegian titles & 014 \\
+    Script-share language check & Norwegian passed as Ukrainian (27.11) & -- \\
+    Model selectable from the CLI & to compare a larger model & 015 \\
+    Replay cleans names again & planted names reached the prompt in replay & 011 \\
+    One rejection rule, live and replay & empty and off-section inputs were summarised & 017 \\
+    Term check skips quotes and links & correct summaries were withheld & 018 \\
+    Units checked & ``4 promille'' became ``4\,\%'' & 019 \\
+    Bullet deadline checked against code & the injected deadline was shown & 020 \\
+    Kill switch & nothing stopped a run that kept failing & 016 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+% Removed from the table on 01.12 to save space (evidence now in Tables 3-5): actor errors fixed in E2;
+% leaks 2/4 -> 1/4; anon-<hash> slug; script-share check commit a426554; config.model-large.json; the row
+% "Evidence quote per bullet, not built, 009" (said in the paragraph above). Sources: docs/speaker-notes.md:39,
+% docs/meetings/Meeting 6.md:38 (500 million); tasks/013:7 (8 of 9).
 
 \end{document}
