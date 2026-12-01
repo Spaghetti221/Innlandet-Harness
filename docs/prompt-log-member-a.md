@@ -1065,3 +1065,7 @@ the LLM judge (task 021) scores all 58 summaries, validated on 10 we score by ha
 - We replaced it with the judge-plus-validation plan and a per-bullet format with source sentences
   and translations, which is easier to answer honestly.
 
+6. Member A's 5 validation summaries scored in the per-bullet format: each row shown as it would be
+   written and saved only after Member A's "ok". Once, a bare "ok" was unclear and the agent asked
+   again instead of choosing. All 5 have every bullet ok (level2_pass 1, 0, 0). Copy:
+   `out/compare-after-018/blind-scores-member-a-validation.csv`. The key was not opened.
