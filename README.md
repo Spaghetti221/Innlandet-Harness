@@ -150,8 +150,8 @@ Scheduler or cron.
 |---|---|---|
 | `language` | `English` | Summary language. Set by `--language` / `--set-language` and used by all later runs |
 | `ollama_url` | `http://localhost:11434` | Ollama server (`OLLAMA_URL` overrides it) |
-| `model` | `qwen3.5:9b-q4_K_M` (`config.json`; `llama3.2:3b` if the file has no `model`) | Ollama model tag. Set by `--model` / `--set-model`; check the tag with `ollama list` |
-| `think` | `false` (`config.json`; not sent if the file has no `think`) | Thinking mode sent to Ollama: `true`/`false`, or left out. Set by `--think on/off/unset`; `off` makes Qwen 3.x much faster |
+| `model` | `qwen3.5:9b-q4_K_M` | Ollama model tag. Set by `--model` / `--set-model`; check the tag with `ollama list` |
+| `think` | `false` | Thinking mode sent to Ollama: `true`/`false`, or left out. Set by `--think on/off/unset`; `off` makes Qwen 3.x much faster |
 | `num_ctx` | `8192` | Context window requested from Ollama (see below) |
 | `max_input_tokens` | `6000` | Article text is cut (at a paragraph if possible) above this estimate |
 | `max_listing_pages` | `3` | How many listing pages to scan per run |
