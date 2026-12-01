@@ -1,6 +1,10 @@
 # Task 013: First-attempt hints, anonymised articles, named-entity layer
 
-> Status: **implemented 17.11, real-model acceptance run pending** (Member B).
+> Status: **done** (Member B, 01.12; implemented 17.11). Evidence: 193 tests pass; final comparison at
+> `052724e` (30.11): Qwen 10/10 in 3/3 runs, Llama 10, 9, 9 (`check_summaries` passes in 1/3); Llama articles
+> with 2+ attempts: 3 of 10 (Appendix B log, run 1), 8 of 9 before. The article rejected on 17.11 was
+> summarised without names in live Llama runs on 27.11, 28.11 and 30.11 (the last on branch
+> `edvard/tasks-30-11`); no live run on `main` after that. `out/eval-008` is replaced by these runs.
 
 ## Goal
 

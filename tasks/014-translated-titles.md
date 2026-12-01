@@ -1,6 +1,9 @@
 # Task 014: Translated article titles
 
-> Status: **implemented 17.11, real-model acceptance run pending** (Member B).
+> Status: **done** (Member B, 01.12; implemented 17.11). Evidence: 193 tests pass; final comparison at
+> `052724e` (30.11): Qwen 10/10 in 3/3 runs, Llama 10, 9, 9 (`check_summaries` passes in 1/3), in place of
+> `out/eval-009`. Titles that fail the title check fall back to the Norwegian title. English titles in the
+> app: accepted by Member B; no file records the check.
 
 ## Goal
 
