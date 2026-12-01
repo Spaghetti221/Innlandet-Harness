@@ -160,6 +160,8 @@ Summaries: `har-du-en-bolig-a-leie-ut`, `tilskudd-til-inkludering-av-barn-og-ung
   edited while it runs. `out/judge/manifest.json` has the command, model and the sha256 of every
   judge file and prompt. Results are not looked at until both members' validation scores
   (`validation-ids.txt`) are saved.
+- Finished 01.12 at 11:03, exit 0, no errors: 58 rows (all 10 validation ids present), 51 minutes of
+  model time (53 s per summary). Results not looked at.
 - The blind copies have no "Saved source" line, so `judge/inputs.py` takes the slug from the
   "Original article" URL (an anonymised article: by its original title); tested. Pre-flight
   (counts only): 58 of 58 sources found; the source of each article is identical in every run.
