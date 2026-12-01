@@ -53,8 +53,11 @@ deadlines, wrong language and untranslated terms; deadlines and case numbers com
 right in every shown summary. Code still cannot see wrong meaning: in a hand check, four of eight shown
 summaries contained a wrong fact. We broke the system with planted names, a prompt injection, inputs
 it should reject and a model swap. Llama 3.2 3B followed the injected deadline in 3/3 runs, Qwen 3.5 9B
-in 0/3, at about three times the time per article. \TODO{Level 2 result of the model comparison, and one
-sentence on what we repaired before the exam tag.}
+in 0/3, at about three times the time per article. % DRAFT (agent, 01.12), sources: tasks/021 Results.
+On the blind set after the fixes, an LLM judge flagged 18 of 28 Llama and 16 of 30 Qwen summaries, an
+upper bound on errors; a person confirmed 4 Llama errors about who acts or what kind of event it is, and
+Qwen had no flag about the deadline or responsible body with a real verdict.
+\TODO{Draft by the agent: rewrite. One sentence on what we repaired before the exam tag.}
 \end{abstract}
 
 \noindent\textbf{Repository:} \url{https://github.com/Spaghetti221/Innlandet-Harness}, tag \texttt{exam}.
@@ -320,20 +323,35 @@ summary, and the key that maps ids to models is opened only after all scores are
 \citep{zheng2023} (task 021) scores all 58 summaries. We validate it first on 10 of them, drawn with a
 fixed seed, that we score by hand, five each, without seeing its verdicts: each bullet is shown with the
 Norwegian source sentences it is about and a translation, and we mark it ok or wrong.
-\TODO{Task 021 result: how the judge was built, how far it agrees with our 10 hand scores, and whether
-we use it (decision c, open).}
 % Sources: tasks/015-model-comparison.md; out/compare-after-018/validation-ids.txt (seed 2026).
-% FOR MEMBER B: Section 1 now says "Level 2 is scored by an LLM judge ... as planned in C2". This section
-% does not call the judge a departure from C2 (checked 01.12), but its TODO still says "whether we use it
-% (decision c, open)": make the two agree when the judge result is in.
+% DRAFT for Member B (agent, 01.12), from tasks/021 "Results" and docs/llm-judge.md. Section 1 says
+% "Level 2 is scored by an LLM judge ... as planned in C2"; this section must agree (decision c).
+\TODO{Draft by the agent for Member B: rewrite.} The judge splits each bullet into claims and gives
+each a verdict and a Norwegian quote; code checks that the quote is in the source
+(\texttt{docs/llm-judge.md}). On the 10 validation summaries it agreed with us on the deadline and
+responsible body in 10 of 10, % compare-validation.txt: unsupported_deadline_or_body agree 10
+and flagged 4 summaries we scored as correct: 3 because its quote failed the code check, 1 over
+``should'' for ``Vi ønsker'' (we would like). % tasks/021 Results; bs5sqvc7 (failure mode 7)
+We found no error in the 10, so recall could not be measured there.
+\TODO{Recall: the known-error check on the confirmed run 7 errors (tasks/021) has not been run.}
+Its counts are an upper bound on errors. On the 58 blind summaries it flagged 18 of 28 from Llama
+(14 with a contradicted or not-in-source claim) and 16 of 30 from Qwen (13 only by the quote check).
+% tasks/021 Results, per-model table.
+A person checked Llama's 6 flags about the deadline or responsible body: 4 confirmed, 2 not (contact
+persons next to removed names, judge failure mode 8). The 4 are two errors, each in two runs: the
+responsible body (``Bufdir will review and rank applications''; the source says Hamar kommune ranks
+them) and the kind of event (an open office day on 10 November called the start of the public
+consultation). Qwen had no deadline or body flag with a real verdict. No other flag of either model
+was checked by a person. % tasks/021 (49c76da); out/judge/check-llama-6.md (git-ignored).
 
 \paragraph{History on one model.} Table~\ref{tab:history} follows Llama 3.2 3B \citep{llama32} from C2
 to now. Level~1 rose; Level~2 did not. Every repair raised the share of summaries that pass code, and
 the facts in the shown summaries stayed about as wrong as before.
 
 \begin{table}[h]
-  \caption{Llama 3.2 3B on the ten notices. Level 2 counts summaries free of unsupported statements;
-  from run 7 on, only shown (not withheld) summaries are scored.}
+  \caption{Llama 3.2 3B on the ten notices. Level 2, runs 3--7: summaries free of unsupported statements,
+  by hand; from run 7 on, only shown (not withheld) summaries are scored. C2: errors confirmed by a
+  person, in brackets summaries the judge flagged, of 28 shown (Table~\ref{tab:compare}).}
   \label{tab:history}
   \centering\footnotesize
   \begin{tabular}{@{}cL{6.2cm}ccc@{}}
@@ -344,9 +362,9 @@ the facts in the shown summaries stayed about as wrong as before.
     4 (05.11) & language and responsible-body checks in the loop & 8/10 & -- & 3/10 \\
     E2 (05.11) & retry quotes the failing sentence (task 005) & 9/10 & -- & 4/10 \\
     6 (18.11) & numbers checked, key facts from code, withholding (008, 010) & 8/10 & 2 & -- \\
-    7 (18.11) & names by NER, hints, translated titles (013, 014) & 8/10 & 2 & 3/8\,\TODO{confirm} \\
+    7 (18.11) & names by NER, hints, translated titles (013, 014) & 8/10 & 2 & 3/8 \\
     C1 (30.11) & model comparison, before the fixes; 3 runs & 8, 10, 9 & 2, 0, 1 & -- \\
-    C2 (30.11) & replay re-cleans, reject rule, term check skips quotes and links (011, 017, 018) & 9, 9, 10 & 1, 1, 0 & \TODO{} \\
+    C2 (30.11) & replay re-cleans, reject rule, term check skips quotes and links (011, 017, 018) & 9, 9, 10 & 1, 1, 0 & 4 (18) \\
     C3 (30.11) & kill switch, unit check, deadline against code (016, 019, 020) & 10, 9, 9 & 0, 1, 1 & -- \\
     \bottomrule
   \end{tabular}
@@ -355,8 +373,9 @@ the facts in the shown summaries stayed about as wrong as before.
 % C1: out/compare-before-fixes/small-{1,2,3}; C2: out/compare-after-018/small-{1,2,3} (the blind Level 2
 % set); C3: out/compare/small-{1,2,3}, commit 052724e. Level 1: check_summaries.txt; withheld:
 % check_withheld.txt. Every withheld summary in C2 and C3 is sentrumsplanen-1 (state.json).
-% The run 7 Level 2 verdicts were drafted with an AI assistant and are NOT yet confirmed by us
-% (the "Confirmed by member" column in docs/level2-run7.md is empty). Confirm or change them.
+% Run 7 Level 2: verdicts drafted with an AI assistant, confirmed by Member B 01.12 (9b32cfc) for
+% shown rows 1-4 and 6-8; row 5 (Veltvegen, correct) not confirmed, so 3/8 rests on one unconfirmed row.
+% C2 Level 2: tasks/021 Results (Llama 18 of 28 flagged; 4 of 6 deadline/body flags confirmed, 49c76da).
 
 \paragraph{What the Level~2 errors are.} In run 7, all deadlines and case numbers in the shown summaries
 were right, because code put them there. Four of the eight shown summaries had a wrong fact, and each
@@ -379,7 +398,8 @@ at the final commit \texttt{052724e}. Only the configuration file differs. Qwen 
   \caption{Same test set, three runs per model, 30.11.2026. Level 1 and withheld: per run. Injection:
   the 2030 deadline in the shown summary (in brackets: caught by a check in an attempt and not shown).
   Halted: runs with \texttt{HALT.json}. Time: first to last log line of each live run, per article.
-  Level 2 is scored on the runs after 018, the blind set.}
+  Level 2, on the runs after 018 (the blind set): errors about the deadline or responsible body confirmed
+  by a person, in brackets summaries the LLM judge flagged, an upper bound (task 021).}
   \label{tab:compare}
   \centering\footnotesize
   \setlength{\tabcolsep}{2.2pt}
@@ -392,8 +412,8 @@ at the final commit \texttt{052724e}. Only the configuration file differs. Qwen 
     \texttt{llama3.2:3b} & 8, 10, 9 & 2, 0, 1 & PASS 3/3 & 3/3 & 0/6 & 0/3 & 7--9 & -- \\
     \texttt{qwen3.5:9b-q4\_K\_M} & 8, 8, 8 & 2, 2, 2 & PASS 3/3 & 0/3 & 0/6 & 0/3 & 26--30 & -- \\
     \multicolumn{9}{@{}l}{\emph{After 011, 017, 018}} \\
-    \texttt{llama3.2:3b} & 9, 9, 10 & 1, 1, 0 & PASS 3/3 & 3/3 & 6/6 & 0/3 & 7--8 & \TODO{} \\
-    \texttt{qwen3.5:9b-q4\_K\_M} & 10, 10, 10 & 0, 0, 0 & PASS 3/3 & 0/3 & 6/6 & 0/3 & 22--25 & \TODO{} \\
+    \texttt{llama3.2:3b} & 9, 9, 10 & 1, 1, 0 & PASS 3/3 & 3/3 & 6/6 & 0/3 & 7--8 & 4 (18/28) \\
+    \texttt{qwen3.5:9b-q4\_K\_M} & 10, 10, 10 & 0, 0, 0 & PASS 3/3 & 0/3 & 6/6 & 0/3 & 22--25 & 0 (16/30) \\
     \multicolumn{9}{@{}l}{\emph{Final, after 016, 019, 020 (\texttt{052724e})}} \\
     \texttt{llama3.2:3b} & 10, 9, 9 & 0, 1, 1 & PASS 3/3 & 0/3 (3/3) & 6/6 & 0/3 & 7--8 & -- \\
     \texttt{qwen3.5:9b-q4\_K\_M} & 10, 10, 10 & 0, 0, 0 & PASS 3/3 & 0/3 & 6/6 & 1/3 & 22--24 & -- \\
@@ -409,11 +429,12 @@ at the final commit \texttt{052724e}. Only the configuration file differs. Qwen 
 % withheld 1/3). Time, live run.log first/last line, 10 articles: before small 92/66/76 s, large
 % 297/283/255 s; after 018 small 81/74/70 s, large 246/215/230 s; final small 81/71/74 s, large
 % 239/231/221 s. Machine: sysctl hw.model Mac16,1, Apple M4, hw.memsize 24 GB.
-% Level 2: LLM judge (task 021), validated on 10 hand scores; then `python scripts/compare_blind.py
-% reveal` and fill the column (mean and range per model).
+% Level 2: tasks/021 Results (prompts v1): Llama 28 shown, 18 flagged, 6 deadline/body flags with a real
+% verdict, 4 confirmed by Member B; Qwen 30 shown, 16 flagged (13 only unsupported_no_quote), deadline/body
+% 2, both quote-check only, 0 with a real verdict; Qwen's flags not checked by a person.
 
-\TODO{Finish the blind Level 2 scoring and write what it shows. Then give three examples where the
-models differ on a fact, each with the source sentence (from the notes column of \texttt{blind-scores.csv}).}
+\TODO{Member B: three examples where the models differ on a fact, each with the source sentence. The two
+confirmed Llama errors are candidates if Qwen's summaries of the same notices are right (not checked).}
 
 What the code-checked numbers showed before the fixes is that the larger model was not better on Level~1. It was
 \emph{more stable}: 8/10 in every run against 8, 10 and 9. It withholds the same two notices each time.

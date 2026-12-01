@@ -1278,3 +1278,28 @@ the judge never changes a hand score.
 - We changed our own rule and let the judge run on the blind set before the validation scores were
   saved, on condition that no result is shown until both members' scores are saved.
 - Pending: the two quote fixes (prompt v2) are not approved; the blind run uses v1.
+
+## 2026-12-01 — Merge 49c76da; Level 2 results into the white paper (draft for Member B)
+
+### Prompt (condensed)
+
+Merge task/021-llm-judge again (49c76da) with --no-ff, pytest, push. Update Table 3 (run 7 confirmed by
+Member B) and the Level 2 text: Llama 4 confirmed errors in 28 summaries (responsible body twice, kind
+of event twice), Qwen 0; and the known-error result from tasks/021. Then the 5-line facts for the
+default model decision.
+
+### What the agent did
+
+1. Merged 49c76da (no conflict), pytest 193 passed, pushed (8f1afaf).
+2. Filled the Level 2 cells of Tables 3 and 4 as "confirmed errors (judge flags)": Llama 4 (18/28),
+   Qwen 0 (16/30); run 7 TODO removed (3/8 rests on one row Member B did not confirm, Veltvegen).
+   Section 3 judge paragraph and the abstract sentence written as drafts marked for rewriting; the
+   "three examples" TODO kept for Member B.
+
+### Corrected or rejected
+
+- "Qwen 0" is written as "no deadline/body flag with a real verdict": none of Qwen's 16 flags, and
+  none of Llama's 12 other flags, was checked by a person.
+- The known-error recall check has no result in tasks/021 (its status line says it could not run
+  before the run 7 rows were ticked). Left as a TODO in Section 3, not run by the agent.
+- Main text grew: "Use of AI tools" now starts at the top of page 10.
