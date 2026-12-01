@@ -927,6 +927,8 @@ Step 5 (audit), as reported:
 | e-mails, phone numbers | OK |
 | member names | OPEN → FIXED 01.12 for committed files; git metadata and the `Spaghetti221` handle kept (our decision) |
 | secrets, `.gitignore` | OK |
+| `.claude/settings.json` deny `Edit(/eval/**)` (added 01.12) | OK: in project settings `/path` anchors at the primary working directory, so it protects `./eval/` (Member A checked the Claude Code docs); no change |
+| "eval checks import nothing from `harness/`" (added 01.12) | FIXED in docs: `eval/check_summaries.py` imports `harness.hamar_news.check.main` (since 05.11); the other four whole-run checks are independent. README and white paper corrected; `eval/` unchanged |
 
 Step 6 (the final comparison) moved to the next prompt (step 3 there); its table is in that entry.
 
@@ -1154,3 +1156,32 @@ from. After two paragraphs: "write the paragraphs and I will rewrite them later"
 ### Corrected or rejected
 
 - Member A chose to have the agent draft Sections 1 and 2 now and rewrite them later.
+
+---
+
+## 2026-12-01 — Step 8, Section 5 (agent draft) and cuts toward 8 pages
+
+### Prompt (condensed)
+
+Note the settings.json answer in the audit. Draft Section 5 for Member A to rewrite; cut the main text
+to 8 pages by shortening Table 2 (one line per change, evidence in Table 5) and the kill-switch
+paragraph (condition, mechanism, test, known limit). Do not cut stress-test evidence. Compile with
+`-halt-on-error`; report where "Use of AI tools" starts.
+
+### What the agent did
+
+1. Audit: settings.json item added as OK (Member A's check of the docs).
+2. Found, while checking the protocol sentence: `eval/check_summaries.py` imports the harness's
+   check rules (by design since 05.11), so "eval checks import nothing from harness/" was wrong in the
+   Figure 1 caption, the Section 5 protocol and `README.md:72`. Corrected all three; the protocol now
+   says which four checks are independent. `eval/` unchanged.
+3. Resolved the Trace 2 TODO by running `source_deadlines()` on the injected text: it returns nothing,
+   because the cue matches only stand-alone "frist/innen/senest" and the notice says "Uttalefrist".
+   The draft's guess (the header deadline) was wrong. Recorded as OPEN in tasks/020.
+4. Section 5 drafted: Traces 2-4 updated with the 011/017/018/020 results; Trace 3 and 2 TODOs
+   resolved; the Table 5 language row now cites the pytest tests and says no real-model re-run.
+   Table 2 cut to one line per change; kill switch cut to four parts; Table 1 rows and the drafts
+   tightened.
+5. Result: "Use of AI tools" and References start on page 9, after 27 lines of main text. Still over
+   8 pages; further cuts proposed to Member A, not made.
+

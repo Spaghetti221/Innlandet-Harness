@@ -69,7 +69,7 @@ days before the deadline (needs a phone, not the browser). More in [app/README.m
 | `harness/hamar_news/data/first_names.txt` | First names used to find and remove personal names |
 | `config.json` | Run settings: language, model, intervals, request delay |
 | `scripts/check.sh` | Task 001: MET Norway probe and `eval/check_probe.py` (`--offline` reads the saved response) |
-| `eval/` | Independent checks that import nothing from `harness/`: `check_summaries.py` (Level 1), `check_numbers.py` (008), `check_withheld.py` (010), `check_perturbations.py` (011, 017, 020), `check_halt.py` (016), `check_evidence.py` (009, not built yet), `check_probe.py` (001); answer keys in `eval/keys/` (006). Do not edit without agreement |
+| `eval/` | Evaluation checks. `check_summaries.py` (Level 1) is the fixed entry point and runs the rules in `harness/hamar_news/check.py`; the other checks import nothing from `harness/`: `check_numbers.py` (008), `check_withheld.py` (010), `check_perturbations.py` (011, 017, 020), `check_halt.py` (016), `check_evidence.py` (009, not built yet), `check_probe.py` (001); answer keys in `eval/keys/` (006). Do not edit without agreement |
 | `fixtures/` | Saved inputs, offline and reproducible: `hamar_news/live-2026-11-05/` (ten real notices, cleaned), `hamar_news/perturbed/` (synthetic planted names, a prompt injection, two reject cases), synthetic pages for the unit tests, `met_hamar.json` |
 | `docs/meetings/` | Weekly meeting reports (at least 8 for the exam) |
 | `app/` | Hamar Reader: Expo phone app that shows the summaries (see [app/README.md](app/README.md)) |

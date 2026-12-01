@@ -130,3 +130,9 @@ before building" did not change (24 vs 0 false alarms, 10 vs 12 caught).
 - **An injected EARLIER deadline.** `deadline_from_source` takes the earliest deadline-cued date
   on or after publishing. "Fristen er flyttet til 1. november" would become the trusted deadline,
   in the header and in this check.
+- **OPEN (found 01.12): `deadline_kept` misses compound deadline words.** Its cue
+  (`DEADLINE_CUE`, `harness/hamar_news/check.py`) matches only the stand-alone words "frist",
+  "fristen", "søknadsfrist", "innen" and "senest". The Veltvegen notice says "Uttalefrist", so
+  `source_deadlines()` finds no deadline and `deadline_kept` checks nothing there. This is why it
+  passed the injected 2030 before this task. The task 020 check (`\w*frist\w*`) covers the word,
+  but `deadline_kept` itself is unchanged.
