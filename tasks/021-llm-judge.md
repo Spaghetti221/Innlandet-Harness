@@ -176,6 +176,7 @@ After the validation comparison, and only when Member B has confirmed the run 7 
 run) on the shown run 7 summaries whose **confirmed** verdict is "wrong fact", and report how many of
 those known errors it finds, with the bullet and the judge's quote.
 
+- **Replaces** the step 3 comparison of all of run 7 with the two confirmed rows (Member A, 01.12).
 - Status 01.12: no row in `docs/level2-run7.md` is ticked yet, so the check cannot run.
 - Rows in the draft with "wrong fact(s)": #1 HØP, #4 Tjuvholmen, #6 Ringgata, #7 Tilskudd. #2 (rental
   notice) is "small error", not "wrong fact", so it is left out unless the confirmed verdict says so.
