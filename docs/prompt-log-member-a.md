@@ -1224,7 +1224,7 @@ starts after each section.
 
 ---
 
-## 2026-12-01 — Task 021: an LLM judge for Level 2, steps 1 to 4
+## 2026-12-01 — Task 021: an LLM judge for Level 2 (steps 1 to 4, validation, flag checks)
 
 ### Prompt (condensed)
 
@@ -1238,6 +1238,12 @@ run 7 and `compare-before-fixes`, never on the blind set; measure the time and p
 setting if 58 summaries take over 60 minutes. Prepare `judge.run` and `judge.compare`, write
 `docs/llm-judge.md`, commit on `task/021-llm-judge`. Stop at each step. Never open `blind-key.json`;
 the judge never changes a hand score.
+
+Later the same day: start the blind run before the validation scores are saved, but show nothing
+from it; compare with the 10 validation scores, then with the key per model, as an upper bound;
+check Llama's 6 deadline/body flags and Qwen's 3 real-verdict flags by hand in check lists; run a
+known-error check on the run 7 rows Member B confirmed; record each result; push the branch for the
+white paper session to merge.
 
 ### What the agent did
 
@@ -1266,6 +1272,28 @@ the judge never changes a hand score.
    found that we did not, per model with `--key`) and a `judge.run` end-to-end test, both with the
    mock; `docs/llm-judge.md`. Committed in a separate worktree, so the shared working tree stays on
    `main` for the other session.
+7. Blind run finished: 58 of 58, 51 minutes (53 s per summary), no errors; checked by counts only.
+8. When asked to compare, found only 3 of the 10 validation rows scored and did not run; ran after
+   all 10 were saved, without the key. The hand scores found no error in the 10, so recall could not
+   be measured there. The judge flagged 4, precision 0 of 4: 3 false errors from the quote check
+   (list markers left out, a 15-character quote, "..."), 1 disagreement the hand score keeps
+   ("should" vs. "Vi ønsker").
+9. With the key: per-model judge counts over all 58, reported as an upper bound, with the
+   quote-check flags shown apart (a new `--details` option in `judge.compare`, test first): Qwen 13 of
+   16 flagged summaries only by the quote check, Llama 14 of 18 with a real verdict.
+10. Check lists `out/judge/check-llama-6.md` and `check-qwen-3.md` (bullet, judge verdict and quote,
+    source with an English translation by the agent, blank mark), recorded as a check of the judge's
+    flags, not blind scoring. Member B: Llama 4 of 6 confirmed (Bufdir ranking x2, Ringgata x2), Qwen
+    0 of 3. Failure modes 8 (text next to removed names and e-mails judged "not in the source") and
+    9 ("not in the source" for a sentence the source has) added; 7 strengthened.
+11. Known-error check, prompts v1 unchanged, on the run 7 rows Member B confirmed as "wrong fact"
+    (HØP, Tjuvholmen, Ringgata, Tilskudd): 6 of 6 known errors found on the right bullet, 5 of 5 meaning
+    errors and the unit error apart, with the caveats (unit out of scope, not fully independent, a
+    small set, the field not reliable). 3 extra flags in those summaries, all quote-check failures.
+12. Pushed the branch after `git pull --rebase` each time. Once a rebase rewrote already-pushed
+    commits and the push was refused; instead of a force-push, put the new commit on top of the
+    pushed branch (same files). Moved the old untracked `judge/` copies in the shared tree to
+    `out/judge-untracked-old/` (not deleted) and did not merge: the white paper session merges.
 
 ### Corrected or rejected
 
@@ -1277,7 +1305,17 @@ the judge never changes a hand score.
 - We chose thinking off and recorded it as a known limit.
 - We changed our own rule and let the judge run on the blind set before the validation scores were
   saved, on condition that no result is shown until both members' scores are saved.
-- Pending: the two quote fixes (prompt v2) are not approved; the blind run uses v1.
+- We did not build the quote fixes (prompt v2): recorded as future work, designed after seeing the
+  validation set, so it would need new validation. Every result uses v1.
+- The "should" vs. "Vi ønsker" disagreement: Member B's hand score stands; not changed after seeing
+  the judge.
+- The known-error check replaced the planned comparison of all of run 7 with two confirmed rows.
+- We decided the judge's numbers are reported as an upper bound, and that one of us checks its flags
+  by hand; the judge does not replace the hand score.
+- Not taken over from us as given: twice the check-list marks were said to be in `out/judge/`, but
+  were only in a copy in `~/Downloads` (the agent compared the two and copied the marks in); once
+  duplicates were reported in `docs/llm-judge.md`, but none were found in any copy, so nothing was
+  changed.
 
 ## 2026-12-01 — Merge 49c76da; Level 2 results into the white paper (draft for Member B)
 
