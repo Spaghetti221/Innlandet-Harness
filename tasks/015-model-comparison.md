@@ -60,3 +60,18 @@ Each run is checked with `eval/check_summaries.py`, `check_numbers.py`, `check_w
 ## Out of scope
 
 Fine-tuning, and changing the default model in `config.json` (a separate decision after this task).
+
+## Level 2 plan (decided 01.12)
+
+The group decided not to hand-score all 58 blind summaries. Instead:
+
+- The LLM judge (task 021) scores all 58 summaries in `out/compare-after-018/blind/`.
+- We validate it first on 10 summaries we score by hand, without seeing the judge's verdicts.
+  The 10 blind ids were drawn with `random.seed(2026)`, `random.sample(ids, 10)` over the ids in
+  `blind-scores.csv` (no use of `blind-key.json`) and written to
+  `out/compare-after-018/validation-ids.txt`: the first 5 are Member A's, the last 5 Member B's.
+- Hand-scoring format: each bullet is shown with the Norwegian source sentence(s) it is about and an
+  English translation; the scorer answers per bullet ("ok" or "wrong: why"). `level2_pass` = 1 only
+  if every bullet is ok; `unsupported_deadline_or_body` = 1 if a "wrong" is about the deadline or who
+  is responsible; `unsupported_other` = 1 for any other "wrong"; `notes` = the scorer's words.
+- The key is opened only after the 10 hand scores and the judge's 58 scores are complete.

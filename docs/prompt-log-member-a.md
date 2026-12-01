@@ -1032,3 +1032,36 @@ the final comparison on `main` with the per-run table for three comparisons, and
 5. **Say what not to do.** The better prompts above add "do not change code", "do not loosen
    checks", "verify against the full file" and "show me before implementing". Those limits would
    have prevented most of the corrections in this log.
+
+---
+
+## 2026-12-01 — Push of 9610ed8; step 4 started and replaced by a new Level 2 plan
+
+### Prompt (condensed)
+
+Push the commit made outside the session (9610ed8). Then step 4, Member A's blind scoring of the 29
+odd rows, one row at a time. Later the same morning: clear every answer so far and change the plan:
+the LLM judge (task 021) scores all 58 summaries, validated on 10 we score by hand first.
+
+### What the agent did
+
+1. pytest 184 (the untracked task 021 files were present), pushed `main` (9d61558..9610ed8),
+   `origin/main` = `main`.
+2. Showed rows 1, 3, 5 and 7 with summary, answer key and source, and translated two sources on
+   request. Answers were held in a scratch file, never written to `blind-scores.csv`.
+3. Twice the answers contradicted each other ("every statement supported: yes" with "unsupported
+   deadline: yes"); the agent did not choose, and reworded the questions so "yes" always means a
+   problem. When asked to "figure it out", it refused to score, because the rule forbids it.
+4. On request, deleted the scratch file: nothing answered so far was kept. A first check claimed
+   58/58 rows filled; that was the CRLF line ending read as a note. Parsed as CSV: 0/58.
+5. Drew the validation set (seed 2026, 10 ids, no key), wrote `validation-ids.txt`, made
+   `out/validation-member-b.zip` (his 5 summaries, the csv, the id list; no key). Wrote the plan into
+   tasks/015.
+
+### Corrected or rejected
+
+- We rejected the row-by-row scoring of all 29 rows: our first answers were not real assessments,
+  and one note was an example written by someone else. All were cleared.
+- We replaced it with the judge-plus-validation plan and a per-bullet format with source sentences
+  and translations, which is easier to answer honestly.
+
