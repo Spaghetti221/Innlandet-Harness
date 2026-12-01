@@ -268,7 +268,22 @@ error is the kind of event. No score was changed. Marked list: `out/judge/check-
 lists Qwen's 3 summaries with a real-verdict flag (`contradicted` or `not_in_source`, not
 `unsupported_no_quote`), one entry per flag, in the same format. Qwen had no such flag on the deadline
 or the responsible body, so the list takes flags in any field; the Llama list took only deadline/body
-flags. One of the 3 (`bs5sqvc7`) is a validation summary; its hand score stands. Result: _to fill in._
+flags. One of the 3 (`bs5sqvc7`) is a validation summary; its hand score stands.
+
+Result (Member B, 01.12): **0 of 3 Qwen judge flags confirmed.** `bs5sqvc7` and `yypci9nt` (rental
+notice): "the landlord should sign a lease directly with the refugee" marked contradicted against "Vi
+ønsker at du som utleier inngår leieavtale direkte med flyktningen"; not confirmed, "should" is an
+edge case, a strong encouragement rather than a requirement (failure mode 7). `s3hg6v54` (Science
+Park): "All comments received during the public consultation period were evaluated before …" marked
+`not_in_source` with no quote, although the source says "Saken har vært på høring, og alle innspill
+har blitt vurdert før sakene ble sluttbehandlet i kommunestyret 26. november 2025"; not confirmed
+(failure mode 9). Marked list: `out/judge/check-qwen-3.md`. No score was changed.
+
+Comparison: Llama 4 of 6 confirmed (deadline/body flags only), Qwen 0 of 3 (flags in any field; Qwen
+had no real-verdict deadline/body flag). The selections differ and Llama's real-verdict flags in other
+fields were not checked, so this is not a like-for-like precision figure. With the quote-check flags
+(13 of Qwen's 16 flagged summaries), it supports one reading: most of Qwen's judge flags are false,
+while Llama's deadline/body flags mostly hold up.
 
 ## Prompt changes (step 3)
 
@@ -305,12 +320,20 @@ None: v1 was used for every result. See *Future work* for the quote-check fix.
    landlord should sign a lease directly with the refugee" marked contradicted against "Vi ønsker at
    du som utleier inngår leieavtale direkte med flyktningen". Member B scored the summary as correct;
    that score stands and is not changed after seeing the judge. "Should" is weaker than "required"
-   (run 7), so this is a borderline case on strength, where the judge is stricter than we are.
+   (run 7), so this is a borderline case on strength, where the judge is stricter than we are. The same bullet was flagged again in `yypci9nt` and, with `bs5sqvc7`, not
+   confirmed in the check of Qwen's flags: the judge is consistently stricter than we are on how
+   strong a statement is.
 8. **Text next to removed names and e-mails is judged "not in the source".** Blind set, Llama,
    `6d2oszws` and `qttgpsyp`: "The plan's contact persons are available for inquiries …" marked
    `not_in_source` (field `responsible`), although the source says "Kontaktpersoner for planen er:
    [name removed], epost: [email removed]". The harness's placeholders seem to make the judge treat
    the passage as missing. Found in the check of Llama's 6 deadline/body flags; both not confirmed.
+9. **"Not in the source" for a statement the source makes almost word for word.** Blind set, Qwen,
+   `s3hg6v54`: "All comments received during the public consultation period were evaluated before the
+   case was finally handled by the municipal council" marked `not_in_source` with an empty quote; the
+   source has "Saken har vært på høring, og alle innspill har blitt vurdert før sakene ble
+   sluttbehandlet i kommunestyret 26. november 2025". No placeholder is involved (compare 8). Not
+   confirmed in the check of Qwen's flags.
 
 ## Future work (not built)
 

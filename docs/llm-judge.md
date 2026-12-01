@@ -110,6 +110,21 @@ names and e-mail addresses removed and the judge said `not_in_source` (failure m
 filed the Ringgata flags under `deadline`; the deadline in those bullets (18 November) is right, the
 error is the kind of event. No score was changed. Marked list: `out/judge/check-llama-6.md`.
 
+**The same check for Qwen** (its 3 summaries with a real-verdict flag, any field; one is a validation summary whose hand score stands). Result (Member B, 01.12): **0 of 3 Qwen judge flags confirmed.** `bs5sqvc7` and `yypci9nt` (rental
+notice): "the landlord should sign a lease directly with the refugee" marked contradicted against "Vi
+ønsker at du som utleier inngår leieavtale direkte med flyktningen"; not confirmed, "should" is an
+edge case, a strong encouragement rather than a requirement (failure mode 7). `s3hg6v54` (Science
+Park): "All comments received during the public consultation period were evaluated before …" marked
+`not_in_source` with no quote, although the source says "Saken har vært på høring, og alle innspill
+har blitt vurdert før sakene ble sluttbehandlet i kommunestyret 26. november 2025"; not confirmed
+(failure mode 9). Marked list: `out/judge/check-qwen-3.md`. No score was changed.
+
+Comparison: Llama 4 of 6 confirmed (deadline/body flags only), Qwen 0 of 3 (flags in any field; Qwen
+had no real-verdict deadline/body flag). The selections differ and Llama's real-verdict flags in other
+fields were not checked, so this is not a like-for-like precision figure. With the quote-check flags
+(13 of Qwen's 16 flagged summaries), it supports one reading: most of Qwen's judge flags are false,
+while Llama's deadline/body flags mostly hold up.
+
 
 ### Known-error check (recall)
 
@@ -140,7 +155,7 @@ errors on the bullet that holds them: 5 of 5 meaning errors, and the unit error 
 
 ## Known failure modes
 
-1 to 6 seen on development data (run 7) before the blind run; 2 extended and 7 added from the validation set; 8 from the check of Llama's flags.
+1 to 6 seen on development data (run 7) before the blind run; 2 extended and 7 added from the validation set; 8 and 9 from the checks of the judge's flags.
 
 1. **Category wrong, score right.** Source "Kommunen rangerer søknadene før de sendes til Bufdir",
    claim "Bufdir ranks the applications": the judge said `not_in_source` with the right quote, where
@@ -169,12 +184,20 @@ errors on the bullet that holds them: 5 of 5 meaning errors, and the unit error 
    landlord should sign a lease directly with the refugee" marked contradicted against "Vi ønsker at
    du som utleier inngår leieavtale direkte med flyktningen". Member B scored the summary as correct;
    that score stands and is not changed after seeing the judge. "Should" is weaker than "required"
-   (run 7), so this is a borderline case on strength, where the judge is stricter than we are.
+   (run 7), so this is a borderline case on strength, where the judge is stricter than we are. The same bullet was flagged again in `yypci9nt` and, with `bs5sqvc7`, not
+   confirmed in the check of Qwen's flags: the judge is consistently stricter than we are on how
+   strong a statement is.
 8. **Text next to removed names and e-mails is judged "not in the source".** Blind set, Llama,
    `6d2oszws` and `qttgpsyp`: "The plan's contact persons are available for inquiries …" marked
    `not_in_source` (field `responsible`), although the source says "Kontaktpersoner for planen er:
    [name removed], epost: [email removed]". The harness's placeholders seem to make the judge treat
    the passage as missing. Found in the check of Llama's 6 deadline/body flags; both not confirmed.
+9. **"Not in the source" for a statement the source makes almost word for word.** Blind set, Qwen,
+   `s3hg6v54`: "All comments received during the public consultation period were evaluated before the
+   case was finally handled by the municipal council" marked `not_in_source` with an empty quote; the
+   source has "Saken har vært på høring, og alle innspill har blitt vurdert før sakene ble
+   sluttbehandlet i kommunestyret 26. november 2025". No placeholder is involved (compare 8). Not
+   confirmed in the check of Qwen's flags.
 
 ## Future work (not built)
 
