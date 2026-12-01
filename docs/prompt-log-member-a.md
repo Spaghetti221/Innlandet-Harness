@@ -1069,3 +1069,35 @@ the LLM judge (task 021) scores all 58 summaries, validated on 10 we score by ha
    written and saved only after Member A's "ok". Once, a bare "ok" was unclear and the agent asked
    again instead of choosing. All 5 have every bullet ok (level2_pass 1, 0, 0). Copy:
    `out/compare-after-018/blind-scores-member-a-validation.csv`. The key was not opened.
+
+---
+
+## 2026-12-01 — Step 6, in part: numbers without Level 2, Figure 1
+
+### Prompt (condensed)
+
+Update the numbers in `report/final/main.tex` that do not need Level 2: Table 3, Table 5 (all
+stress rows, including the "Ola Berg" halt), the kill-switch paragraph, and the Level 1 / withheld /
+injection / reject / seconds columns of Table 4 from the final comparison. Leave Level 2 as TODO.
+A source comment next to each number. Figure 1 with the reject step and the kill switch. Do not write
+"we decided against an LLM judge". Report the page where "Use of AI tools" and References start.
+
+### What the agent did
+
+1. Verified before writing: a fresh `--mock-bad` run exits 3, `check_halt` PASS, a second run into the
+   same directory exits 3, the export exits 3 and writes nothing; 1 of 36 comparison run roots has
+   `HALT.json`; every summary withheld after 018 is `sentrumsplanen-1` (state.json); title-case FAIL
+   lines 194 -> 0, reject FAIL lines 12 -> 0; machine Mac16,1, Apple M4, 24 GB.
+2. Table 3: rows C1-C3 for the three comparisons. Table 4: three blocks (before the fixes, after
+   018, final), new "Halted" column, injection as shown (caught), time per article; Level 2 left TODO
+   for the after-018 rows (the blind set). Table 5: 7 rows changed from open to repaired with
+   evidence, a new "Runaway run" row (016); "Ola Berg" stays open. Table 1: two checks added (019,
+   020), so Figure 1 says 15 rules. Kill-switch paragraph and two paragraphs in Section 3 rewritten as
+   agent drafts marked `\TODO{Draft by the agent: rewrite.}`; the "decided against an LLM judge"
+   sentence replaced by the judge-plus-validation plan with decision c) open.
+3. Figure 1: stage 2 now "Extract, reject (017), anonymise"; stage 8 "Kill switch (016)" with a
+   dashed arrow to the export. Rendered the page and moved a label that covered the kill-switch box.
+4. A `git stash` to compare overfull boxes failed to pop because the rebuild had changed `main.pdf`;
+   the agent discarded the rebuilt PDF and popped the stash, then checked that the edits were back.
+5. Page count: main text now ends on page 9 (19 lines), "Use of AI tools" and References on page 9;
+   before these edits they started on pages 8 and 9. Over the 7-8 page target: not cut by the agent.

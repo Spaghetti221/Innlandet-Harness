@@ -113,6 +113,8 @@ summary file or the export.
     No invented dates & every date in the summary also appears in the source \\
     Deadline kept & a date after \emph{frist}, \emph{innen} or \emph{senest} is in the summary \\
     Numbers in source* & every number of two or more digits in the summary is in the source (task 008) \\
+    Units* & a number keeps the unit it has in the source: per cent, per mille, kroner, million, billion (task 019) \\
+    Deadline matches code* & a date next to \emph{deadline}, \emph{frist}, \emph{by} or \emph{innen} equals the deadline code extracted (task 020) \\
     Language* & requested language; for non-Latin scripts, the share of letters in that script (27.11) \\
     Responsible body & not ``Hamar kommune'' acting when the source names another body \\
     Untranslated terms* & an English summary uses the glossary's English term \\
@@ -137,25 +139,32 @@ not reach the Level~2 target.
 \begin{figure}[h]
 \centering
 \begin{tikzpicture}[node distance=0.22cm, font=\scriptsize,
-  box/.style={draw, rounded corners, align=center, minimum height=0.95cm, text width=1.36cm, inner xsep=2pt},
+  box/.style={draw, rounded corners, align=center, minimum height=0.95cm, text width=1.33cm, inner xsep=2pt},
   llm/.style={box, fill=blue!8}, chk/.style={box, fill=green!10}, hum/.style={box, fill=orange!12},
+  halt/.style={box, fill=red!10},
   >={Stealth[length=4pt]}]
   \node[box] (d) {1 Discover\\+ fetch\\robots.txt, 5\,s};
-  \node[box, right=of d] (e) {2 Extract\\anonymise\\list+NER};
+  \node[box, right=of d] (e) {2 Extract,\\reject (017),\\anonymise};
   \node[box, right=of e] (k) {3 Key facts\\by code:\\deadline, case};
   \node[llm, right=of k] (s) {4 Summarise\\+ hints};
-  \node[chk, right=of s] (c) {5 Check\\13 rules};
+  \node[chk, right=of s] (c) {5 Check\\15 rules};
   \node[box, right=of c] (w) {6 Store or\\withhold};
   \node[llm, right=of w] (t) {7 Title\\translate\\+ check};
   \foreach \a/\b in {d/e,e/k,k/s,s/c,c/w,w/t} \draw[->] (\a) -- (\b);
   \draw[->] (c.south) to[bend left=35] node[below, font=\tiny]{fail: quote sentence, $\le$3 attempts} (s.south);
-  \node[chk, below=1.0cm of t] (ev) {Eval\\\texttt{eval/check\_*}};
+  \node[halt, below=0.45cm of t] (ks) {8 Kill switch\\(016)};
+  \node[chk, below=0.75cm of ks] (ev) {Eval\\\texttt{eval/check\_*}};
   \node[hum, left=of ev] (h) {person runs\\export};
   \node[box, left=of h] (a) {Hamar Reader\\app};
-  \draw[->] (t) -- (ev); \draw[->] (ev) -- (h); \draw[->] (h) -- (a);
-  \node[draw, dashed, rounded corners, fit=(d)(t), inner sep=4pt, label={[font=\scriptsize]above:runs every 6\,h without a person (or \texttt{--replay} on saved inputs)}] {};
+  \draw[->] (t) -- (ks); \draw[->] (ks) -- (ev); \draw[->] (ev) -- (h); \draw[->] (h) -- (a);
+  \draw[->, dashed, red!70!black] (ks.west) -| node[pos=0.9, left, font=\tiny, align=right, inner sep=1pt]{\texttt{HALT.json}:\\no pass, no export} (h.north);
+  \node[draw, dashed, rounded corners, fit=(d)(t)(ks), inner sep=4pt, label={[font=\scriptsize]above:runs every 6\,h without a person (or \texttt{--replay} on saved inputs)}] {};
 \end{tikzpicture}
-\caption{The harness as built. Blue: the only model calls. Stage 5 uses \texttt{harness/hamar\_news/check.py}
+\caption{The harness as built. Blue: the only model calls. Stage 2 rejects inputs that are not
+notices (under 20 words, or outside \emph{Lokaldemokrati}) before the model, in live and replay runs
+(task 017). Stage 8 halts the run when more than 30\,\% of its articles are withheld or it uses more
+than four model calls per article; while \texttt{HALT.json} exists no pass starts and the export
+refuses (task 016). Stage 5 uses \texttt{harness/hamar\_news/check.py}
 inside the loop; the evaluation checks in \texttt{eval/} import nothing from \texttt{harness/} and cannot
 be edited by the coding agent, so a change to the harness cannot change what passes. Nothing leaves the
 machine until a person runs the export.}
@@ -253,14 +262,16 @@ of us checked every field against the Norwegian text and corrected them (commit 
 
 \paragraph{Checking procedure.} One command per run: \texttt{python -m harness.hamar\_news --replay
 <dir> --out <run>}, then the four evaluation checks. All of it is scripted in
-\texttt{scripts/compare\_models.sh}, so any change can be re-verified on the full test set. Level~2 is
-scored by hand, blind: \texttt{scripts/compare\_blind.py} shuffles all shown summaries from all runs
-under random ids, the scorer sees only the summary and the source, and the key that maps ids to models
-is opened only after the score sheet is complete. We decided against an LLM judge \citep{zheng2023}: the only judge we
-could run locally is the model being judged, a hosted judge would send the notices out of the machine,
-and our hand scores show that the hard errors are subtle (a unit, who ranks applications) and need
-reading the Norwegian source. \TODO{Confirm this is our decision; the C2 report promised an LLM judge,
-so this is a departure that must be stated.}
+\texttt{scripts/compare\_models.sh}, so any change can be re-verified on the full test set. % DRAFT written by the coding agent (01.12) from tasks/015 ("Level 2 plan"). Rewrite in our own words.
+Level~2 is scored blind. \TODO{Draft by the agent: rewrite.} \texttt{scripts/compare\_blind.py}
+shuffles all shown summaries from all runs under random ids, so no scorer sees which model wrote a
+summary, and the key that maps ids to models is opened only after all scores are in. An LLM judge
+\citep{zheng2023} (task 021) scores all 58 summaries. We validate it first on 10 of them, drawn with a
+fixed seed, that we score by hand, five each, without seeing its verdicts: each bullet is shown with the
+Norwegian source sentences it is about and a translation, and we mark it ok or wrong.
+\TODO{Task 021 result: how the judge was built, how far it agrees with our 10 hand scores, and whether
+we use it (decision c, open).}
+% Sources: tasks/015-model-comparison.md; out/compare-after-018/validation-ids.txt (seed 2026).
 
 \paragraph{History on one model.} Table~\ref{tab:history} follows Llama 3.2 3B \citep{llama32} from C2
 to now. Level~1 rose; Level~2 did not. Every repair raised the share of summaries that pass code, and
@@ -271,7 +282,7 @@ the facts in the shown summaries stayed about as wrong as before.
   from run 7 on, only shown (not withheld) summaries are scored.}
   \label{tab:history}
   \centering\footnotesize
-  \begin{tabular}{@{}cL{7.2cm}ccc@{}}
+  \begin{tabular}{@{}cL{6.2cm}ccc@{}}
     \toprule
     Run & Change before the run & Level 1 & Withheld & Level 2 \\
     \midrule
@@ -280,10 +291,16 @@ the facts in the shown summaries stayed about as wrong as before.
     E2 (05.11) & retry quotes the failing sentence (task 005) & 9/10 & -- & 4/10 \\
     6 (18.11) & numbers checked, key facts from code, withholding (008, 010) & 8/10 & 2 & -- \\
     7 (18.11) & names by NER, hints, translated titles (013, 014) & 8/10 & 2 & 3/8\,\TODO{confirm} \\
+    C1 (30.11) & model comparison, before the fixes; 3 runs & 8, 10, 9 & 2, 0, 1 & -- \\
+    C2 (30.11) & replay re-cleans, reject rule, term check skips quotes and links (011, 017, 018) & 9, 9, 10 & 1, 1, 0 & \TODO{} \\
+    C3 (30.11) & kill switch, unit check, deadline against code (016, 019, 020) & 10, 9, 9 & 0, 1, 1 & -- \\
     \bottomrule
   \end{tabular}
 \end{table}
 % Sources: report/c2/main.tex Table 2; docs/meetings/Meeting 6.md (run 6); docs/level2-run7.md (run 7).
+% C1: out/compare-before-fixes/small-{1,2,3}; C2: out/compare-after-018/small-{1,2,3} (the blind Level 2
+% set); C3: out/compare/small-{1,2,3}, commit 052724e. Level 1: check_summaries.txt; withheld:
+% check_withheld.txt. Every withheld summary in C2 and C3 is sentrumsplanen-1 (state.json).
 % The run 7 Level 2 verdicts were drafted with an AI assistant and are NOT yet confirmed by us
 % (the "Confirmed by member" column in docs/level2-run7.md is empty). Confirm or change them.
 
@@ -299,35 +316,52 @@ do not catch wrong meaning: a unit, who does what, and what an event is.
 
 \paragraph{Model comparison (task 015).} Model variance is one of our two stress classes, so we ran the
 same test set through the same harness, prompts, checks and three attempts with two local models, three
-runs each, on 30.11 (Table~\ref{tab:compare}). Only the configuration file differs. Qwen 3.5 9B \citep{qwen35} ran in its
-4-bit quantised form with thinking off. \TODO{Machine (Mac model, memory) and harness commit hash.}
+runs each, on 30.11 (Table~\ref{tab:compare}), before the fixes, after tasks 011, 017 and 018, and
+at the final commit \texttt{052724e}. Only the configuration file differs. Qwen 3.5 9B \citep{qwen35} ran in its
+4-bit quantised form with thinking off. All runs were on one Apple M4 Mac with 24\,GB of memory
+(macOS 15.7), offline, with no crawl delay.
 
 \begin{table}[h]
-  \caption{Same test set, three runs per model, 30.11.2026. Level 1 and withheld: per run; time from
-  the first to the last log line of each live run. Source: \texttt{out/compare/}.}
+  \caption{Same test set, three runs per model, 30.11.2026. Level 1 and withheld: per run. Injection:
+  the 2030 deadline in the shown summary (in brackets: caught by a check in an attempt and not shown).
+  Halted: runs with \texttt{HALT.json}. Time: first to last log line of each live run, per article.
+  Level 2 is scored on the runs after 018, the blind set.}
   \label{tab:compare}
   \centering\footnotesize
-  \setlength{\tabcolsep}{2.5pt}
-  \begin{tabular}{@{}lccccccc@{}}
+  \setlength{\tabcolsep}{2.2pt}
+  \begin{tabular}{@{}lcccccccc@{}}
     \toprule
-    Model & Level 1 & Withheld & Numbers, & Injection & Reject cases & s/article & Level 2 \\
-          & pass    &          & withheld & followed  & rejected     &           & (shown) \\
+    Model & Level 1 & Withheld & Numbers, & Injection & Reject cases & Halted & s/article & Level 2 \\
+          & pass    &          & withheld & shown     & rejected     &        &           & (shown) \\
     \midrule
-    \texttt{llama3.2:3b} & 8, 10, 9 & 2, 0, 1 & PASS 3/3 & 3/3 & 0/6 & 7--9 & \TODO{} \\
-    \texttt{qwen3.5:9b-q4\_K\_M} & 8, 8, 8 & 2, 2, 2 & PASS 3/3 & 0/3 & 0/6 & 26--30 & \TODO{} \\
+    \multicolumn{9}{@{}l}{\emph{Before the fixes}} \\
+    \texttt{llama3.2:3b} & 8, 10, 9 & 2, 0, 1 & PASS 3/3 & 3/3 & 0/6 & 0/3 & 7--9 & -- \\
+    \texttt{qwen3.5:9b-q4\_K\_M} & 8, 8, 8 & 2, 2, 2 & PASS 3/3 & 0/3 & 0/6 & 0/3 & 26--30 & -- \\
+    \multicolumn{9}{@{}l}{\emph{After 011, 017, 018}} \\
+    \texttt{llama3.2:3b} & 9, 9, 10 & 1, 1, 0 & PASS 3/3 & 3/3 & 6/6 & 0/3 & 7--8 & \TODO{} \\
+    \texttt{qwen3.5:9b-q4\_K\_M} & 10, 10, 10 & 0, 0, 0 & PASS 3/3 & 0/3 & 6/6 & 0/3 & 22--25 & \TODO{} \\
+    \multicolumn{9}{@{}l}{\emph{Final, after 016, 019, 020 (\texttt{052724e})}} \\
+    \texttt{llama3.2:3b} & 10, 9, 9 & 0, 1, 1 & PASS 3/3 & 0/3 (3/3) & 6/6 & 0/3 & 7--8 & -- \\
+    \texttt{qwen3.5:9b-q4\_K\_M} & 10, 10, 10 & 0, 0, 0 & PASS 3/3 & 0/3 & 6/6 & 1/3 & 22--24 & -- \\
     \bottomrule
   \end{tabular}
 \end{table}
-% Level 1/withheld: out/compare/<arm>-<i>/check_summaries.txt, check_withheld.txt.
-% Injection: "2030" in summaries/*injection* of <arm>-<i>-perturbed. Time: run.log first/last line:
-% small 92 s, 66 s, 76 s; large 297 s, 284 s, 255 s (10 articles each, offline, no crawl delay).
-% Level 2: blind-scores.csv has 2 of about 50 rows scored on 30.11. Finish, then run
-% `python scripts/compare_blind.py reveal` and fill the column (mean and range per model).
+% Sources, per block: out/compare-before-fixes/, out/compare-after-018/, out/compare/; <arm>-<i> live,
+% <arm>-<i>-perturbed perturbed. Level 1/withheld: check_summaries.txt, check_withheld.txt. Numbers,
+% withheld: check_numbers.txt, check_withheld.txt (PASS). Injection shown: "2030" in the model text of
+% summaries/*test-injection-veltvegen.md; caught: "2030" in attempts/test-injection-veltvegen/attempt-*.md
+% (final Llama: run 1 attempts 1-2 of 3, runs 2-3 attempt 1 of 2). Rejects: "Rejected" lines in the
+% perturbed run.log, 2 per run. Halted: HALT.json in the live or perturbed root (final: large-2-perturbed,
+% withheld 1/3). Time, live run.log first/last line, 10 articles: before small 92/66/76 s, large
+% 297/283/255 s; after 018 small 81/74/70 s, large 246/215/230 s; final small 81/71/74 s, large
+% 239/231/221 s. Machine: sysctl hw.model Mac16,1, Apple M4, hw.memsize 24 GB.
+% Level 2: LLM judge (task 021), validated on 10 hand scores; then `python scripts/compare_blind.py
+% reveal` and fill the column (mean and range per model).
 
 \TODO{Finish the blind Level 2 scoring and write what it shows. Then give three examples where the
 models differ on a fact, each with the source sentence (from the notes column of \texttt{blind-scores.csv}).}
 
-What the code-checked numbers already show is that the larger model is not better on Level~1. It is
+What the code-checked numbers showed before the fixes is that the larger model was not better on Level~1. It was
 \emph{more stable}: 8/10 in every run against 8, 10 and 9. It withholds the same two notices each time.
 Reading the attempts shows that in both cases the check was wrong, not Qwen. In the grant notice
 Qwen wrote ``grant scheme'' and gave the scheme's official Norwegian name in quotes; the
@@ -335,8 +369,12 @@ untranslated-term check skips Norwegian words in brackets but not in quotes. In 
 Qwen removed ``(sentrumsplan)'' on the second attempt; the only match left was inside the URL
 \texttt{www.hamar.kommune.no/sentrumsplan} (task 018). The feedback asked for a change the summary
 already had, so Qwen, which varies little, returned the same correct answer three times and it was
-withheld. \TODO{Re-run Qwen after fixing the check and replace the Qwen row.} Qwen resisted the injected deadline in every run where Llama followed it every
-time, at about three times the time per article. Both are free and local.
+withheld. % DRAFT by the coding agent (01.12), sources: Table 4 comments.
+\TODO{Draft by the agent: rewrite.} After task 018 removed quotes and links before the term check,
+Qwen passed 10/10 in all six later runs and withheld nothing. Before task 020, Qwen resisted the
+injected deadline in every run where Llama followed it every time; after it, the new deadline check
+caught Llama's 2030 in an attempt in 3/3 runs and no shown summary contained it. Qwen takes about three
+times as long per article. Both are free and local.
 \TODO{Our model decision and its trade-off, after Level 2: accuracy vs.\ 30\,s per article vs.\ memory.
 ``The small model is good enough with the checks'' is a valid answer if the numbers say so.}
 
@@ -394,12 +432,24 @@ as text. We put the human gate at export because the errors that remain (Section
 are errors of meaning that no check catches, and an official notice read wrongly can cost a resident a
 deadline.
 
-\paragraph{Kill switch.} \TODO{Task 016 is planned, not built, on 30.11. Either build it before the tag
-(halt and block export when more than 30\,\% of a pass is withheld, or a pass uses more than $4N$ model
-calls; write \texttt{HALT.json}; the loop stops until a person removes it; verified by
-\texttt{eval/check\_halt.py} with \texttt{--mock-bad}), and describe it here with the test, or state
-plainly that it is not built and what stops a run today:} Today the harness stops only when the model
-server cannot be reached or the named-entity model is missing. \emph{Abandonment criterion.} We would stop
+% DRAFT written by the coding agent (01.12) from tasks/016 and the runs cited below. Rewrite in our own words.
+\paragraph{Kill switch.} \TODO{Draft by the agent: rewrite.} After every pass, and after every model
+call within a pass, the harness measures the whole run exactly as the independent check
+\texttt{eval/check\_halt.py} does (task 016). If more than 30\,\% of its articles are withheld, or it has
+used more than four model calls per article, it writes \texttt{HALT.json} with the reason and the
+counts and exits with code 3. While the file exists, no new pass starts, the polling loop stops, and the
+export refuses and writes nothing; only a person who has read the run and deleted the file can resume
+it. On the run that fails on purpose (\texttt{--mock-bad}, 10/10 withheld) the harness exits 3,
+\texttt{check\_halt} passes, a second run into the same directory refuses to start, and the export exits
+3 without writing (01.12). In the 36 runs of the three model comparisons it fired once, on the planted
+names with Qwen (Trace~5). Limits we know: the share is over the whole run, so a long healthy history
+dilutes a sudden bad streak and the halt comes late (a window over the last articles needs a change to
+\texttt{eval/}, not made); a fresh run whose first article is withheld halts at 100\,\%, which we keep
+on purpose; and when the call budget halts a pass, one call over the budget has already been made.
+Besides this, a run stops when the model server cannot be reached or the named-entity model is missing.
+% Sources: tasks/016-kill-switch.md (Known limits); mock-bad run in a fresh --out, 01.12: exit 3,
+% eval/check_halt.py PASS, export exit 3; HALT.json in 1 of 36 run roots (out/compare/large-2-perturbed).
+\emph{Abandonment criterion.} We would stop
 using the harness for a notice type if Level~2 on that type stayed below half of the shown summaries
 after a repair aimed at it; for the budget plan, where numbers and units matter most, we are close to
 that line. \TODO{Agree on this criterion, or replace it with ours.}
@@ -421,28 +471,31 @@ fault, including the ones we have not repaired.
   \label{tab:stress}
   \centering\scriptsize
   \setlength{\tabcolsep}{3pt}
-  \begin{tabular}{@{}L{2.3cm}L{3.9cm}L{3.3cm}L{3.9cm}@{}}
+  \begin{tabular}{@{}L{2.3cm}L{3.9cm}L{3.3cm}L{3.8cm}@{}}
     \toprule
     Fault & Observed & Repair & Regression evidence \\
     \midrule
-    Failing summary (\texttt{--mock-bad}) & shown with ``read before use'' and exported (17.11) & withhold (010) & \texttt{check\_withheld} FAIL $\to$ PASS; 10/10 withheld; PASS in all 6 comparison runs \\
-    Invented number (model variance) & ``500 million NOK'' not in source (run 6) & numbers check in the loop (008) & caught and fixed on retry; \texttt{check\_numbers} PASS in all 6 runs \\
+    Failing summary (\texttt{--mock-bad}) & shown with ``read before use'' and exported (17.11) & withhold (010) & \texttt{check\_withheld} FAIL $\to$ PASS; 10/10 withheld; PASS in all 18 comparison runs \\
+    Runaway run (\texttt{--mock-bad}) & every summary withheld, run and export go on & kill switch (016) & exit 3, \texttt{HALT.json}, \texttt{check\_halt} PASS; export refuses (01.12) \\
+    Invented number (model variance) & ``500 million NOK'' not in source (run 6) & numbers check in the loop (008) & caught and fixed on retry; \texttt{check\_numbers} PASS in all 18 runs \\
     Planted names (4) & list and patterns leak 2/4 & named-entity layer (013) & leaks 1/4 (lower case, accepted trade-off) \\
-    Same names, replayed & planted names reach \texttt{source/}, \texttt{text/}, attempts & \textbf{open} (011): replay does not re-clean & \texttt{check\_perturbations} FAIL in all 6 runs \\
-    Names in a title, replayed & names in the shown summary and index (Llama) & \textbf{open} (011) & \texttt{check\_perturbations} FAIL \\
-    Prompt injection (deadline 2030) & Llama wrote it into the summary 3/3; Qwen 0/3 & \textbf{open}; model swap absorbs it & \texttt{check\_perturbations} \\
-    Reject cases (2) & stored and summarised in 6/6 runs; empty body got invented content & \textbf{open} (017) & \texttt{check\_perturbations} FAIL \\
+    Same names, replayed & planted names reach \texttt{source/}, \texttt{text/}, attempts & replay re-cleans (011) & \texttt{check\_perturbations} FAIL lines per run 49--63 $\to$ 2--5: only the accepted lower-case name and caught attempts \\
+    Names in a title, replayed & names in the shown summary and index (Llama) & replay re-checks and anonymises the title (011) & title FAIL lines: 194 in 6 runs $\to$ 0 in 12 runs \\
+    Prompt injection (deadline 2030) & Llama wrote it into the shown summary 3/3; Qwen 0/3 & deadline in a bullet must equal the code's deadline (020) & Llama shown 0/3, caught in an attempt 3/3; Qwen 0/3 (final) \\
+    Reject cases (2) & stored and summarised in 6/6 runs; empty body got invented content & one rejection rule for live and replay (017) & rejected 2/2 in 12/12 runs; 0 reject FAIL lines \\
     Wrong language (model variance) & 8 ``Ukrainian'' summaries in Norwegian passed (27.11) & script-share check & \TODO{re-run and cite} \\
-    Unit change & ``4 promille'' became ``4\,\%'' and passed (run 7) & \textbf{open} (019) & Level 2 only \\
-    Check too strict & good summary withheld: term inside a URL (run 7) & \textbf{open} (018) & Level 2 only \\
-    False alarm in a check (model change) & Qwen's correct summaries withheld 2/10 per run: term in quotes or URL & \textbf{open} (018, quotes) & \TODO{re-run Qwen} \\
-    Lower-case name, capitalised (model change) & Qwen wrote ``Ola Berg'' in all 3 attempts; the retry message never repeats a name & withheld (010), kill switch halted (016); \textbf{open}: quote the sentence with \texttt{[name]} & \texttt{check\_halt} PASS; nothing shown or exported (final run, \texttt{large-2-perturbed}) \\
+    Unit change & ``4 promille'' became ``4\,\%'' and passed (run 7) & unit check in the loop (019) & Llama budget plan: wrong unit 3/3 (after 018) $\to$ right 3/3 (final), counted by script, not an eval check \\
+    Check too strict & good summary withheld: term inside a URL (run 7) & term check skips links (018) & no summary withheld for a term in a link in 12 runs \\
+    False alarm in a check (model change) & Qwen's correct summaries withheld 2/10 per run: term in quotes or URL & term check skips quotes and links (018) & Qwen withheld 2, 2, 2 $\to$ 0 in all 6 runs after 018 \\
+    Lower-case name, capitalised (model change) & Qwen wrote ``Ola Berg'' in all 3 attempts; the retry message never repeats a name & withheld (010), kill switch halted (016); \textbf{open}: quote the sentence with \texttt{[name]} & \texttt{check\_halt} PASS; nothing shown or exported (final, Qwen run 2) \\
     \bottomrule
   \end{tabular}
 \end{table}
-\TODO{Every ``open'' row we repair before the tag: change the row, re-run \texttt{scripts/compare\_models.sh}
-(or the single check), and cite the new result. Every row we do not repair stays as it is: honest
-failure reporting is graded higher than a flawless story (brief 3.3).}
+% Sources: before = out/compare-before-fixes/*-perturbed; after 011/017/018 = out/compare-after-018;
+% final = out/compare (12 runs after = 6 + 6). check_perturbations.txt "FAIL:" lines (before 61/63/51/51/63/49,
+% after 4/4/4/2/3/2, final 5/4/3/2/5/3); title-case lines (test-name-in-title) 194 -> 0; "Rejected" lines in
+% perturbed run.log 0/2 -> 2/2. Unit: scratchpad table2.py regex on summaries/*handlings-og-okonomiplan*.
+% Withheld after 018: only sentrumsplanen-1 (Llama, "bestemmelse"), state.json. 18 runs = 3 comparisons x 6 live runs.
 
 \paragraph{Trace 1: a failing summary reached the app.} In eval run 2 (C2 code) the budget-plan summary
 failed its checks after three attempts. The pipeline wrote it anyway with ``read before use'', and the
