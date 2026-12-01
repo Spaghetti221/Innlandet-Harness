@@ -1391,3 +1391,27 @@ marked as a draft for Member B in Section 3.
   why it was built; "most failures on attempt 1" was "8 of 9 needed a second attempt"; the 009 reason
   was found in docs/c2-feedback-plan.md:53-54 (a fallback, said of 008, 010 and 011 only).
 
+## 2026-12-01 — Member A edits Section 5; Table 2 to Appendix D; judge results in Section 3
+
+### What the agent did
+
+1. Cut 1 (Member A's choice): Table 2 moved to Appendix D with a pointer; cut 2 (Table 1) rejected
+   by Member A. Page-limit notes for Member B: Section 3 "save about 10 lines", Section 6 "at most
+   half a page".
+2. Section 5: protocol sentence rewritten by Member A, independence sentence cut (in the Figure 1
+   caption). Traces 1-5 condensed one by one, each keeping where the fault entered, how it passed and
+   where it was stopped; numbers left to Table 5 (listed in a comment under each trace). Red marker
+   removed; the demo-feedback TODO stays.
+3. Merged task/021 a89f082 (Qwen check 0 of 3; known-error check 6 of 6), pytest 193, pushed. Drafts
+   for Member B in Section 3: Qwen's 0 of 3 vs Llama's 4 of 6 (not like-for-like), and the recall result
+   with its two caveats.
+
+### Corrected or rejected
+
+- Trace 1: "keeps title, dates and link" became "what code writes (the original title, ...)", not
+  "titles": the translated title is a model call (Section 1).
+- Trace 2: the old cue list for task 020 was too narrow; "one of three Llama runs kept 2030" is true of
+  the task 020 runs, not the final comparison (retry removed it 3/3), so the sentence names task 020.
+- Trace 4: Llama's 8, 10, 9 are from before the fixes; said so.
+- Page: line-level cuts move "Use of AI tools" little, because floats set the page breaks.
+

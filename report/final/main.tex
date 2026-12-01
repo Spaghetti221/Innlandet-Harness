@@ -312,7 +312,10 @@ responsible body in 10 of 10, % compare-validation.txt: unsupported_deadline_or_
 and flagged 4 summaries we scored as correct: 3 because its quote failed the code check, 1 over
 ``should'' for ``Vi ønsker'' (we would like). % tasks/021 Results; bs5sqvc7 (failure mode 7)
 We found no error in the 10, so recall could not be measured there.
-\TODO{Recall: the known-error check on the confirmed run 7 errors (tasks/021) has not been run.}
+\TODO{Draft by the agent for Member B: rewrite.} On the confirmed run 7 errors the judge found 6 of 6
+on the right bullet (5 of meaning, the unit error apart); two of those summaries had been used to time it,
+and its prompt was written by someone who knew the errors.
+% Sources: tasks/021 "Known-error check for recall", Result (6879454); out/judge/known-errors.jsonl.
 Its counts are an upper bound on errors. On the 58 blind summaries it flagged 18 of 28 from Llama
 (14 with a contradicted or not-in-source claim) and 16 of 30 from Qwen (13 only by the quote check).
 % tasks/021 Results, per-model table.
@@ -520,7 +523,7 @@ that line. \TODO{Agree on this criterion, or replace it with ours.}
 \section{Stress testing}
 \label{sec:stress}
 % DRAFT of Section 5 by the coding agent (01.12), checked against the runs; Member A rewrites it.
-\TODO{Section drafted by the agent from the repository: Member A rewrites it in their own words.}
+% Section 5: agent draft (01.12), edited and condensed by Member A paragraph by paragraph (01.12).
 
 \paragraph{Protocol.} We chose two perturbation classes: \emph{input perturbation} (planted names,
 prompt injection, inputs to reject) and \emph{model variance} (repeated runs, and a change of model).
@@ -623,18 +626,14 @@ an evaluation check to fit one synthetic case.
 what we changed. The brief requires it in this section.}
 
 \paragraph{Trace 5: a name the retry cannot fix.} In the final comparison (30.11), run~2 of Qwen halted
-on the planted names. The lower-case name ``ola berg'' passes name removal, our accepted leak. Qwen
-capitalised it in the summary (``applications to Ola Berg''), and \texttt{no\_personal\_names} caught it on
-every attempt. The retry could not help: by design the message never repeats a name, only ``1 personal
-name(s) in the summary'', so the model was not told where it was, and attempts 2 and 3 were identical.
-The summary was withheld; 1 of 3 withheld is over 30\,\%, so the kill switch halted the run, and
-\texttt{check\_halt} passes. Nothing wrong was shown or exported: withholding and the kill switch
-contained a leak that name removal let through. A possible fix, not built: quote the failing sentence
-with the name replaced by \texttt{[name]}, so the model knows where it is without seeing it again.
-% Sources: out/compare/large-2-perturbed/run.log, HALT.json, attempts/test-planted-names-tilskudd/;
-% python eval/check_halt.py --out out/compare/large-2-perturbed (PASS); tasks/011 (Known limits).
+on the planted names. The fault entered at name removal: the lower-case ``ola berg'' passes it, our
+accepted leak, and Qwen capitalised it (``applications to Ola Berg''). \texttt{no\_personal\_names} caught
+it on every attempt, but the retry could not help: by design the message never repeats a name, only ``1
+personal name(s) in the summary'', so attempts 2 and 3 were identical. It was stopped by withholding,
+and 1 of 3 withheld is over 30\,\%, so the kill switch halted the run (Table~\ref{tab:stress}).
+% Condensed 01.12 (Member A). Moved to Table 5 only: check_halt PASS, nothing shown or exported; the
+% possible fix (quote the failing sentence with [name]). Full trace: tasks/011, Known limits.
 
-% ---------------------------------------------------------------------------------------------
 \section{Reflection}
 \label{sec:reflection}
 \TODO{Member B: Reflection at most half a page (page limit).}
