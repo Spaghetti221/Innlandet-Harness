@@ -169,7 +169,7 @@ prose. \emph{Discover and fetch} reads the listing and each article with an iden
 the site's 5\,s \texttt{Crawl-delay}. \emph{Extract} accepts only pages marked as single articles, keeps
 title, lead, body and dates, and removes contact details and names (Section~\ref{sec:safety}); the raw
 HTML is never stored. \emph{Key facts} finds the deadline and case number with patterns, so the header
-shows them from code, not from the model (task 008). \emph{Summarise} calls the model through Ollama
+shows them from code, not from the model (task 008). \emph{Summarise} calls the model through Ollama \citep{ollama}
 (temperature 0.2, context 8,192 tokens, input cut at 6,000). \emph{Check} applies the rules of
 Table~\ref{tab:checks} to every answer. A failing answer goes back with the problems and, where there is
 one, the failing sentence quoted; after three attempts the summary is \emph{withheld}. \emph{Title}
@@ -256,7 +256,7 @@ of us checked every field against the Norwegian text and corrected them (commit 
 \texttt{scripts/compare\_models.sh}, so any change can be re-verified on the full test set. Level~2 is
 scored by hand, blind: \texttt{scripts/compare\_blind.py} shuffles all shown summaries from all runs
 under random ids, the scorer sees only the summary and the source, and the key that maps ids to models
-is opened only after the score sheet is complete. We decided against an LLM judge: the only judge we
+is opened only after the score sheet is complete. We decided against an LLM judge \citep{zheng2023}: the only judge we
 could run locally is the model being judged, a hosted judge would send the notices out of the machine,
 and our hand scores show that the hard errors are subtle (a unit, who ranks applications) and need
 reading the Norwegian source. \TODO{Confirm this is our decision; the C2 report promised an LLM judge,
@@ -299,7 +299,7 @@ do not catch wrong meaning: a unit, who does what, and what an event is.
 
 \paragraph{Model comparison (task 015).} Model variance is one of our two stress classes, so we ran the
 same test set through the same harness, prompts, checks and three attempts with two local models, three
-runs each, on 30.11 (Table~\ref{tab:compare}). Only the configuration file differs. Qwen 3.5 9B ran in its
+runs each, on 30.11 (Table~\ref{tab:compare}). Only the configuration file differs. Qwen 3.5 9B \citep{qwen35} ran in its
 4-bit quantised form with thinking off. \TODO{Machine (Mac model, memory) and harness commit hash.}
 
 \begin{table}[h]
@@ -369,7 +369,7 @@ the coding agent.}
 people. Names, e-mail addresses and phone numbers are replaced before text is stored or reaches the
 model, by four layers: a list of Norwegian first names followed by a surname; capitalised words after
 phrases such as ``kontaktperson''; capitalised words before a contact detail; and a local named-entity
-model (spaCy \texttt{nb\_core\_news\_md}) with filters against false alarms on place names. A title that
+model (spaCy \texttt{nb\_core\_news\_md} \citep{spacy-nb}) with filters against false alarms on place names. A title that
 names people is anonymised and linked to the listing page, because its URL contains the name. Real runs
 stop if the named-entity model is missing (fail closed). The name check after the model and the export
 filter are the second line. Measured on four realistic synthetic names, list and patterns removed two,
@@ -534,10 +534,37 @@ hearings digest on 22.10, and we did not accept it until we had checked that aut
 \TODO{Add one example of our own, in our words, from the demo or the last week.}
 
 % ---------------------------------------------------------------------------------------------
+% Use of AI tools: the course handbook allows LLM help with code and report, "state where you did".
+% DRAFT written with a coding agent: rewrite in our own words and check every claim before submitting.
+\section*{Use of AI tools}
+We used coding agents throughout, as the course intends: Claude (Anthropic) through Claude Code and the
+Claude desktop app. The agents wrote most of the harness code, the tests, the evaluation scripts and the
+synthetic fixtures, each from a task file we wrote (\texttt{tasks/}), and every change was reviewed by us
+before it was merged. They drafted the answer keys, which both of us checked against the Norwegian source,
+analysed the stored runs, and drafted the text of this white paper, which we rewrote in our own words.
+\TODO{Keep this sentence only once both of us have rewritten our sections.}
+The local models Llama 3.2 3B and Qwen 3.5 9B are part of the system under test, not authors. The
+following were done by us without an agent's judgment: the choice of problem, every design decision
+recorded in the meeting reports, the blind Level~2 scores, and the decision of what to report. Every
+interaction where we corrected, challenged or rejected agent output is logged in
+\texttt{docs/prompt-log-member-a.md} and \texttt{docs/prompt-log-member-b.md}; excerpts are in
+Appendix~\ref{app:prompts}.
+
 \begin{thebibliography}{9}\small
-\bibitem[Anthropic(2024)]{anthropic2024} Anthropic. Building effective agents. \url{https://www.anthropic.com/engineering/building-effective-agents}, 2024. \TODO{check URL and date}
-\bibitem[Meta(2024)]{llama32} Meta. Llama 3.2 3B Instruct model card. \url{https://huggingface.co/meta-llama/Llama-3.2-3B-Instruct}, 2024.
-\bibitem[Qwen(2026)]{qwen35} \TODO{Qwen 3.5 9B model card: exact source and URL, then cite it in Section~\ref{sec:evaluation}.}
+\bibitem[Anthropic(2024)]{anthropic2024} Anthropic. Building effective agents.
+  \url{https://www.anthropic.com/engineering/building-effective-agents}, 19 December 2024. Accessed 01.12.2026.
+\bibitem[Explosion(2023)]{spacy-nb} Explosion. \texttt{nb\_core\_news\_md}: Norwegian Bokmål pipeline for spaCy
+  (NER trained on NorNE). \url{https://spacy.io/models/nb}. Accessed 01.12.2026.
+\bibitem[Meta(2024)]{llama32} Meta. Llama 3.2 3B Instruct model card.
+  \url{https://huggingface.co/meta-llama/Llama-3.2-3B-Instruct}, 2024. Accessed 01.12.2026.
+\bibitem[Ollama(2026)]{ollama} Ollama. Run large language models locally. \url{https://ollama.com};
+  model tag \texttt{qwen3.5:9b-q4\_K\_M}: \url{https://ollama.com/library/qwen3.5:9b-q4_K_M}. Accessed 01.12.2026.
+\bibitem[Qwen Team(2026)]{qwen35} Qwen Team. Qwen3.5-9B model card.
+  \url{https://huggingface.co/Qwen/Qwen3.5-9B}, 2026. Accessed 01.12.2026.
+\bibitem[Zheng et~al.(2023)]{zheng2023} L.~Zheng, W.-L.~Chiang, Y.~Sheng, S.~Zhuang, Z.~Wu, Y.~Zhuang, Z.~Lin,
+  Z.~Li, D.~Li, E.~P.~Xing, H.~Zhang, J.~E.~Gonzalez and I.~Stoica. Judging LLM-as-a-judge with MT-Bench and
+  Chatbot Arena. In \emph{Advances in Neural Information Processing Systems 36 (Datasets and Benchmarks
+  Track)}, 2023.
 \end{thebibliography}
 
 % ---------------------------------------------------------------------------------------------
@@ -545,6 +572,7 @@ hearings digest on 22.10, and we did not accept it until we had checked that aut
 \appendix
 
 \section{Prompt logs (excerpts)}
+\label{app:prompts}
 % Mandatory: where agent output was corrected, challenged or rejected. Full logs:
 % docs/prompt-log-member-a.md, docs/prompt-log-member-b.md, docs/prompt-log.md.
 
@@ -580,9 +608,35 @@ tests; we read the diff and checked that no assertion was removed or weakened.
 planted names. \emph{Corrected by us:} the names were invented, so the number measured the fixture. With
 realistic synthetic names: 2/4 before NER, 3/4 after.
 
-\TODO{One or two excerpts from 19.11--30.11 (Qwen branch, language check 27.11, model comparison, this
-white paper), each with what we corrected. Keep the appendix honest: this draft was itself written
-with an agent and rewritten by us.}
+\paragraph{30.11, Member A: ``Qwen is bigger, why does it fail?''} \emph{Prompt (translated):} ``Qwen is a
+bigger model and should not have the same problem. Is it in the code or in the prompt?'' \emph{Agent:}
+read Qwen's stored attempts and found that both summaries withheld in every run were correct: the
+untranslated check counted a quoted official name and a word inside a URL. It had first written into the
+white paper that Qwen's retry loop ``does not work''. \emph{Corrected:} that sentence was wrong and was
+replaced by the finding; the check was fixed in task 018 with red tests first.
+
+\paragraph{30.11, Member A: the agent corrects its own measurement.} \emph{Prompt (condensed):} build a
+check for the injected deadline, red test first, and show the plan before code. \emph{Agent:} measured two
+rule versions on the stored runs and reported ``28 vs.\ 0 false alarms on 60 summaries''; while building,
+it found a sentence-splitting bug in its own script and corrected the numbers to 24 vs.\ 0 on 178 summaries
+and 263 attempts. In task 019 it found that a test for ``260,000 NOK'' passed for the wrong reason (read as
+a decimal) and added a red test. \emph{Decided by us:} the strict rule; report injection as ``shown'' vs.\
+``caught in an attempt'' instead of changing \texttt{eval/}; leave ``no longer'' without a date and an
+injected earlier deadline open.
+
+\paragraph{30.11, Member A: a second agent catches the first agent's bug.} A second coding agent, reviewing the
+task 018 branch written by the first, found that its domain pattern read ``sentrumsplan.Now'' (a missing
+space after a full stop) as the domain ``sentrumsplan.no'' and skipped the check. It added a red test
+and a word boundary. \emph{Decided by us:} accept the fix; keep skipping quoted text as built.
+
+\paragraph{01.12, Member A: audit before the tag.} \emph{Agent:} followed the README on a clean clone,
+found \texttt{scripts/check.sh} calling a check that was never committed, and member names in committed
+files and in git metadata. \emph{Decided by us:} remove the broken steps rather than repair them; replace
+names in files; keep git history and the repository handle rather than rewrite history before the tag.
+
+\paragraph{This white paper.} The first full draft was written by a coding agent from the repository,
+with every number traced to a file and every gap marked in red. \TODO{Say what we changed when rewriting,
+for example which claims we found wrong or too strong.}
 
 \section{Evaluation log}
 Raw output of one full evaluation run: Llama 3.2 3B, comparison run 1 of the final comparison
@@ -613,7 +667,13 @@ the ``sentrumsplanen'' title.
 
 \paragraph{Meeting 7 (week 47, demonstration).} \TODO{From \texttt{docs/meetings/demo-feedback-week47.md}.}
 
-\paragraph{Meeting 8 (week 48).} \TODO{Model comparison, blind scoring, what we repaired before the tag,
-who rewrote which section.}
+\paragraph{Meeting 8 (week 48, 30.11--01.12, working session).} Tasks 011, 016, 017, 018, 019 and 020
+merged; the final comparison run; an audit of the repository before the tag. Decided: the kill switch
+measures the whole run, as the independent check does; the project uses no API keys; git history is kept;
+Level~2 is scored by us, by hand and blind, and the agent only shows and records; the main text is
+rewritten by us. Division of work until submission: Member A runs the final comparison, scores the odd
+rows and rewrites Sections 1, 2 and 5; Member B reviews the merges, scores the even rows, confirms the run 7
+verdicts, tests the README on Windows and rewrites Sections 3, 4 and 6. Full report in
+\texttt{docs/meetings/Meeting 8.md}.
 
 \end{document}
