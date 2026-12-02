@@ -202,3 +202,59 @@ The pipeline works end to end in mock mode. It still needs to be tried with real
 ### Not done
 
 The remaining translation issues were not described in detail. The `untranslated` check only knows glossary words, so new words have to be added to `glossary_en.md` as they are found.
+
+## 2026-12-01 to 02 — Member A's plan before the white paper: steps 1–7
+
+**Tool:** Claude Code (Opus 5.5) in the desktop app, one long conversation. Member A's prompt, pasted by me.
+
+### Prompt (condensed)
+
+> I am not very technical: explain each step in plain words and do the technical work. Stop at each STOP.
+> After each step: commit on main, `git pull --rebase`, `git push origin main`; stop on a conflict.
+> 1. Blind-score my 5 validation summaries. 2. Confirm or change the run 7 verdicts. 3. Demo feedback
+> by interview. 4. Review the merges since `8736a55`; status of tasks 013 and 014. 5. README on a clean
+> clone on Windows. 6. Meeting 7 report, complete Meeting 8, Meeting 7 summary in Appendix C. 7. Help me
+> rewrite Sections 3, 4 and 6: show the draft, check my text against the repo, do not write it.
+> Rules: never edit `eval/`; never score, suggest or pre-fill Level 2, never look for `blind-key.json`;
+> no member names; do not loosen any check; never create the `exam` tag.
+
+### What the agent did
+
+- **Step 1.** Showed each of my 5 validation summaries bullet by bullet with the Norwegian source sentence
+  and a translation; recorded my answers (all ok). Never opened the key.
+- **Step 2.** Showed the run 7 verdicts with their evidence. I confirmed seven, changed row 9, and did not
+  confirm rows 5 and 10 (`9b32cfc`).
+- **Step 3.** Interviewed me and wrote `docs/meetings/demo-feedback-week47.md` (`b199ec3`); what I did not
+  remember was left as TODO for Member A.
+- **Step 4.** Read all 11 merges: none touches `eval/`. Found that the term and deadline checks (018, 020)
+  quote the model's sentence without removing names; that the quote exemption of 018 also applies to
+  titles; and that the LLM judge is Qwen and also scores Qwen. Set 013 and 014 to done with the evidence
+  (`5b292ea`).
+- **Step 5.** Cloned into an empty folder, installed without the pip cache (Python 3.15, Windows) and ran
+  every README command. Activation, `--mock`, the order of the probe and the eval checks were unclear or
+  failed; README fixed (`76cbb72`). The same mock run logged an article URL holding real names to
+  `run.log`. Fixed in the log lines only, test first (`988c929`); known limits in `docs/name-removal.md`.
+- **Step 6.** Wrote Meeting 7 from the demo file and `git log`, completed Meeting 8 (presence, task 012,
+  follow-up 01.12) and the Meeting 7 paragraph in Appendix C (`65c3ccd`). Replaced the lecturer's name in
+  Meetings 2 and 5 (`1ecc526`). Installed MiKTeX with my permission to compile.
+- **Step 7.** Showed Section 3 paragraph by paragraph with the file behind each claim. I wrote Test set and
+  Checking procedure; the agent checked every claim and inserted them (`5f36ca9`). Member A then took over
+  the rest of Sections 3, 4 and 6.
+
+### Corrected or rejected
+
+- **The draft (agent text).** The longest notice is Ringgata (523 words), not the budget plan (443);
+  "notices older than the page claims" had no source; "hand-written" answer keys contradicted "drafted by the
+  agent"; "every repair raised the share" is false (run 6 fell to 8/10); the TODO on changed key fields cannot
+  be answered from the repo.
+- **My own draft, caught by the agent.** "with the model visible" (the scoring hid it); "agreed with us in
+  all" (only on deadline and body, 6 of 10 overall); "14 claims" (14 summaries); "no positive errors" (Qwen's
+  2 deadline/body flags were quote-check only, so not shown either way). I rewrote all four.
+- **Decisions that were mine.** 013 and 014 done; the run.log fix is in, other privacy findings are known
+  limits, since we agreed to make no change that means redoing results.
+- **The agent's own errors.** One new test first failed for the wrong reason (a missing argument), so it
+  was not yet red for the right one; fixed and shown red on the old code before the fix was committed. A
+  heredoc dropped a backslash in a README edit; caught by the edit script before anything was written.
+- **Not done by the agent.** The three examples where the models differ on a fact (Section 3): finding them
+  means judging Level 2, so the agent only listed the options. Found for Member A: a Trace 5 sentence hidden
+  in a LaTeX comment line, fixed by Member A.
