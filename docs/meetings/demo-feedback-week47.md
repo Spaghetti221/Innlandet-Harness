@@ -36,7 +36,7 @@ Member B remembers no other feedback from the demonstration.
 | # | Who | Feedback (as close to their words as possible) | Our response / planned change | White paper section |
 |---|---|---|---|---|
 | 1 | Someone from another group | Thought that Hamar municipality's web page can be shown with English as the display language | We answered that "it is not possible for the articles" (at least not without external translation). Planned change: not recorded. | Section 1 ("The recurring need"): "the notices are in Norwegian only"; a general Language link to /sprak/ exists (Member A's page check 01.12, `SPEC.md`). |
-| 2 | The lecturer | Member B does not remember the feedback. Member A: not recorded. The lecturer showed support for the project, as they do for all groups. | Not recorded | Not recorded |
+| 2 | The lecturer | Member B does not remember the feedback. Member A: not recorded. The lecturer showed support for the project, as they do for all groups. Asked afterwards on Canvas (02.12): his comments were general and he cannot recall them in detail; his advice: "observe your project from the stranger's viewpoint". | 02.12: the README followed literally on clean clones on two machines (Mac, Windows), the audit before the tag, and Appendix A, where every claim was checked against the repository | Section 5 ("The demonstration") |
 
 Not from the demonstration: the lecturer's feedback on Compulsory 2 (low factual score and name removal that depends on a list) is what we took to heart and have worked a lot on.
 

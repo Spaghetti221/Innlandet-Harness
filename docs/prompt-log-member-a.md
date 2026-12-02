@@ -1455,3 +1455,16 @@ marked as a draft for Member B in Section 3.
   the judge (the same model) marked it supported. Shown side by side with the source; Member A
   confirmed it as an error. Recorded as judge failure mode 10 (self-preference risk) in tasks/021 and
   docs/llm-judge.md; the decision paragraph says so instead of "none in 30 from Qwen".
+
+## 2026-12-02 — Section 4 by Member A with the agent; the lecturer's answer
+
+- robots.txt: Member A's draft said "the coding agent never fetches the site"; corrected, because the
+  agent fetched the listing on 01.12 for the page count (SPEC.md). "We have asked the lecturer" had no
+  record; Member A gave a choice, and the agent chose "we did not ask the lecturer about it", the only
+  record being "to be asked of the lecturer" (03.11).
+- Kill switch rewritten; abandonment criterion chosen by the agent (fallback = how a withheld notice is
+  exported now; nearest case: the grant call, failure mode 10). Hosted model: one line. About 2 lines cut.
+- `\texttt{--x}` rendered as an en dash in 5 places; now `-{}-`.
+- The lecturer answered on Canvas (02.12): comments at the demo were general; advice "observe your
+  project from the stranger's viewpoint". Added to Section 5, Appendix C (Meeting 7), Meeting 7.md and
+  demo-feedback-week47.md.

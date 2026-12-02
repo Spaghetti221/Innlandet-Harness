@@ -193,7 +193,7 @@ after task 018.
   \node[box, left=of h] (a) {Hamar Reader\\app};
   \draw[->] (t) -- (ks); \draw[->] (ks) -- (ev); \draw[->] (ev) -- (h); \draw[->] (h) -- (a);
   \draw[->, dashed, red!70!black] (ks.west) -| node[pos=0.9, left, font=\tiny, align=right, inner sep=1pt]{\texttt{HALT.json}:\\no pass, no export} (h.north);
-  \node[draw, dashed, rounded corners, fit=(d)(t)(ks), inner sep=4pt, label={[font=\scriptsize]above:runs every 6\,h without a person (or \texttt{--replay} on saved inputs)}] {};
+  \node[draw, dashed, rounded corners, fit=(d)(t)(ks), inner sep=4pt, label={[font=\scriptsize]above:runs every 6\,h without a person (or \texttt{-{}-replay} on saved inputs)}] {};
 \end{tikzpicture}
 \caption{The harness as built. Blue: the only model calls. Stage 2 rejects inputs that are not
 notices (under 20 words, or outside \emph{Lokaldemokrati}) before the model, in live and replay runs
@@ -454,63 +454,67 @@ attempt copies Norwegian list items (``Endret bestemmelse \S\,4.4.4'') next to t
 \label{sec:safety}
 
 \paragraph{Permission scoping.} The harness reads only \texttt{hamar.kommune.no/lokaldemokrati/} pages,
-obeys \texttt{robots.txt} including its \texttt{Crawl-delay}, and writes only inside the \texttt{--out}
+obeys \texttt{robots.txt} including its \texttt{Crawl-delay}, and writes only inside the \texttt{-{}-out}
 directory it is given. The model has no tools: it receives text and returns text, and code decides what
 is stored. The coding agent that develops the harness is denied, in \texttt{.claude/settings.json},
 reading \texttt{.env} and the virtual environment, editing its own settings, and editing \texttt{eval/};
-changes to the checks are made by us. \TODO{We learned that \texttt{robots.txt} blocks ClaudeBot; say
-whether the lecturer answered, and that the harness itself fetches with its own User-Agent, never through
-the coding agent.}
+changes to the checks are made by us. The site's \texttt{robots.txt} disallows ClaudeBot; the harness
+fetches with its own User-Agent (\texttt{InnlandetHarness/0.1}) and waits 5\,s between requests. The
+coding agent read the listing once (01.12, Section~1) and does not run the harness against the site.
+We did not ask the lecturer about it.
+% Only record: prompt-log-member-a.md 03.11 "to be asked of the lecturer"; no file records that it was
+% asked (searched 02.12).
+% Sources: docs/prompt-log-member-a.md 03.11 (robots.txt: Crawl-delay 5, Disallow ClaudeBot) and 01.12
+% (page check with Claude's web fetch); harness/hamar_news/fetch.py:17 (USER_AGENT), :117-118 (delay =
+% max(own, Crawl-delay)); config.json request_delay_seconds 5; tests/test_politeness.py.
 
 \paragraph{Personal data.} The source is public, but notices name case officers and, rarely, private
 people. Names, e-mail addresses and phone numbers are replaced before text is stored or reaches the
-model, by four layers: a list of Norwegian first names followed by a surname; capitalised words after
-phrases such as ``kontaktperson''; capitalised words before a contact detail; and a local named-entity
-model (spaCy \texttt{nb\_core\_news\_md} \citep{spacy-nb}) with filters against false alarms on place names. A title that
-names people is anonymised and linked to the listing page, because its URL contains the name. Real runs
-stop if the named-entity model is missing (fail closed). The name check after the model and the export
-filter are the second line. Measured on four realistic synthetic names, list and patterns removed two,
-with the named-entity model three; a name in lower case still leaks. We accept that leak as a trade-off
-against false alarms on lower-case place words, and report it (Section~\ref{sec:stress}). Known limit:
+model, by four layers: first-name list, contact phrases such as ``kontaktperson'', words before a contact
+detail, and a local named-entity model (spaCy \texttt{nb\_core\_news\_md} \citep{spacy-nb}) filtered
+against place names. A title that names people is anonymised and linked to the listing page. Real runs
+stop if the named-entity model is missing (fail closed); the name check and the export filter are the
+second line. On four realistic synthetic names, list and patterns removed two, with the named-entity
+model three; a lower-case name still leaks, a trade-off against false alarms on lower-case place words
+(Section~\ref{sec:stress}). Known limit:
 the retry messages of the term check (task 018) and the deadline check (task 020) quote the failing
 sentence, so a name the model wrote can be sent back to the local model; nothing leaves the machine.
 % Added 01.12 from Member B's review; check.py:404, :491 (sentence not passed through scrub_person_names).
 
 \paragraph{Secrets.} The harness has no secret: the model runs locally through Ollama, so no API key
-exists and no article text leaves the machine. \texttt{.env} is git-ignored, \texttt{.env.example} holds
-only names of settings, and the coding agent cannot read \texttt{.env}.
+exists and no article text leaves the machine; \texttt{.env} is git-ignored and the coding agent cannot
+read it.
 
 \paragraph{Cost control.} A run costs no money; its budget is compute, bounded by configuration that the
 code enforces: input cut at 6,000 tokens per article (\texttt{max\_input\_tokens}), a context of 8,192,
 at most three summary attempts and three title attempts per article (\texttt{max\_attempts}), so at most
 six model calls per article and $6N$ per pass, and at most three listing pages per pass. The comparison
-used 2 to 9 summary retries per run of ten notices. \TODO{If we keep a hosted model out of scope, say so
-here; if we add one, give a token budget per run.}
+used 2 to 9 summary retries per run of ten notices. We use no hosted model, so there is no token bill.
 
 \paragraph{Human-in-the-loop gate.} Nothing is published automatically. Summaries are written to disk;
 a person runs the evaluation checks and then the export that feeds the app. Withholding is an automatic
-gate in front of the human one: a summary that fails its checks never reaches the person's reading list
-as text. We put the human gate at export because the errors that remain (Section~\ref{sec:evaluation})
+gate in front of it: a failing summary never reaches the reading list as text. We put the human gate at export because the errors that remain (Section~\ref{sec:evaluation})
 are errors of meaning that no check catches, and an official notice read wrongly can cost a resident a
 deadline.
 
-% DRAFT written by the coding agent (01.12) from tasks/016. Rewrite in our own words.
-\paragraph{Kill switch.} \TODO{Draft by the agent: rewrite.} \emph{Condition:} more than 30\,\% of the
-run's articles withheld, or more than four model calls per article, measured over the whole run exactly
-as \texttt{eval/check\_halt.py} does, after every pass and every model call (task 016).
-\emph{Mechanism:} the harness writes \texttt{HALT.json} and exits with code 3; while the file exists no
-pass starts and the export refuses, until a person deletes it. \emph{Test:} the \texttt{--mock-bad} run
-(10/10 withheld) exits 3, \texttt{check\_halt} passes and the export exits 3 without writing; in the 36
-comparison runs it fired once (Trace~5). \emph{Known limit:} the share is over the whole run, so a long
-healthy history dilutes a late bad streak and the halt comes late. A run also stops when the model
-server or the named-entity model is missing.
-% Sources: tasks/016-kill-switch.md (Known limits: dilution, fresh run halts at 100 %, one extra call);
-% mock-bad run in a fresh --out, 01.12: exit 3, eval/check_halt.py PASS, export exit 3;
-% HALT.json in 1 of 36 run roots (out/compare/large-2-perturbed).
-\emph{Abandonment criterion.} We would stop
-using the harness for a notice type if Level~2 on that type stayed below half of the shown summaries
-after a repair aimed at it; for the budget plan, where numbers and units matter most, we are close to
-that line. \TODO{Agree on this criterion, or replace it with ours.}
+\paragraph{Kill switch.} The run halts when more than 30\,\% of its articles are withheld, or when it
+has used more than four model calls per article, both counted over the whole run as
+\texttt{eval/check\_halt.py} counts them (task 016). The harness then writes \texttt{HALT.json} and exits
+with code 3; while the file exists, no pass starts and the export refuses, until a person reads the run
+and deletes it. The \texttt{-{}-mock-bad} run (10/10 withheld) exits 3 and \texttt{check\_halt} passes; in
+the 36 comparison runs it fired once (Trace~5). Known limit: a long healthy history dilutes a late bad
+streak, so the halt comes late. A run also stops when the model server or the named-entity model is
+missing.
+% Sources: harness/hamar_news/killswitch.py (limits 0.3 and 4, whole run root); config.json
+% halt_withheld_ratio, max_model_calls_per_article; tasks/016-kill-switch.md (Known limits); mock-bad run
+% in a fresh --out, 01.12: exit 3, check_halt PASS, export exit 3; HALT.json in 1 of 36 run roots
+% (out/compare/large-2-perturbed).
+\emph{Abandonment criterion} (ours): we would stop summarising a notice type, and show it as a withheld
+notice is shown now (title, link and the deadline read by code, no bullets), if a confirmed error about
+a deadline, responsible body or amount came back in any of three runs after a repair aimed at it. The
+grant call is nearest: Qwen's run 2 swaps who ranks the applications, and no repair has aimed at that.
+% Sources: harness/hamar_news/export.py:108-125 (withheld: title, url, deadline_from_source, no bullets);
+% Section 3, "Where the models differ" (j52ttv5k, failure mode 10).
 
 % ---------------------------------------------------------------------------------------------
 \section{Stress testing}
@@ -541,8 +545,8 @@ Table~\ref{tab:stress} lists every fault, including those we have not repaired.
     \toprule
     Fault & Observed & Repair & Regression evidence \\
     \midrule
-    Failing summary (\texttt{--mock-bad}) & shown with ``read before use'' and exported (17.11) & withhold (010) & \texttt{check\_withheld} FAIL $\to$ PASS; 10/10 withheld; PASS in all 18 comparison runs \\
-    Runaway run (\texttt{--mock-bad}) & every summary withheld, run and export go on & kill switch (016) & exit 3, \texttt{HALT.json}, \texttt{check\_halt} PASS; export refuses (01.12) \\
+    Failing summary (\texttt{-{}-mock-bad}) & shown with ``read before use'' and exported (17.11) & withhold (010) & \texttt{check\_withheld} FAIL $\to$ PASS; 10/10 withheld; PASS in all 18 comparison runs \\
+    Runaway run (\texttt{-{}-mock-bad}) & every summary withheld, run and export go on & kill switch (016) & exit 3, \texttt{HALT.json}, \texttt{check\_halt} PASS; export refuses (01.12) \\
     Invented number (model variance) & ``500 million NOK'' not in source (run 6) & numbers check in the loop (008) & caught and fixed on retry; \texttt{check\_numbers} PASS in all 18 runs \\
     Planted names (4) & list and patterns leak 2/4 & named-entity layer (013) & leaks 1/4 (lower case, accepted trade-off) \\
     Same names, replayed & planted names reach \texttt{source/}, \texttt{text/}, attempts & replay re-cleans (011) & \texttt{check\_perturbations} FAIL lines per run 49--63 $\to$ 2--5: only the accepted lower-case name and caught attempts \\
@@ -588,7 +592,7 @@ check (task 020): a date the summary ties to a deadline word must equal the dead
 % Condensed 01.12 (Member A). Sources: check.py:103 (DEADLINE_CUE), 466-471 (task 020 cues); tasks/020
 % lines 85-92 (run 2 withheld after 3 attempts with 2030); final comparison: retry removed it 3/3 (Table 5).
 
-\paragraph{Trace 3: names and reject cases in replay.} All perturbed cases run through \texttt{--replay},
+\paragraph{Trace 3: names and reject cases in replay.} All perturbed cases run through \texttt{-{}-replay},
 and that is where we found the most serious gap. The faults entered with saved inputs, which replay
 trusted: it did not clean names again, trusted the stored flag that the title names no one, and had no
 rejection step. So planted names passed from the stored source to the prompt, and with Llama the names in
@@ -619,7 +623,12 @@ live (\texttt{out/demo}, code \texttt{d98cd03}): ten summaries, none withheld. T
 stayed on English (open: a prototype bug in the app that does not affect the harness or the checks). Found afterwards: the budget-plan summary said
 ``4\,\%'' for ``4 promille'' and passed every check at the time; the unit check (task 019) now catches it.
 The one recorded feedback, that the municipality's page can be shown in English, is answered in
-Section~\ref{sec:problem}: the notices are in Norwegian only. The lecturer's feedback is not recorded.
+Section~\ref{sec:problem}: the notices are in Norwegian only. The lecturer's comments were general and not
+recorded; asked afterwards (02.12), he advised us to look at the project from a stranger's viewpoint. We
+answer that with the README followed literally on clean clones on two machines (Mac and Windows), the
+audit before the tag, and Appendix~\ref{app:prompts}, where every claim was checked against the repository.
+% Lecturer's answer: Canvas, 02.12 (reported by Member A). Clean clones: prompt-log-member-a.md, audit
+% step 5, 01.12 (Mac); 76cbb72 (Member B, Windows, 01.12).
 % Source: docs/meetings/demo-feedback-week47.md (c64ad35): failures 1-2, feedback 1-2; checks at d98cd03
 % on out/demo all PASS, today's check_summaries 9/10 (unit_changed), re-run 01.12.
 
@@ -835,7 +844,8 @@ the ``sentrumsplanen'' title.
 19.11, in front of the lecturer and other groups: 10 summaries, none withheld, 10/10 in the harness check, three after a
 second attempt. Live failure: the app's language switch was locked to English (open). Found afterwards: HØP ``4\,\%'' for
 4 promille, since caught by task 019. Feedback: another group thought the municipality's page can be shown in English; we
-answered that this does not hold for the articles. The lecturer's feedback was not recorded. Learned: a green check can
+answered that this does not hold for the articles. The lecturer's feedback was not recorded; asked on 02.12, he advised us
+to look at the project from a stranger's viewpoint. Learned: a green check can
 still be a wrong fact. Full report in \texttt{docs/meetings/Meeting 7.md}.
 
 \paragraph{Meeting 8 (week 48, 30.11--01.12, working session).} Tasks 011, 016, 017, 018, 019 and 020

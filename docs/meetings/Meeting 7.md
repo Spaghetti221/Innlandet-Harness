@@ -20,7 +20,7 @@ Feedback:
 | From | Feedback | Our response |
 |---|---|---|
 | Another group | Thought the municipality's web page can be shown with English as the display language | Not possible for the articles, at least not without external translation |
-| The lecturer | Showed support for the project; the content of the feedback was not recorded | Not recorded |
+| The lecturer | Showed support for the project; the content of the feedback was not recorded. Asked afterwards on Canvas (02.12), he said his comments were general and he cannot recall them in detail; his advice: "observe your project from the stranger's viewpoint" | 02.12: answered with the README followed literally on clean clones on two machines (Mac, Windows), the audit before the tag, and Appendix A of the white paper, where every claim was checked against the repository |
 
 ## What we learned
 - **A green check can still be a wrong fact.** The run wrote 10 summaries in about 68 seconds, withheld none,
