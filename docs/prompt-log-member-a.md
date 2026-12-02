@@ -1497,3 +1497,13 @@ marked as a draft for Member B in Section 3.
 - From now on, and in the STEP 9 check, the page limit is measured by where Section 6 ends, not by
   where "Use of AI tools" starts. Earlier entries that give the page of "Use of AI tools" describe the
   layout at that time, when it followed Section 6 directly.
+
+## 2026-12-02 — Appendix E (Level 1 against Level 2)
+
+- Member A asked for a pgfplots figure from Table 2 (runs 3, 4, E2, 7); every number checked against
+  Table 2 before drawing. Caption checked against Tables 1-3: "Level 1 rose with each repair" was wrong
+  (E2 -> 7: 9/10 -> 8/10), shown before commit; Member A replaced it and added that one run 7 row
+  (Veltvegen) was not confirmed. The Section 3 sentence "Every repair raised the share ..." had the same
+  error and was cut, which also kept Section 6 on page 8 with the "(Appendix E)" reference.
+- Appendix D heading kept with its table (`\clearpage`); eight source comments still used the old
+  table numbers (Table 5 for the stress table, now Table 4; "Tables 3-5" now 2-4).
