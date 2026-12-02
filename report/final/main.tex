@@ -43,25 +43,26 @@
 \maketitle
 
 \begin{abstract}
-Hamar kommune publishes hearings, plan notices, grant calls and council decisions on a page with no
-feed, no alerts and no API, in Norwegian only, and takes each notice down when it expires. We built a
-harness that polls the page, removes personal data, summarises each notice in the reader's language
-with a small local model, checks every summary with code, sends failures back to the model with the
-failing sentence, and withholds a summary that still fails rather than showing it. The answer to our
-Compulsory~2 feedback, that a wrong summary of a public notice can be worse than none, is that a
-summary the harness cannot check is not shown. Code checks now catch invented numbers, missing
-deadlines, wrong language and untranslated terms; deadlines and case numbers come from code and were
-right in every shown summary. Code still cannot see wrong meaning: in a hand check, four of eight shown
-summaries contained a wrong fact. We broke the system with planted names, a prompt injection, inputs
-it should reject and a model swap. Llama 3.2 3B followed the injected deadline in 3/3 runs, Qwen 3.5 9B
-in 0/3, at about three times the time per article. Before the exam tag we repaired what the stress tests
-broke: a failing summary is withheld, numbers and units are checked against the source, a date a bullet
-ties to a deadline word must equal the deadline code extracts, replay cleans saved inputs again, one rule
-rejects non-notices in live and replay runs, and a kill switch halts a run that keeps failing. On known
-errors the LLM judge found 6 of 6; on the runs after task 018, Member B's check of its flags left 4
-confirmed errors in 28 Llama summaries, and none of Qwen's 3 flags with a real verdict held up.
+Hamar kommune publishes hearings, plan notices, grant calls and council
+decisions on a page with no feed, no alerts and no API, in Norwegian only,
+and removes each notice when it expires. We built a harness that polls the
+page, removes personal data and has a small local model summarise each
+notice in the reader's language. Code checks every summary. A summary that
+fails is sent back with feedback on what failed, and one that still fails
+after three attempts is withheld, not shown. The checks catch invented numbers, missing deadlines,
+wrong language and untranslated terms, and the deadlines and case numbers,
+which code takes from the source, were right in every shown summary. What
+code cannot see is wrong meaning: in a hand check, four of eight shown
+summaries had a wrong fact. We stress-tested the harness with planted
+names, a prompt injection, inputs it should reject and a second model.
+Llama 3.2 3B followed the injected deadline in 3 of 3 runs, Qwen 3.5 9B in
+none, at about three times the time per article. Table~\ref{tab:stress}
+lists the faults, the repairs and the evidence, and what is still open. An
+LLM judge found 6 of 6 known errors and helped us confirm four errors in 28
+Llama summaries; in Qwen's it missed one that we confirmed later against the source.
 % Sources: Table 4 Repair column (tasks 010, 008, 019, 020, 011, 017, 016); tasks/021 known-error check
-% (6 of 6), checks of Llama's 6 and Qwen's 3 flags (Member B, 01.12). Approved by Member A, 01.12.
+% (6 of 6), checks of Llama's 6 and Qwen's 3 flags (Member B, 01.12); failure mode 10 (j52ttv5k, confirmed
+% 02.12). Rewritten by Member A, 02.12.
 \end{abstract}
 
 \noindent\textbf{Repository:} \url{https://github.com/Spaghetti221/Innlandet-Harness}, tag \texttt{exam}.
@@ -84,9 +85,9 @@ open the page, find what is new, read the Norwegian and note the deadline.
 % fixtures/hamar_news/live-2026-11-05/README.md (11 on the page on 05.11, 10 saved: one title named
 % people). report/c2/main.tex:56 says "11 on 03.11"; SPEC.md and the fixture README say 05.11.
 
-\paragraph{Users and output.} Residents who want to comment on plans near them; international residents
-and students who read English better than Norwegian; neighbourhood associations and anyone who relays
-notices. For every new notice the harness writes one Markdown file: the original and translated
+\paragraph{Users and output.} Our users are residents who want to comment on plans near them,
+international residents and students who read English better than Norwegian, and neighbourhood
+associations or anyone else who passes notices on. For every new notice the harness writes one Markdown file: the original and translated
 title, the publish and expiry dates, a link to the original, the deadline and case number taken from the
 source by code, and 3--6 bullet points in the chosen language. An export step feeds Hamar Reader, a
 phone app that labels each notice by kind (hearing, grant, plan, decision or information) and lets the
@@ -94,23 +95,21 @@ reader set a reminder three days before the deadline.
 % Sources: header of out/compare/*/summaries/*.md; app/src/data/index.ts:7 (kinds);
 % app/src/reminders.ts:8,13 (DAYS_BEFORE = 3, at 09:00); app/src/app/[slug].tsx (the reader turns it on).
 
-\paragraph{What changed since Compulsory~2, and why.} The C2 feedback had two points: ``factual accuracy
+\paragraph{What changed since Compulsory~2, and why.} The C2 feedback made two points: ``factual accuracy
 is low; for public announcements, an incorrect summary can be worse than having no announcement at all'',
-and ``name removal relies on a list of names and simple patterns''. We turned each point into tasks with
-a check written first; three of the four failed before any repair, and the numbers check passed, which
-showed that a correct number can still sit in the wrong place (\texttt{docs/c2-feedback-plan.md}); we
-tagged the commit before any repair \texttt{eval-baseline}.
+and ``name removal relies on a list of names and simple patterns''. We turned each point into tasks and
+wrote the checks first. Three of the four failed before any repair. The numbers check passed, which
+showed us that a correct number can still sit in the wrong place. We tagged that commit
+\texttt{eval-baseline} before repairing anything. The problem statement is unchanged; what counts as
+correct output is not. A summary that still fails its checks after the last attempt is no longer shown
+with a warning but \emph{withheld}. The file keeps what code writes (the original title, dates, deadline,
+case number and links) and a title translated by a separate, checked model call, but not the model's
+summary, because a missing summary sends the reader to the source while a wrong one misleads them. The
+deadline and case number in the header come from the source by code, and a date the model ties to a
+deadline word in a bullet must equal the one code found (task 020).
 % Sources: docs/c2-feedback-plan.md, "Measured before any change (17.11)": check_withheld, check_evidence,
 % check_perturbations FAIL, check_numbers PASS (HØP: 450 million on the wrong loan); git tag eval-baseline
 % = 6e817bd, 17.11 (also on origin).
-The problem statement is unchanged. What changed is what counts as
-correct output: a summary that fails its checks after the last attempt is no longer shown with a warning
-but \emph{withheld}: the file keeps the parts code writes (the original title, dates, deadline, case number
-and links) and a translated title from a separate, checked model call, but not the model's summary text,
-because a missing summary sends the reader to the
-source while a wrong one misleads them. The deadline and case number in the header are taken from
-the source by code, and a date the model ties to a deadline word in a bullet must equal the code's
-(task 020).
 % Sources: withheld file out/compare/small-2/summaries/*sentrumsplanen-1.md; title call
 % harness/hamar_news/pipeline.py:125,198-226 (task 014); deadline_problems, check.py:462-490: cues
 % "deadline"/"*frist*" (within 8 words) or a date directly after by, before, no later than, innen,
@@ -119,12 +118,17 @@ the source by code, and a date the model ties to a deadline word in a bullet mus
 \paragraph{Definition of success.} We keep the two levels from C2, because our runs keep showing that a
 summary can pass every code check and still be wrong.
 
-\emph{Level 1, form and safety, decided by code on every run.} \texttt{eval/check\_summaries.py} exits 0
-only if every summary passes the checks in Table~\ref{tab:checks}; \texttt{check\_numbers.py},
-\texttt{check\_withheld.py} and \texttt{check\_halt.py} judge the whole run, and
-\texttt{check\_perturbations.py} the perturbed test set. A withheld summary counts as a Level~1 failure of the
-model but a success of the harness: \texttt{check\_withheld.py} passes only if no failing text reached a
-summary file or the export.
+\emph{Level 1, form and safety, decided by code on every run.} A run
+passes Level~1 when every summary passes the checks in
+Table~\ref{tab:checks}, and four checks on the whole run also pass: the
+numbers, the withholding, the kill switch and, on the perturbed test set,
+the planted faults, apart from the one name leak we accepted and faults caught in an attempt that never
+reached a summary (Table~\ref{tab:stress}). A withheld summary is a Level~1 failure of the
+model but a success of the harness: the withholding check passes only if
+no failing text reached a summary file or the export.
+% eval/check_summaries.py (per summary), check_numbers.py, check_withheld.py, check_halt.py (whole run),
+% check_perturbations.py (perturbed set; FAIL lines left: lower-case "ola berg" in source/ and text/, and
+% the injected 2030 in attempts/, Appendix B).
 
 \begin{table}[h]
   \caption{Level 1 checks. Rows marked * are new or changed since Compulsory 2.}
@@ -246,19 +250,27 @@ articles, and earlier runs.
 % the system prompt, English only), 61-78 (hints, task 013), 87-99 (<article>, retry); extract.py:3 (author).
 % "No tools": Section 4, Permission scoping.
 
-The coding agent that built the harness (Claude Code and Claude in the desktop app) had a context of its
-own: \texttt{CLAUDE.md} with the project rules, \texttt{SPEC.md}, one task file per change in
-\texttt{tasks/} (goal, context, constraints, acceptance, a red check first), and
-\texttt{.claude/settings.json}, which denies reading \texttt{.env} and editing \texttt{eval/} or its own
-settings. Twenty task files (\texttt{tasks/001}--\texttt{020}) record every change since the skeleton.
-% Sources: git ls-files tasks (20 files on main, 01.12; task 021 is being built in another session);
-% .claude/settings.json "deny".
+We steered the coding agent (Claude Code and Claude in the desktop app)
+through files: the project rules in \texttt{CLAUDE.md}, the specification
+in \texttt{SPEC.md}, and one task file per change in \texttt{tasks/}
+(21 files; 009 was planned but not built). Each task file has an acceptance section; for most changes we
+wrote that check first and saw it fail. The agent's settings stop it from reading \texttt{.env} or the virtual environment and from
+editing \texttt{eval/} or its own settings with its file-editing tool; changes to the checks need our approval.
+\label{sec:agent}
+% Sources: git ls-files tasks (21 task files, 001-021, on main, 02.12; 009 planned, not built; acceptance
+% section in all 21; red-first recorded in most, not 002, 003, 006, 007, 014; the numbers check, 008,
+% passed before repair); .claude/settings.json "deny" (Read .env, .venv; Edit settings.json, /eval/**).
 
-\paragraph{What runs without a person.} The polling loop (profile \texttt{prod}: every six hours), the
-whole chain within a pass, the retry loop, the decision to withhold, and the kill switch.
-\texttt{scripts/compare\_models.sh} runs both models three times on the live and the perturbed test set
-and four of the evaluation checks (summaries, numbers, withholding and perturbations), unattended. Two steps need a person: the export to the app, and deleting
-\texttt{HALT.json} after a halt.
+\paragraph{What runs without a person.} Within a pass, everything: the
+chain, the retries, the decision to withhold and the kill switch. The
+\texttt{prod} profile repeats the pass every six hours; our reported runs
+are single passes or replays. The model comparison ran unattended: one
+script, both models, three runs on each test set, then four evaluation
+checks. Two steps need a person: sending the export to the app, and
+deleting \texttt{HALT.json} after a halt, so that a halted harness does
+not start again on its own.
+% Comparison: scripts/compare_models.sh, checks check_summaries, check_numbers, check_withheld,
+% check_perturbations.
 % Sources: config.json profiles.prod.interval_seconds 21600; harness/hamar_news/killswitch.py;
 % scripts/compare_models.sh:24-30 (check_halt is not run). Replay offline: Section 3 Checking procedure, Trace 3.
 
@@ -449,17 +461,22 @@ attempt copies Norwegian list items (``Endret bestemmelse \S\,4.4.4'') next to t
 \section{Safe operation}
 \label{sec:safety}
 
-\paragraph{Permission scoping.} The harness reads only \texttt{hamar.kommune.no/lokaldemokrati/} pages,
-obeys \texttt{robots.txt} including its \texttt{Crawl-delay}, and writes only inside the \texttt{-{}-out}
-directory it is given. The model has no tools: it receives text and returns text, and code decides what
-is stored. The coding agent that develops the harness is denied, in \texttt{.claude/settings.json},
-reading \texttt{.env} and the virtual environment, editing its own settings, and editing \texttt{eval/};
-changes to the checks are made by us. The site's \texttt{robots.txt} disallows ClaudeBot; the harness
-fetches with its own User-Agent (\texttt{InnlandetHarness/0.1}) and waits 5\,s between requests. The
-coding agent read the listing once (01.12, Section~1) and does not run the harness against the site.
-We did not ask the lecturer about it.
-% Only record: prompt-log-member-a.md 03.11 "to be asked of the lecturer"; no file records that it was
-% asked (searched 02.12).
+\paragraph{Permission scoping.} The harness reads only pages under
+\texttt{hamar.kommune.no/lokaldemokrati/}, follows \texttt{robots.txt}
+and its crawl delay of 5\,s, and writes its run only to the output directory it is given;
+\texttt{-{}-language} and \texttt{-{}-model} also save the setting in \texttt{config.json}, and the
+export writes the app's data file. The model has no tools. It gets text, returns text, and code
+decides what is kept. The coding agent works under the limits in
+Section~\ref{sec:agent}. The site's \texttt{robots.txt} blocks
+ClaudeBot. The harness does not use that name: it identifies itself as
+\texttt{InnlandetHarness/0.1}, also when the coding agent ran it against
+the site during development. We did not ask the lecturer whether this
+was acceptable.
+% harness/hamar_news/__main__.py:36-39 (--language, --model saved), config.py:53; export.py:137 (default
+% app/src/data/summaries.json). Agent runs against the site: prompt-log-member-a.md 03.11 (--once --mock,
+% 11 articles), 01.12 audit (normal live run 8/8). Listing page read once with Claude's web fetch, 01.12.
+% Lecturer: only record is prompt-log-member-a.md 03.11 "to be asked of the lecturer"; no file records that
+% it was asked (searched 02.12).
 % Sources: docs/prompt-log-member-a.md 03.11 (robots.txt: Crawl-delay 5, Disallow ClaudeBot) and 01.12
 % (page check with Claude's web fetch); harness/hamar_news/fetch.py:17 (USER_AGENT), :117-118 (delay =
 % max(own, Crawl-delay)); config.json request_delay_seconds 5; tests/test_politeness.py.
@@ -493,13 +510,19 @@ gate in front of it: a failing summary never reaches the reading list as text. W
 are errors of meaning that no check catches, and an official notice read wrongly can cost a resident a
 deadline.
 
-\paragraph{Kill switch.} The run halts when more than 30\,\% of its articles are withheld, or when it
-has used more than four model calls per article, both counted over the whole run as
-\texttt{eval/check\_halt.py} counts them (task 016). The harness then writes \texttt{HALT.json} and exits
-with code 3; while the file exists, no pass starts and the export refuses, until a person reads the run
-and deletes it. The \texttt{-{}-mock-bad} run (10/10 withheld) exits 3 and \texttt{check\_halt} passes; in
-the 36 comparison runs it fired once (Trace~5). Known limit: a long healthy history dilutes a late bad
-streak, so the halt comes late.
+\paragraph{Kill switch.} The run halts when more than 30\,\% of its
+articles have been withheld, or when it has used more than four model
+calls per article, both counted over the whole run (task 016). The
+harness then writes \texttt{HALT.json} and exits with code 3. While that
+file exists, no new pass starts and the export refuses, until a person
+has read the run and deleted the file. We tested it with a mock that
+always writes failing summaries (\texttt{-{}-mock-bad}): all ten were
+withheld, the run halted, and the halt check passed. In the 36 comparison
+runs it fired once (Trace~5). Its known weakness is that it counts over
+the whole run, so a long healthy history dilutes a bad streak at the end
+and the halt comes late.
+% Counted as eval/check_halt.py counts them; harness/hamar_news/summarise.py MockBadSummariser (Norwegian
+% text, a date in no source).
 % Sources: harness/hamar_news/killswitch.py (limits 0.3 and 4, whole run root); config.json
 % halt_withheld_ratio, max_model_calls_per_article; tasks/016-kill-switch.md (Known limits); mock-bad run
 % in a fresh --out, 01.12: exit 3, check_halt PASS, export exit 3; HALT.json in 1 of 36 run roots
@@ -613,14 +636,19 @@ an evaluation check to fit one synthetic case.
 % Condensed 01.12 (Member A). Moved: run 6 invented number and Qwen 10/10 after 018 (Table 4); Llama's
 % sentrumsplanen-1 withholding (Section 3, "A confirmed model error").
 \paragraph{The demonstration (19.11).} Llama ran the ten saved notices
-live (\texttt{out/demo}, code \texttt{d98cd03}): ten summaries, none withheld. The app's language switch
-stayed on English (open: a prototype bug in the app that does not affect the harness or the checks). Found afterwards: the budget-plan summary said
-``4\,\%'' for ``4 promille'' and passed every check at the time; the unit check (task 019) now catches it.
-The one recorded feedback, that the municipality's page can be shown in English, is answered in
-Section~\ref{sec:problem}: the notices are in Norwegian only. The lecturer's comments were general and not
-recorded; asked afterwards (02.12), he advised us to look at the project from a stranger's viewpoint. We
-answer that with the README followed literally on clean clones on two machines (Mac and Windows), the
-audit before the tag, and Appendix~\ref{app:prompts}, where every claim was checked against the repository.
+live: ten summaries, none withheld. The app's language switch stayed on
+English, an open bug in the prototype app, not in the harness.
+Afterwards we found that the budget-plan summary had turned ``4 promille''
+into ``4\,\%'' and passed every check we had then; the unit check
+(task 019) now catches it. The one recorded feedback, that the
+municipality's page can be shown in English, is answered in
+Section~\ref{sec:problem}: the notices are in Norwegian only. The
+lecturer's comments were general and not recorded. Asked afterwards
+(02.12), he advised us to look at the project as a stranger would. We did
+that by following the README word for word on clean clones on a Mac and
+on Windows, by auditing the repository before the tag, and by checking
+the claims in this paper against it (Appendix~\ref{app:prompts}).
+% Demo run: out/demo, code d98cd03.
 % Lecturer's answer: Canvas, 02.12 (reported by Member A). Clean clones: prompt-log-member-a.md, audit
 % step 5, 01.12 (Mac); 76cbb72 (Member B, Windows, 01.12).
 % Source: docs/meetings/demo-feedback-week47.md (c64ad35): failures 1-2, feedback 1-2; checks at d98cd03
@@ -641,24 +669,35 @@ It was stopped by withholding, and 1 of 3 withheld is over 30\,\%, so the kill s
 \section{Reflection}
 \label{sec:reflection}
 
-\paragraph{What we would specify differently.} \emph{Answer keys before the first run.} We wrote the keys
-in task 006, after six runs; until then a repair could raise Level~1 while making the facts worse
-(run 4) without anything telling us. \emph{Facts as data, prose last.}
-Moving deadline and case number into code was the one repair that removed an error class completely.
-We would have specified every fact the reader acts on (who decides, the amount, the unit) as a field
-that code checks against the source, and let the model write only the sentences around them: task 009,
-planned in C2 and not built. \emph{Withholding from day one.} A missing summary was always the safer
-default; it became the rule only after the C2 feedback.
+\paragraph{What we would specify differently.} \emph{Answer keys before
+the first run.} We wrote the keys in task 006, after six runs. Until then
+a repair could raise Level~1 while making the facts worse, as in run 4,
+and nothing told us. \emph{Facts as data, prose last.} Moving the
+deadline and case number into code was the only repair that removed a
+whole class of errors. We would have made every fact the reader acts on
+(who decides, the amount, the unit) a field that code checks against the
+source, and let the model write only the sentences around them. That was
+task 009, planned in C2 and never built. \emph{Withholding from day one.}
+A missing summary was always the safer default, but it became the rule
+only after the C2 feedback.
 % Sources: Table 2 (run 3 -> 4: Level 1 6 -> 8, Level 2 4 -> 3); tasks/006, 011, 017; run 7 (deadlines and
 % case numbers all right, docs/level2-run7.md); eval/check_evidence.py FAIL (task 009 not built, audit 01.12).
 
-\paragraph{Where human judgment was indispensable.} Level~2 errors were found by the agent, by the LLM
-judge and by reading the summaries; each one counted here was confirmed or accepted by one of us against
-the Norwegian source (Table~\ref{tab:history} says by whom). Our corrections of the agent (Appendix~\ref{app:prompts}: 03.11, 17.--18.11, 18.11) show why. \emph{Our example.} On 02.12 the agent, picking
-examples for Section~\ref{sec:evaluation}, found Qwen writing that Bufdir ranks the grant applications,
-a claim the judge, the same model, had marked supported. Member A confirmed the error against the source. A
-judge built on the summariser's model can share its blind spots, so a person must still read the source.
-% Sources: Appendix A (170 characters, 03.11; two plans sent back, 17.-18.11; test the test, 18.11); docs/llm-judge.md failure mode 10 (j52ttv5k), confirmed by Member A 02.12.
+\paragraph{Where human judgment was indispensable.} Level~2 errors were
+found by the agent, by the LLM judge and by reading the summaries, but
+each one counted here was confirmed or accepted by one of us against the
+Norwegian source (Table~\ref{tab:history} says by whom). The agent also
+needed correcting; Appendix~\ref{app:prompts} shows three of the times we
+did it. \emph{Our example.} On 02.12 the agent, while picking examples for
+Section~\ref{sec:evaluation}, found that Qwen had written that Bufdir,
+not Hamar kommune, ranks the grant applications.
+The judge, on the same model, had marked it supported.
+Member A checked the source and confirmed the error. A judge built on the
+summariser's model can share its blind spots, so a person still has to
+read the source.
+% Appendix A entries: 03.11, 17.-18.11, 18.11. Sources: Appendix A (170 characters, 03.11; two plans sent
+% back, 17.-18.11; test the test, 18.11); docs/llm-judge.md failure mode 10 (j52ttv5k), confirmed by
+% Member A 02.12.
 
 \begin{thebibliography}{9}\small
 \bibitem[Explosion(2023)]{spacy-nb} Explosion. \texttt{nb\_core\_news\_md}: Norwegian Bokmål pipeline for spaCy

@@ -1515,3 +1515,23 @@ marked as a draft for Member B in Section 3.
   verified in the installed nb_core_news_md 3.8.0 meta.json (sources: NorNE, commit bd311de5).
 - Agent's own addition, approved: the Schluntz and Zhang entry moved to keep the list alphabetical.
 - Every bibitem cited once; every citation resolves; no "?" in the PDF.
+
+## 2026-12-02 — Member A's rewrite of the abstract, Sections 1, 2, 4, 5 and 6 paragraphs
+
+- Member A gave exact texts for the abstract, "Users and output", "What changed since C2", the Level 1
+  paragraph, the Section 2 coding-agent paragraph, "What runs without a person", Permission scoping,
+  the kill switch, the demonstration and Section 6. The agent checked each against the repo first and
+  stopped where a claim did not hold:
+  - "the coding agent never runs the harness against the site": false (03.11 --once --mock, 01.12
+    live audit run; --mock still fetches). The committed "does not run the harness" was wrong too.
+  - Level 1 "only if ... the planted faults pass": check_perturbations fails in every run (ola berg;
+    in real runs also the injected 2030 in attempts/); now "apart from ... (Table 4)".
+  - "every six hours ... with no one watching": no record of the prod loop running unattended.
+  - abstract: "sent back with the failing sentence quoted" (the name check quotes nothing);
+    "every fault ... repaired or listed in Table 4 as open" (not every known limit is in Table 4).
+  - "each task file's check we saw fail first" (008 passed before repair; corrections table row 5);
+    "could not change the checks" (only Edit is denied, not shell commands).
+  - "writes only to the output directory" (--language/--model save config.json; export writes app data).
+  - "changes to the checks are ours" vs Use of AI tools (agents wrote the evaluation scripts): now
+    "need our approval".
+- Page: fitted with Member A's pre-approved cuts; Section 6 ends on page 8, line 50.
