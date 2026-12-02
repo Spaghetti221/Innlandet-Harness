@@ -1539,6 +1539,7 @@ marked as a draft for Member B in Section 3.
   - "writes only to the output directory" (--language/--model save config.json; export writes app data).
   - "changes to the checks are ours" vs Use of AI tools (agents wrote the evaluation scripts): now
     "need our approval".
+- Nine drafted claims (the seven points above) were rejected or corrected this way before commit.
 - Page: fitted with Member A's pre-approved cuts; Section 6 ends on page 8, line 50.
 
 ## 2026-12-02 — Level 2 outcome against the C2 target; Figure 1 labels
