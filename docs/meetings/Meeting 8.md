@@ -53,6 +53,7 @@ Changed 02.12 (15:58), because Member B was not available for the rest: Member B
 Test set and Checking procedure (`5f36ca9`); Member A edited the rest of Sections 3, 4 and 6 on 02.12,
 with the coding agent (logged in `docs/prompt-log-member-a.md`). Appendices A and C were done by
 Member A (changed on 01.12).
+Page count at the end of 02.12: main text ends on page 8; Use of AI tools is the first appendix item.
 | Read each other's sections | Both | 02.12 |
 | Final checks, repository public, tag `exam`, submit in Wiseflow | Member A | 03.12, by 10:00 |
 

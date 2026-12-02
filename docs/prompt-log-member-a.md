@@ -1487,3 +1487,13 @@ marked as a draft for Member B in Section 3.
 - STEP 9 note (Member A): check_perturbations failing only on the accepted lower-case "ola berg" is
   expected and not a blocker.
 
+
+## 2026-12-02 — "Use of AI tools" moved into the appendix
+
+- Member A asked whether "Use of AI tools" was after `\appendix`: it was not (main text, after
+  Section 6, before the references). Moved unchanged to be the first item after `\appendix`.
+- Page count now: main text ends on page 8; Use of AI tools is the first appendix item (page 10,
+  after the references on page 9). Section 6 ends on page 8, line 50.
+- From now on, and in the STEP 9 check, the page limit is measured by where Section 6 ends, not by
+  where "Use of AI tools" starts. Earlier entries that give the page of "Use of AI tools" describe the
+  layout at that time, when it followed Section 6 directly.
