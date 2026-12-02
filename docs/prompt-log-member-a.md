@@ -1507,3 +1507,11 @@ marked as a draft for Member B in Section 3.
   error and was cut, which also kept Section 6 on page 8 with the "(Appendix E)" reference.
 - Appendix D heading kept with its table (`\clearpage`); eight source comments still used the old
   table numbers (Table 5 for the stress table, now Table 4; "Tables 3-5" now 2-4).
+
+## 2026-12-02 — Reference list
+
+- On Member A's instruction: Anthropic post credited to its authors (Schluntz and Zhang), Zheng et al.
+  title case and arXiv id, Qwen3.5 blog post with the model card. "(NER trained on NorNE)" kept:
+  verified in the installed nb_core_news_md 3.8.0 meta.json (sources: NorNE, commit bd311de5).
+- Agent's own addition, approved: the Schluntz and Zhang entry moved to keep the list alphabetical.
+- Every bibitem cited once; every citation resolves; no "?" in the PDF.
