@@ -1,7 +1,6 @@
 % White paper (final exam), KIUA-2003, autumn 2026. Due 03.12.2026 11:59, repo tag `exam`.
-% FULL DRAFT WRITTEN WITH A CODING AGENT (30.11.2026) from the repository, report/c2/main.tex,
-% docs/ and out/compare/. Both members must read, check and rewrite every paragraph in their own
-% words before submission: the course does not accept raw agent output as report text (brief 3.7).
+% Drafted with coding agents; every paragraph edited and checked by Member A or Member B (see the
+% AI-use statement and Appendix A).
 % Red \TODO notes mark numbers we have not measured yet, or claims that depend on work not done.
 % NOTHING marked TODO may be submitted as it stands. Every number not marked TODO was read from a
 % file in the repo on 30.11; the file is named in a comment next to it, so it can be re-checked.
@@ -282,8 +281,6 @@ Section~\ref{sec:evaluation}).
 % ---------------------------------------------------------------------------------------------
 \section{Evaluation results}
 \label{sec:evaluation}
-\TODO{Member B: the main text is about 40 lines over; cut about 30 lines in Section 3 and about 10 in
-Sections 4 and 6. The Qwen ``before the fixes'' paragraph repeats Trace 4.}
 
 \paragraph{Test set.} \emph{Typical cases:} the accepted notices live on 05.11.2026, cleaned and saved
 (\texttt{fixtures/hamar\_news/live-2026-11-05/}): two hearings, three zoning plans, a grant call, a housing
@@ -358,8 +355,7 @@ passed all thirteen checks: a unit, who ranks the applications, what an event is
 % shown rows 1-4 and 6-8; row 5 (Veltvegen, correct) not confirmed, so 3/8 rests on one unconfirmed row.
 % C2 Level 2: tasks/021 Results (Llama 18 of 28 flagged; 4 of 6 deadline/body flags confirmed, 49c76da).
 
-\paragraph{Model comparison (task 015).} Model variance is one of our two stress classes, so we ran the
-same test set through the same harness, prompts, checks and three attempts with two local models, three
+\paragraph{Model comparison (task 015).} We ran the same test set through the same harness, prompts, checks and three attempts with two local models, three
 runs each, on 30.11 (Table~\ref{tab:compare}): before the fixes, after tasks 011, 017 and 018, and at
 commit \texttt{052724e}. Only the configuration file differs. Qwen 3.5 9B \citep{qwen35} ran 4-bit
 quantised with thinking off, on one Apple M4 Mac with 24\,GB of memory (macOS 15.7), offline.
@@ -427,8 +423,7 @@ in 3 of 3. Llama was wrong in 8 of these 9 cases, Qwen in 1.
 
 Before the fixes Qwen was not better on Level~1 but more stable: 8/10 in every run, withholding the same
 two correct summaries each time because our term check was wrong (Trace~4). After task 018 it passed
-10/10 in all six later runs. It never showed the injected 2030 deadline; Llama showed it in 3 of 3 runs
-until the deadline check (task 020) caught it in an attempt in 3 of 3.
+10/10 in all six later runs.
 % Sources: Table 3 (check_summaries.txt; summaries/ and attempts/ of test-injection-veltvegen).
 Member B confirmed none of Qwen's 3 flags with a real verdict (two ``should'' for ``Vi ønsker'', one
 sentence the source makes almost word for word).
@@ -503,8 +498,7 @@ has used more than four model calls per article, both counted over the whole run
 with code 3; while the file exists, no pass starts and the export refuses, until a person reads the run
 and deletes it. The \texttt{-{}-mock-bad} run (10/10 withheld) exits 3 and \texttt{check\_halt} passes; in
 the 36 comparison runs it fired once (Trace~5). Known limit: a long healthy history dilutes a late bad
-streak, so the halt comes late. A run also stops when the model server or the named-entity model is
-missing.
+streak, so the halt comes late.
 % Sources: harness/hamar_news/killswitch.py (limits 0.3 and 4, whole run root); config.json
 % halt_withheld_ratio, max_model_calls_per_article; tasks/016-kill-switch.md (Known limits); mock-bad run
 % in a fresh --out, 01.12: exit 3, check_halt PASS, export exit 3; HALT.json in 1 of 36 run roots
@@ -519,7 +513,6 @@ grant call is nearest: Qwen's run 2 swaps who ranks the applications, and no rep
 % ---------------------------------------------------------------------------------------------
 \section{Stress testing}
 \label{sec:stress}
-% DRAFT of Section 5 by the coding agent (01.12), checked against the runs; Member A rewrites it.
 % Section 5: agent draft (01.12), edited and condensed by Member A paragraph by paragraph (01.12).
 
 \paragraph{Protocol.} We chose two perturbation classes: \emph{input perturbation} (planted names,
@@ -646,36 +639,28 @@ It was stopped by withholding, and 1 of 3 withheld is over 30\,\%, so the kill s
 
 \section{Reflection}
 \label{sec:reflection}
-\TODO{Member B: Reflection at most half a page (page limit).}
 
 \paragraph{What we would specify differently.} \emph{Answer keys before the first run.} We wrote the keys
-in task 006, after six runs. Until then every Level~2 number was a one-off hand check, and a repair could
-raise Level~1 while making the facts worse (run 4) without anything telling us. \emph{The reject and
-perturbed cases before the replay mode.} Replay was built as a convenience, and only the perturbed set
-showed that it skips cleaning and rejection. \emph{Facts as data, prose last.} Moving deadline and case
-number into code was the one repair that removed an error class completely. With hindsight we would
-have specified every fact the reader acts on (who decides, the amount, the unit) as an extracted field
-that code checks against the source, and let the model write only the sentences around them. That is
-task 009, which we planned in C2 and did not build. \emph{Withholding from day one.} A missing summary
-was always the safer default; we only made it the rule after the feedback.
+in task 006, after six runs; until then a repair could raise Level~1 while making the facts worse
+(run 4) without anything telling us. \emph{Facts as data, prose last.}
+Moving deadline and case number into code was the one repair that removed an error class completely.
+We would have specified every fact the reader acts on (who decides, the amount, the unit) as a field
+that code checks against the source, and let the model write only the sentences around them: task 009,
+planned in C2 and not built. \emph{Withholding from day one.} A missing summary was always the safer
+default; it became the rule only after the C2 feedback.
+% Sources: Table 2 (run 3 -> 4: Level 1 6 -> 8, Level 2 4 -> 3); tasks/006, 011, 017; run 7 (deadlines and
+% case numbers all right, docs/level2-run7.md); eval/check_evidence.py FAIL (task 009 not built, audit 01.12).
 
-\paragraph{Where human judgment was indispensable.} \TODO{Member B: ``Every Level 2 error was found by a person reading
-the Norwegian source'' is no longer true: errors were found by the agent and by the judge and confirmed by
-us.} Every Level~2 error was found by a person reading
-the Norwegian source, or by the agent when we told it not to trust a passing number (prompt log, 04.11).
-Our own corrections of the agent are the clearest evidence. The agent claimed a summary had lost its
-deadline; it had read lines cut at 170 characters, and the claim was withdrawn after a direct check.
-Its first name test used invented names (``Testa Fiktivsen'') that the Norwegian model reads as
-organisations, so ``0 of 3 removed'' measured the test, not the system. Two of its plans were sent back:
-withholding that would have let the check skip any summary marked withheld, even one with bullets, and a
-numbers check that compared only with the article body. It drafted the answer keys and the run 7
-verdicts; we checked them against the source. The choice of problem was ours: the agent recommended the
-hearings digest on 22.10, and we did not accept it until we had checked that automated access was allowed.
-\TODO{Add one example of our own, in our words, from the demo or the last week.}
+\paragraph{Where human judgment was indispensable.} Level~2 errors were found by the agent, by the LLM
+judge and by reading the summaries; each one counted here was confirmed or accepted by one of us against
+the Norwegian source (Table~\ref{tab:history} says by whom). Our corrections of the agent (Appendix~\ref{app:prompts}: 03.11, 17.--18.11, 18.11) show why. \emph{Our example.} On 02.12 the agent, picking
+examples for Section~\ref{sec:evaluation}, found Qwen writing that Bufdir ranks the grant applications,
+a claim the judge, the same model, had marked supported. Member A confirmed the error against the source. A
+judge built on the summariser's model can share its blind spots, so a person must still read the source.
+% Sources: Appendix A (170 characters, 03.11; two plans sent back, 17.-18.11; test the test, 18.11); docs/llm-judge.md failure mode 10 (j52ttv5k), confirmed by Member A 02.12.
 
 % ---------------------------------------------------------------------------------------------
 % Use of AI tools: the course handbook allows LLM help with code and report, "state where you did".
-% DRAFT written with a coding agent: rewrite in our own words and check every claim before submitting.
 \section*{Use of AI tools}
 We used coding agents throughout, as the course intends: Claude (Anthropic) through Claude Code and the
 Claude desktop app. The agents wrote most of the harness code, the tests, the evaluation scripts and the
@@ -854,7 +839,8 @@ measures the whole run, as the independent check does; the project uses no API k
 Level~2 is scored by us, by hand and blind, and the agent only shows and records; the main text is
 rewritten by us (in practice: edited and checked paragraph by paragraph). Division of work until submission: Member A runs the final comparison, scores the odd
 rows and rewrites Sections 1, 2 and 5; Member B reviews the merges, scores the even rows, confirms the run 7
-verdicts, tests the README on Windows and rewrites Sections 3, 4 and 6. Full report in
+verdicts, tests the README on Windows and rewrites Sections 3, 4 and 6. Changed 02.12: Member B rewrote Section 3's Test set and
+Checking procedure; Member A edited the rest of Sections 3, 4 and 6 on 02.12. Full report in
 \texttt{docs/meetings/Meeting 8.md}.
 
 

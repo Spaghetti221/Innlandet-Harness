@@ -6,7 +6,7 @@
 
 ### Prompt
 
-> Read the "Compulsory 2" section on page 2 and find two real and relevant community problems in Hamar, Norway. Generate problem definitions, and compare them with each other, as well as a third problem definition I've thought of — rubbish collection, and identify the problem with the most potential/material. Do not write any code yet, but log this interaction to a new prompt_log_edvard.txt file or something in the repository.
+> Read the "Compulsory 2" section on page 2 and find two real and relevant community problems in Hamar, Norway. Generate problem definitions, and compare them with each other, as well as a third problem definition I've thought of — rubbish collection, and identify the problem with the most potential/material. Do not write any code yet, but log this interaction to a new prompt_log_[Member B].txt file or something in the repository.
 
 ### What the agent did
 

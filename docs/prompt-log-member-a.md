@@ -958,7 +958,7 @@ the `Spaghetti221` handle.
 3. Checked the files for member names before committing (a name committed now would stay in the
    history we keep), including the PDF text: none. Four commits: task files, white paper draft,
    prompt log, demo work.
-4. Search of all tracked files and both PDFs: "Edvard" and "Tor" remain only as entries in
+4. Search of all tracked files and both PDFs: the members' first names remain only as entries in
    `harness/hamar_news/data/first_names.txt`, the list the harness uses to find names.
 
 ### Corrected or rejected
@@ -1468,3 +1468,22 @@ marked as a draft for Member B in Section 3.
 - The lecturer answered on Canvas (02.12): comments at the demo were general; advice "observe your
   project from the stranger's viewpoint". Added to Section 5, Appendix C (Meeting 7), Meeting 7.md and
   demo-feedback-week47.md.
+
+## 2026-12-02 — Section 6 by Member A with the agent; final checks
+
+- Division of work, as it happened: Member B rewrote Section 3's Test set and Checking procedure;
+  Member A edited the rest of Sections 3, 4 and 6 on 02.12 (with the agent, paragraph by paragraph,
+  each section shown whole before commit). Recorded in Meeting 8 and Appendix C.
+- Section 6: "Every Level 2 error was found by a person" corrected: errors were found by the agent, the
+  judge and by reading the summaries, and confirmed or accepted by us. Example of our own: the Qwen error
+  the judge (same model) marked supported (failure mode 10). Cut to under half a page.
+- Page-limit TODO removed.
+- Name search 02.12 (agent): no surname in tracked files or PDFs; Member B's first name was still in a
+  branch name quoted in docs/name-removal.md, tasks/013, docs/prompt-log.md (added 01.12, after the
+  audit) and in Member B's quoted 22.10 prompt, which the 01.12 audit had missed. On Member A's
+  instruction: "Member B's branch" and "prompt_log_[Member B].txt"; the branch on origin and git
+  metadata are kept. The audit line above no longer quotes the names.
+- DRAFT comments in main.tex replaced by one header comment; Meeting 8: Appendices A and C by Member A.
+- STEP 9 note (Member A): check_perturbations failing only on the accepted lower-case "ola berg" is
+  expected and not a blocker.
+

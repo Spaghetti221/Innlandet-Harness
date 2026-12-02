@@ -48,6 +48,11 @@ Each member works with a coding agent from a written prompt (logged in
 | Decisions: default model, the 3–6 bullet rule for short notices, no LLM judge | Both | 01.12 |
 | Rewrite Sections 1, 2 and 5 (stress testing) | Member A | 02.12 |
 | Rewrite Sections 3, 4 and 6 (reflection); Appendices A and C | Member B | 02.12 |
+
+Changed 02.12 (15:58), because Member B was not available for the rest: Member B rewrote Section 3's
+Test set and Checking procedure (`5f36ca9`); Member A edited the rest of Sections 3, 4 and 6 on 02.12,
+with the coding agent (logged in `docs/prompt-log-member-a.md`). Appendices A and C were done by
+Member A (changed on 01.12).
 | Read each other's sections | Both | 02.12 |
 | Final checks, repository public, tag `exam`, submit in Wiseflow | Member A | 03.12, by 10:00 |
 
