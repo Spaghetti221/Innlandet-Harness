@@ -5,7 +5,9 @@ did, how the result was verified, and where agent output was **corrected**, **ch
 **rejected**. For the 03.11 sessions each entry also gives a *better prompt in hindsight*: how I
 would write the same request now, knowing what went wrong. On 04.11 I sent those better prompts to
 the agent for real; the last entry records that session. The original prompts were written in
-Norwegian; they are translated here without changing their content.
+Norwegian; they are translated here without changing their content. The early prompts are kept as
+they were on purpose: set against the better prompts in hindsight and the 04.11 session, they show how
+our prompting changed.
 
 **Tools:** Claude (Opus 5.5) in the Claude app, with access to the repository folder on my Mac;
 Claude Code in the terminal.
