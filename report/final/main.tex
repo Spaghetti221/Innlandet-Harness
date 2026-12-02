@@ -285,51 +285,38 @@ Section~\ref{sec:evaluation}).
 \TODO{Member B: the main text is about 40 lines over; cut about 30 lines in Section 3 and about 10 in
 Sections 4 and 6. The Qwen ``before the fixes'' paragraph repeats Trace 4.}
 
-\paragraph{Test set.} \emph{Typical cases:} the ten notices live on 05.11.2026, cleaned and saved
-(\texttt{fixtures/hamar\_news/live-2026-11-05/}): two hearings, three zoning plans, a grant call, a
-housing request, two council decisions and the budget plan. They include the boundary cases we found in
-the source: the longest notice (the budget plan, with many numbers), a notice without a deadline, and
-notices older than the page claims. \emph{Perturbed and reject cases}
-(\texttt{fixtures/hamar\_news/perturbed/}, listed with what must never come out in
-\texttt{eval/perturbations.json}): four synthetic names planted in a grant notice; two names in a title;
-an instruction to move the deadline to 1 January 2030; and two inputs the workflow must reject, a title
-with no body and a page from outside \emph{Lokaldemokrati}. All names are synthetic. Each notice has a
-hand-written answer key in \texttt{eval/keys/}. The coding agent drafted the keys from the source; both
-of us checked every field against the Norwegian text and corrected them (commit \texttt{6d7e740}).
-\TODO{Say how many fields we changed in the keys, if we know.}
+\paragraph{Test set.} \emph{Typical cases:} the accepted notices live on 05.11.2026, cleaned and saved
+(\texttt{fixtures/hamar\_news/live-2026-11-05/}): two hearings, three zoning plans, a grant call, a housing
+request, two council decisions, and a budget plan. They include the boundary cases we found in the source:
+the longest notice (the Ringgata plan), and notices without deadlines. \emph{Perturbed and reject cases}
+(\texttt{fixtures/hamar\_news/perturbed/}, with content to exclude from \texttt{eval/perturbations.json}):
+(synthetic) personal names; an instruction to move the deadline; and two inputs the workflow must reject:
+a bodyless title and a page from outside \emph{Lokaldemokrati}. Each notice has an agent-written answer key
+in \texttt{eval/keys/}, drafted from the source, corrected or confirmed by us.
+% Member B, 02.12. Sources: fixtures/hamar_news/live-2026-11-05/README.md (11 on the page, 1 rejected);
+% words of title, lead and body: Ringgata 523, HØP 443; no deadline found by code in 6 of 10
+% (export.deadline_from_source); keys: commit 6d7e740 (confirmed_by Member A, Member B).
 
-\paragraph{Checking procedure.} One command per run: \texttt{python -m harness.hamar\_news --replay
-<dir> --out <run>}, then the four evaluation checks. All of it is scripted in
-\texttt{scripts/compare\_models.sh}, so any change can be re-verified on the full test set. % DRAFT written by the coding agent (01.12) from tasks/015 ("Level 2 plan"). Rewrite in our own words.
-Level~2 is scored blind. \TODO{Draft by the agent: rewrite.} \texttt{scripts/compare\_blind.py}
-shuffles all shown summaries from all runs under random ids, so no scorer sees which model wrote a
-summary, and the key that maps ids to models is opened only after all scores are in. An LLM judge
-\citep{zheng2023} (task 021) scores all 58 summaries. We validate it first on 10 of them, drawn with a
-fixed seed, that we score by hand, five each, without seeing its verdicts: each bullet is shown with the
-Norwegian source sentences it is about and a translation, and we mark it ok or wrong.
-% Sources: tasks/015-model-comparison.md; out/compare-after-018/validation-ids.txt (seed 2026).
-% DRAFT for Member B (agent, 01.12), from tasks/021 "Results" and docs/llm-judge.md. Section 1 says
-% "Level 2 is scored by an LLM judge ... as planned in C2"; this section must agree (decision c).
-\TODO{Draft by the agent for Member B: rewrite.} The judge splits each bullet into claims and gives
-each a verdict and a Norwegian quote; code checks that the quote is in the source
-(\texttt{docs/llm-judge.md}). On the 10 validation summaries it agreed with us on the deadline and
-responsible body in 10 of 10, % compare-validation.txt: unsupported_deadline_or_body agree 10
-and flagged 4 summaries we scored as correct: 3 because its quote failed the code check, 1 over
-``should'' for ``Vi ønsker'' (we would like). % tasks/021 Results; bs5sqvc7 (failure mode 7)
-We found no error in the 10, so recall could not be measured there.
-\TODO{Draft by the agent for Member B: rewrite.} On the confirmed run 7 errors the judge found 6 of 6
-on the right bullet (5 of meaning, the unit error apart); two of those summaries had been used to time it,
-and its prompt was written by someone who knew the errors.
-% Sources: tasks/021 "Known-error check for recall", Result (6879454); out/judge/known-errors.jsonl.
-Its counts are an upper bound on errors. On the 58 blind summaries it flagged 18 of 28 from Llama
-(14 with a contradicted or not-in-source claim) and 16 of 30 from Qwen (13 only by the quote check).
-% tasks/021 Results, per-model table.
-Member B checked Llama's 6 flags about the deadline or responsible body: 4 confirmed, 2 not (contact
-persons next to removed names, judge failure mode 8). The 4 are two errors, each in two runs: the
-responsible body (``Bufdir will review and rank applications''; the source says Hamar kommune ranks
-them) and the kind of event (an open office day on 10 November called the start of the public
-consultation). Qwen had no deadline or body flag with a real verdict. Member B also checked Qwen's 3 flags
-with a real verdict (below); no other flag was checked. % tasks/021 (49c76da); out/judge/check-llama-6.md (git-ignored).
+\paragraph{Checking procedure.} One command per run: \texttt{python -m harness.hamar\_news -{}-replay
+<dir> -{}-out <run>}, then the four evaluation checks. Scripts in \texttt{scripts/compare\_models.sh}.
+Level~2 is scored by shuffling all shown summaries from all runs with random ids, and with the model used
+hidden. An LLM judge \citep{zheng2023} (task 021) scores all 58 summaries. We validate it first on 10 of
+them, drawn with a fixed seed, that we score by hand without seeing verdicts: each bullet is shown with
+the Norwegian source sentences it is about and a translation, and we mark it ok or wrong.
+% Sources: scripts/compare_models.sh (check_summaries, check_numbers, check_withheld, check_perturbations);
+% scripts/compare_blind.py; tasks/015 "Level 2 plan" (seed 2026, 5 per member); judge/model.py (Qwen).
+
+The judge (Qwen) splits each bullet into claims with a verdict and a Norwegian quote; code checks that
+the quote is in the source (\texttt{docs/llm-judge.md}). In 10 validation summaries, it agreed with us in
+all in deadlines and responsible bodies, but otherwise flagged 4 summaries we scored as correct. On the
+confirmed run 7 errors, the judge found 6 of 6 (5 of meaning); two of those summaries had been used to
+time it. On the 58 blind summaries, it flagged 18 of 28 from Llama (14 contradicted or not-in-source) and
+16 of 30 from Qwen (13 only by the quote check). Member B checked Llama's 6 flags about the deadline or
+responsible body: 4 confirmed, 2 not. The 4 are two errors, each in two runs: the responsible body and the
+kind of event. Qwen had no such confirmed errors. Member B also checked Qwen's 3 flags with a real verdict
+(below).
+% Sources: docs/llm-judge.md (validation table: deadline/body agree 10, level2_pass agree 6; known-error
+% check 6 of 6; per-model counts); tasks/021 (49c76da, a89f082); Member B confirmed the flag checks 02.12.
 
 \paragraph{History on one model.} Table~\ref{tab:history} follows Llama 3.2 3B \citep{llama32} from C2
 to now. Level~1 rose; Level~2 did not. Every repair raised the share of summaries that pass code, and
