@@ -1518,12 +1518,15 @@ marked as a draft for Member B in Section 3.
 - Agent's own addition, approved: the Schluntz and Zhang entry moved to keep the list alphabetical.
 - Every bibitem cited once; every citation resolves; no "?" in the PDF.
 
-## 2026-12-02 — Member A's rewrite of the abstract, Sections 1, 2, 4, 5 and 6 paragraphs
+## 2026-12-02 — Rewrite of the abstract and paragraphs in Sections 1, 2, 4, 5 and 6
 
-- Member A gave exact texts for the abstract, "Users and output", "What changed since C2", the Level 1
-  paragraph, the Section 2 coding-agent paragraph, "What runs without a person", Permission scoping,
-  the kill switch, the demonstration and Section 6. The agent checked each against the repo first and
-  stopped where a claim did not hold:
+(The commit message of 1d31cbc says 'Member A's rewrite'; this entry is the accurate account.)
+
+- Member A asked Claude in the desktop app to find the paragraphs that read as agent text and to
+  explain why. Claude in the app drafted new texts; Member A chose which paragraphs to change, reviewed
+  and approved each text and the cuts, and left Member B's Test set and Checking procedure as they
+  were. The coding agent checked each text against the repo first and stopped where a claim did not
+  hold:
   - "the coding agent never runs the harness against the site": false (03.11 --once --mock, 01.12
     live audit run; --mock still fetches). The committed "does not run the harness" was wrong too.
   - Level 1 "only if ... the planted faults pass": check_perturbations fails in every run (ola berg;
@@ -1537,3 +1540,15 @@ marked as a draft for Member B in Section 3.
   - "changes to the checks are ours" vs Use of AI tools (agents wrote the evaluation scripts): now
     "need our approval".
 - Page: fitted with Member A's pre-approved cuts; Section 6 ends on page 8, line 50.
+
+## 2026-12-02 — Level 2 outcome against the C2 target; Figure 1 labels
+
+- Member A asked Claude in the desktop app to assess the paper against the grading criteria (project
+  brief, Section 4). It found that the paper never says whether either model meets the C2 Level 2
+  target, and three inconsistencies: who found the Qwen grant-call error, Figure 1's 'quote sentence'
+  (the name check quotes nothing) and 'runs every 6 h without a person'.
+- The agent checked each fix: the Bufdir error is a responsible-body error under our key (Member B
+  confirmed Llama's identical error as one); the C2 target is per run, so 'neither model passes Level 2'
+  became 'in all three runs' (Qwen fails only in run 2). '15 rules' now and 'thirteen checks' at run 7
+  are both right (unit_changed and deadline_matches_source added 30.11).
+- Committed as 30d2e47; Section 6 ends on page 8.
