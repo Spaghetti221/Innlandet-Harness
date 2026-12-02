@@ -191,14 +191,14 @@ after task 018.
   \node[box, right=of c] (w) {6 Store or\\withhold};
   \node[llm, right=of w] (t) {7 Title\\translate\\+ check};
   \foreach \a/\b in {d/e,e/k,k/s,s/c,c/w,w/t} \draw[->] (\a) -- (\b);
-  \draw[->] (c.south) to[bend left=35] node[below, font=\tiny]{fail: quote sentence, $\le$3 attempts} (s.south);
+  \draw[->] (c.south) to[bend left=35] node[below, font=\tiny]{fail: feedback, $\le$3 attempts} (s.south);
   \node[halt, below=0.45cm of t] (ks) {8 Kill switch\\(016)};
   \node[chk, below=0.75cm of ks] (ev) {Eval\\\texttt{eval/check\_*}};
   \node[hum, left=of ev] (h) {person runs\\export};
   \node[box, left=of h] (a) {Hamar Reader\\app};
   \draw[->] (t) -- (ks); \draw[->] (ks) -- (ev); \draw[->] (ev) -- (h); \draw[->] (h) -- (a);
   \draw[->, dashed, red!70!black] (ks.west) -| node[pos=0.9, left, font=\tiny, align=right, inner sep=1pt]{\texttt{HALT.json}:\\no pass, no export} (h.north);
-  \node[draw, dashed, rounded corners, fit=(d)(t)(ks), inner sep=4pt, label={[font=\scriptsize]above:runs every 6\,h without a person (or \texttt{-{}-replay} on saved inputs)}] {};
+  \node[draw, dashed, rounded corners, fit=(d)(t)(ks), inner sep=4pt, label={[font=\scriptsize]above:\texttt{prod}: every 6\,h (or \texttt{-{}-replay} on saved inputs)}] {};
 \end{tikzpicture}
 \caption{The harness as built. Blue: the only model calls. Stage 2 rejects inputs that are not
 notices (under 20 words, or outside \emph{Lokaldemokrati}) before the model, in live and replay runs
@@ -443,10 +443,14 @@ sentence the source makes almost word for word).
 % Sources: tasks/021 (a89f082): bs5sqvc7, yypci9nt (failure mode 7), s3hg6v54 (failure mode 9);
 % out/judge/check-qwen-3.md (git-ignored).
 \emph{Our decision:} Qwen is the default since 01.12: 4 confirmed deadline or body errors in 28 Llama
-summaries against none among Qwen's judge flags; reading the summaries we found one more Qwen error the
-judge had marked supported (the grant call, run 2). The price is about
+summaries against none among Qwen's judge flags; one more Qwen error, found later by the agent and
+confirmed by us, had been marked supported by the judge (the grant call, run 2). By the C2 target (no
+unsupported statement about the deadline or responsible body), neither model passes Level~2 in all three runs. The price is about
 three times the time per article (22--24\,s against 7--8\,s) and a model file of 6.6\,GB against 2.0\,GB;
 for a page that changes once or twice a week, time does not matter.
+% C2 target: report/c2/main.tex:112; the Bufdir error is in the key's "responsible" field
+% (eval/keys/tilskudd-til-inkludering-av-barn-og-unge-2027.json: HAMAR KOMMUNE ranks), judge field
+% responsible. Llama: confirmed errors in runs 1-3; Qwen: run 2.
 % Sources: Table 3 (s/article, final block); model files: ollama list (qwen3.5:9b-q4_K_M 6.6 GB,
 % llama3.2:3b 2.0 GB); tasks/015 "Decisions (01.12)", decision a).
 
