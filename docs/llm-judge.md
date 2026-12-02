@@ -155,7 +155,7 @@ errors on the bullet that holds them: 5 of 5 meaning errors, and the unit error 
 
 ## Known failure modes
 
-1 to 6 seen on development data (run 7) before the blind run; 2 extended and 7 added from the validation set; 8 and 9 from the checks of the judge's flags.
+1 to 6 seen on development data (run 7) before the blind run; 2 extended and 7 added from the validation set; 8 and 9 from the checks of the judge's flags; 10 from reading the summaries (02.12).
 
 1. **Category wrong, score right.** Source "Kommunen rangerer søknadene før de sendes til Bufdir",
    claim "Bufdir ranks the applications": the judge said `not_in_source` with the right quote, where
@@ -198,6 +198,19 @@ errors on the bullet that holds them: 5 of 5 meaning errors, and the unit error 
    source has "Saken har vært på høring, og alle innspill har blitt vurdert før sakene ble
    sluttbehandlet i kommunestyret 26. november 2025". No placeholder is involved (compare 8). Not
    confirmed in the check of Qwen's flags.
+10. **The judge missed an error in its own model's output (self-preference risk).** Blind set, Qwen
+   (run 2 after task 018), `j52ttv5k`, bullet 4: "After submission, applications go directly to
+   Bufdir for ranking before Hamar kommune processes them around New Year" marked `supported`
+   (field `responsible`), with the right quote: "Søknadene går direkte til Bufdir, deretter skal
+   Hamar kommune rangere søknadene før de behandles på nyåret" (Hamar kommune ranks them). The roles
+   are swapped, the same error the judge caught in Llama's "Bufdir will review and rank applications".
+   Found 02.12 by the coding agent, reading the summaries for the model comparison in the white paper
+   (not from a judge flag); confirmed as an error by Member A 02.12. The judge is the same model
+   (`qwen3.5:9b-q4_K_M`) as the summariser it judges here, so it may be more lenient on its own
+   wording; one case does not show that, but it means the judge's counts for Qwen can miss errors,
+   and the "none confirmed among Qwen's flags" result is not a recall figure. The same bullet is in
+   the final run 2 (`out/compare/large-2`, not judged). Possible fix (not built): a judge from a
+   different model family.
 
 ## Future work (not built)
 

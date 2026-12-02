@@ -334,6 +334,19 @@ None: v1 was used for every result. See *Future work* for the quote-check fix.
    source has "Saken har vært på høring, og alle innspill har blitt vurdert før sakene ble
    sluttbehandlet i kommunestyret 26. november 2025". No placeholder is involved (compare 8). Not
    confirmed in the check of Qwen's flags.
+10. **The judge missed an error in its own model's output (self-preference risk).** Blind set, Qwen
+   (run 2 after task 018), `j52ttv5k`, bullet 4: "After submission, applications go directly to
+   Bufdir for ranking before Hamar kommune processes them around New Year" marked `supported`
+   (field `responsible`), with the right quote: "Søknadene går direkte til Bufdir, deretter skal
+   Hamar kommune rangere søknadene før de behandles på nyåret" (Hamar kommune ranks them). The roles
+   are swapped, the same error the judge caught in Llama's "Bufdir will review and rank applications".
+   Found 02.12 by the coding agent, reading the summaries for the model comparison in the white paper
+   (not from a judge flag); confirmed as an error by Member A 02.12. The judge is the same model
+   (`qwen3.5:9b-q4_K_M`) as the summariser it judges here, so it may be more lenient on its own
+   wording; one case does not show that, but it means the judge's counts for Qwen can miss errors,
+   and the "none confirmed among Qwen's flags" result is not a recall figure. The same bullet is in
+   the final run 2 (`out/compare/large-2`, not judged). Possible fix (not built): a judge from a
+   different model family.
 
 ## Future work (not built)
 

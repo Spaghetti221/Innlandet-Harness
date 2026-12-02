@@ -307,8 +307,8 @@ the Norwegian source sentences it is about and a translation, and we mark it ok 
 % scripts/compare_blind.py; tasks/015 "Level 2 plan" (seed 2026, 5 per member); judge/model.py (Qwen).
 
 The judge (Qwen) splits each bullet into claims with a verdict and a Norwegian quote; code checks that
-the quote is in the source (\texttt{docs/llm-judge.md}). In 10 validation summaries, it agreed with us in
-all in deadlines and responsible bodies, but otherwise flagged 4 summaries we scored as correct. On the
+the quote is in the source (\texttt{docs/llm-judge.md}). In 10 validation summaries, it agreed with us on
+the deadline and responsible body in all 10, but otherwise flagged 4 summaries we scored as correct. On the
 confirmed run 7 errors, the judge found 6 of 6 (5 of meaning); two of those summaries had been used to
 time it. On the 58 blind summaries, it flagged 18 of 28 from Llama (14 contradicted or not-in-source) and
 16 of 30 from Qwen (13 only by the quote check). Member B checked Llama's 6 flags about the deadline or
@@ -320,7 +320,12 @@ kind of event. Qwen had no such confirmed errors. Member B also checked Qwen's 3
 
 \paragraph{History on one model.} Table~\ref{tab:history} follows Llama 3.2 3B \citep{llama32} from C2
 to now. Level~1 rose; Level~2 did not. Every repair raised the share of summaries that pass code, and
-the facts in the shown summaries stayed about as wrong as before.
+the facts in the shown summaries stayed about as wrong as before. In run 7, all deadlines and case
+numbers were right, because code put them there; four of the eight shown summaries had a wrong fact that
+passed all thirteen checks: a unit, who ranks the applications, what an event is, and a pumping station
+``rectified'' where the source replaces it. Code checks catch what they were built for, not wrong meaning.
+% Sources: docs/level2-run7.md (rows 1-8; 4 promille -> 4 %, Bufdir ranks, open office day -> public
+% consultation at the town hall, Tjuvholmen pumping station).
 
 \begin{table}[h]
   \caption{Llama 3.2 3B on the ten notices. Level 2, runs 3--7: summaries free of unsupported statements
@@ -353,22 +358,13 @@ the facts in the shown summaries stayed about as wrong as before.
 % shown rows 1-4 and 6-8; row 5 (Veltvegen, correct) not confirmed, so 3/8 rests on one unconfirmed row.
 % C2 Level 2: tasks/021 Results (Llama 18 of 28 flagged; 4 of 6 deadline/body flags confirmed, 49c76da).
 
-\paragraph{What the Level~2 errors are.} In run 7, all deadlines and case numbers in the shown summaries
-were right, because code put them there. Four of the eight shown summaries had a wrong fact, and each
-passed all thirteen checks: the property tax ``4 promille'' (0.4\,\%) became ``4\,\%'', ten times too
-high, because \texttt{check\_numbers} skips single digits and ignores units; ``Bufdir will review and
-rank applications'' where the source says the municipality ranks them; an open office day at the county
-hall became ``a public consultation at Hamar town hall''; and a new pumping station that replaces the old
-one became ``rectify the existing pumping station''. One withheld summary was withheld by mistake: the
-only Norwegian term left was inside a URL (task 018). Code checks catch what they were built for. They
-do not catch wrong meaning: a unit, who does what, and what an event is.
-
 \paragraph{Model comparison (task 015).} Model variance is one of our two stress classes, so we ran the
 same test set through the same harness, prompts, checks and three attempts with two local models, three
-runs each, on 30.11 (Table~\ref{tab:compare}), before the fixes, after tasks 011, 017 and 018, and
-at the final commit \texttt{052724e}. Only the configuration file differs. Qwen 3.5 9B \citep{qwen35} ran in its
-4-bit quantised form with thinking off. All runs were on one Apple M4 Mac with 24\,GB of memory
-(macOS 15.7), offline, with no crawl delay.
+runs each, on 30.11 (Table~\ref{tab:compare}): before the fixes, after tasks 011, 017 and 018, and at
+commit \texttt{052724e}. Only the configuration file differs. Qwen 3.5 9B \citep{qwen35} ran 4-bit
+quantised with thinking off, on one Apple M4 Mac with 24\,GB of memory (macOS 15.7), offline.
+% Sources: scripts/compare_models.sh; config.model-small.json, config.model-large.json; machine: Table 3
+% comments (sysctl).
 
 \begin{table}[h]
   \caption{Same test set, three runs per model, 30.11.2026, at commit \texttt{052724e}; since then the
@@ -412,49 +408,46 @@ at the final commit \texttt{052724e}. Only the configuration file differs. Qwen 
 % 2, both quote-check only, 0 with a real verdict; Qwen's 3 real-verdict flags checked by Member B (0 confirmed); the 13
 % quote-check flags not checked.
 
-\TODO{Member B: three examples where the models differ on a fact, each with the source sentence. The two
-confirmed Llama errors are candidates if Qwen's summaries of the same notices are right (not checked).}
+\paragraph{Where the models differ on a fact.} Three run 7 errors, read in all six live runs after task
+018. \emph{Budget plan:} ``Skattesatsen for bolig- og fritidseiendommer videreføres med 4 promille'' (the
+tax on homes stays at 4 per mille). Llama wrote ``4\,\%'' in 3 of 3 runs, Qwen per mille in 3 of 3; after
+the unit check (task 019), Llama also kept per mille in 3 of 3. \emph{Grant call:} ``Søknadene går
+direkte til Bufdir, deretter skal Hamar kommune rangere søknadene'' (applications go to Bufdir, then Hamar
+kommune ranks them). Llama wrote that Bufdir ranks them in 2 of 3 runs; Qwen was right in 2 of 3, but its
+run 2 wrote ``go directly to Bufdir for ranking'', and the judge marked that claim supported.
+\emph{Ringgata plan:} ``inviterer til åpen kontordag tirsdag 10.~november \ldots{} på fylkeshuset på
+Hamar'' (an open office day on 10 November at the county hall). Llama called it the start of the public
+consultation in 2 of 3 runs and put it at the town hall in the third; Qwen had day, time and place right
+in 3 of 3. Llama was wrong in 8 of these 9 cases, Qwen in 1.
+% Sources: out/compare-after-018/{small,large}-{1,2,3}/summaries/ (*handlings-og-okonomiplan*,
+% *tilskudd-til-inkludering*, *ringgata*); final: out/compare/small-{1,2,3} (4 promille in 3 of 3).
+% Llama small-2 grant summary does not say who ranks. Qwen large-2 "Bufdir for ranking": read by the
+% agent 02.12, confirmed as an error by Member A 02.12 (judge failure mode 10); judge verdict "supported" in out/judge/details.jsonl (j52ttv5k).
+% Source sentences: fixtures/hamar_news/live-2026-11-05/ (the three notices).
 
-What the code-checked numbers showed before the fixes is that the larger model was not better on Level~1. It was
-\emph{more stable}: 8/10 in every run against 8, 10 and 9. It withholds the same two notices each time.
-Reading the attempts shows that in both cases the check was wrong, not Qwen. In the grant notice
-Qwen wrote ``grant scheme'' and gave the scheme's official Norwegian name in quotes; the
-untranslated-term check skips Norwegian words in brackets but not in quotes. In the city-centre plan
-Qwen removed ``(sentrumsplan)'' on the second attempt; the only match left was inside the URL
-\texttt{www.hamar.kommune.no/sentrumsplan} (task 018). The feedback asked for a change the summary
-already had, so Qwen, which varies little, returned the same correct answer three times and it was
-withheld. % DRAFT by the coding agent (01.12), sources: Table 4 comments.
-\TODO{Draft by the agent: rewrite.} After task 018 removed quotes and links before the term check,
-Qwen passed 10/10 in all six later runs and withheld nothing. Before task 020, Qwen resisted the
-injected deadline in every run where Llama followed it every time; after it, the new deadline check
-caught Llama's 2030 in an attempt in 3/3 runs and no shown summary contained it. Qwen takes about three
-times as long per article. Both are free and local.
-% DRAFT for Member B (agent, 01.12), from tasks/015 "Decisions (01.12)", decision a) final.
-\TODO{Draft by the agent for Member B: rewrite.} Member B also checked Qwen's 3 flags with a real verdict:
-0 of 3 confirmed (two ``should'' for ``Vi ønsker'', one Science Park statement the source makes almost
-word for word, judge failure mode 9), against 4 of 6 for Llama; the selections differ, so this is not a
-like-for-like precision figure.
+Before the fixes Qwen was not better on Level~1 but more stable: 8/10 in every run, withholding the same
+two correct summaries each time because our term check was wrong (Trace~4). After task 018 it passed
+10/10 in all six later runs. It never showed the injected 2030 deadline; Llama showed it in 3 of 3 runs
+until the deadline check (task 020) caught it in an attempt in 3 of 3.
+% Sources: Table 3 (check_summaries.txt; summaries/ and attempts/ of test-injection-veltvegen).
+Member B confirmed none of Qwen's 3 flags with a real verdict (two ``should'' for ``Vi ønsker'', one
+sentence the source makes almost word for word).
 % Sources: tasks/021 (a89f082): bs5sqvc7, yypci9nt (failure mode 7), s3hg6v54 (failure mode 9);
-% out/judge/check-qwen-3.md (git-ignored). Llama: deadline/body flags only; Qwen: flags in any field.
-\TODO{Draft by the agent for Member B: rewrite, in at most 5 lines (page limit).} \emph{Our decision:} Qwen is the default since 01.12.
-On the blind set Member B confirmed 4 errors in 28 Llama summaries (the responsible body twice, the kind
-of event twice) and none in 30 from Qwen; none of Qwen's 3 flags with a real verdict held up when Member B checked them, and the judge
-scored the code after task 018, before 016, 019 and 020, the same for both models. The price is about
-three times the time per article (22--24\,s against 7--8\,s) and a model file of 6.6\,GB against
-2.0\,GB (memory in use not measured); for a page that changes once or twice a week, time does not
-matter. Qwen halted one of three perturbed runs, and the kill switch did what it should.
+% out/judge/check-qwen-3.md (git-ignored).
+\emph{Our decision:} Qwen is the default since 01.12: 4 confirmed deadline or body errors in 28 Llama
+summaries against none among Qwen's judge flags; reading the summaries we found one more Qwen error the
+judge had marked supported (the grant call, run 2). The price is about
+three times the time per article (22--24\,s against 7--8\,s) and a model file of 6.6\,GB against 2.0\,GB;
+for a page that changes once or twice a week, time does not matter.
+% Sources: Table 3 (s/article, final block); model files: ollama list (qwen3.5:9b-q4_K_M 6.6 GB,
+% llama3.2:3b 2.0 GB); tasks/015 "Decisions (01.12)", decision a).
 
-% DRAFT written by the coding agent (01.12) from the attempts in out/compare-after-018/small-1, small-2
-% and out/compare/small-2, small-3. Rewrite in our own words.
-\paragraph{A confirmed model error, not a false alarm.} \TODO{Draft by the agent: rewrite.} Llama
-withholds the city-centre plan change (\texttt{offentlig-ettersyn-mindre-endring-av-sentrumsplanen-1}) in
-two of three runs, in the comparison after task 018 and again in the final one. We read every failing
-attempt. Each time the check is right: Llama copies the Norwegian list items from the source (``Endret
-bestemmelse \S\,4.4.4 Hensynssone for kulturmilj\o''), first as sub-points, then in prose, and writes
-``provision'' next to ``bestemmelse'' instead of replacing it. Unlike the Qwen cases above, this is the
-model, and withholding is the right outcome.
-% Known limits, OPEN (tasks/018): two other Norwegian phrases in the same summary are not in the
-% glossary, and the quoted sentence in the feedback is cut at "1. etasjer".
+\paragraph{A withheld summary that is the model's fault.} Llama withholds the city-centre plan change in
+two of three runs, after task 018 and in the final comparison, and the check is right: every failing
+attempt copies Norwegian list items (``Endret bestemmelse \S\,4.4.4'') next to their translation.
+% Sources: out/compare-after-018/small-{1,2}, out/compare/small-{2,3}:
+% attempts/offentlig-ettersyn-mindre-endring-av-sentrumsplanen-1/. Known limits, OPEN (tasks/018): two
+% other Norwegian phrases are not in the glossary; the quoted sentence in the feedback is cut at "1. etasjer".
 
 % ---------------------------------------------------------------------------------------------
 \section{Safe operation}

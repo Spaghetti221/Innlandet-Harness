@@ -1441,3 +1441,17 @@ marked as a draft for Member B in Section 3.
 - Corrected: the agent reported the stale .git/index.lock (00:14) as left by its own pull. Member A:
   it came from an interrupted git pull run in this folder from Claude in the app.
 
+
+## 2026-12-02 — Section 3 finished by Member A with the agent (Member B not available)
+
+- Plan change 15:58: Member A finishes Sections 3, 4 and 6; Member B's 5f36ca9 (Test set, Checking
+  procedure, judge paragraph) kept as written, except one typo fixed on Member A's instruction
+  ("in all in deadlines" -> "on the deadline and responsible body in all 10").
+- The agent edited and cut the rest of Section 3 (about 25 lines): Qwen-before-the-fixes reduced to a
+  pointer to Trace 4; "What the Level 2 errors are" merged into "History"; three examples where the
+  models differ (chosen by the agent: HØP unit, Bufdir ranks, Ringgata open office day), read in all six
+  live runs after task 018; Qwen's 3 flags and the decision in 5 lines; the confirmed model error in 3.
+- Found while reading the examples: Qwen run 2 (`j52ttv5k`) wrote "go directly to Bufdir for ranking";
+  the judge (the same model) marked it supported. Shown side by side with the source; Member A
+  confirmed it as an error. Recorded as judge failure mode 10 (self-preference risk) in tasks/021 and
+  docs/llm-judge.md; the decision paragraph says so instead of "none in 30 from Qwen".
