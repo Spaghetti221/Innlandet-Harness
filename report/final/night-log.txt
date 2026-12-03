@@ -1,0 +1,17 @@
+2026-12-02 20:20:49,486 INFO Mode: ollama qwen3.5:9b-q4_K_M (think off) | profile: prod | language: 
+English
+2026-12-02 20:20:49,486 INFO Polling every 21600 s (Ctrl+C to stop)
+2026-12-02 20:20:55,045 INFO Found 9 article links, 9 new
+2026-12-02 20:21:00,165 INFO Anonymised article anon-e5c5a15ef6a7f70c: its title named people
+2026-12-02 20:22:21,674 INFO Attempt 1 for handlings-og-okonomiplan-2027-2030-hop-vedtatt failed the
+ check: untranslated: "startlån" is Norwegian; write "housing start loan" instead, in: "The plan inc
+ludes continuing Hamarlånet and startlån with a new allocation of 450 million kroner for loans in 20
+27 and 50 million kroner for a pilot scheme for new entrepreneurs, while also maintaining the housin
+g-social arrangement."
+2026-12-02 20:22:50,937 INFO Wrote out/unattended-2026-12-02/summaries/2026-11-02_handlings-og-okono
+miplan-2027-2030-hop-vedtatt.md
+2026-12-02 20:24:54,699 INFO Run complete: 9 new summaries
+2026-12-03 02:24:59,855 INFO Found 9 article links, 0 new
+2026-12-03 02:24:59,860 INFO Run complete: 0 new summaries
+2026-12-03 08:25:05,619 INFO Found 9 article links, 0 new
+2026-12-03 08:25:05,621 INFO Run complete: 0 new summaries

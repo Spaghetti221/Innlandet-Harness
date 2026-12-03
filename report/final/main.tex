@@ -263,8 +263,8 @@ editing \texttt{eval/} or its own settings with its file-editing tool; changes t
 
 \paragraph{What runs without a person.} Within a pass, everything: the
 chain, the retries, the decision to withhold and the kill switch. The
-\texttt{prod} profile repeats the pass every six hours; our reported runs
-are single passes or replays. The model comparison ran unattended: one
+\texttt{prod} profile repeats the pass every six hours; one unattended night
+(02.--03.12, Appendix~\ref{app:night}) ran three passes without an error or a halt. The model comparison ran unattended: one
 script, both models, three runs on each test set, then four evaluation
 checks. Two steps need a person: sending the export to the app, and
 deleting \texttt{HALT.json} after a halt, so that a halted harness does
@@ -956,5 +956,55 @@ Checking procedure; Member A edited the rest of Sections 3, 4 and 6 on 02.12. Fu
   (Veltvegen, scored correct) was not confirmed.}
   \label{fig:levels}
 \end{figure}
+
+\clearpage
+\section{An unattended night}
+\label{app:night}
+% Proposed by Claude in the desktop app; started by Member A 02.12 20:20, stopped 03.12 08:28:56.
+% Sources: out/unattended-2026-12-02/ (git-ignored): RUN-NOTES.md, run.log (= console.log), state.json,
+% attempts/, summaries/; eval checks run 03.12 after the stop.
+Command, from the repository root: \texttt{caffeinate -is nohup .venv/bin/python -m harness.hamar\_news
+-{}-out out/unattended-2026-12-02}, at commit \texttt{fb9d562}, model \texttt{qwen3.5:9b-q4\_K\_M} (thinking
+off), profile \texttt{prod} (a pass every 21600\,s). Started 02.12 at 20:20:48, stopped with
+\texttt{kill -TERM} on 03.12 at 08:28:56, after the third pass.
+
+\begin{table}[h]
+  \caption{The three passes. Model calls: files in \texttt{attempts/} (summary and title attempts).}
+  \label{tab:night}
+  \centering\footnotesize
+  \begin{tabular}{@{}cllccccc@{}}
+    \toprule
+    Pass & Start & End & Found & New & Withheld & Rejected & Model calls \\
+    \midrule
+    1 & 02.12 20:20:49 & 20:24:54 & 9 & 9 & 0 & 0 & 19 \\
+    2 & 03.12 02:24:59 & 02:24:59 & 9 & 0 & 0 & 0 & 0 \\
+    3 & 03.12 08:25:05 & 08:25:05 & 9 & 0 & 0 & 0 & 0 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\emph{Evaluation checks} on the run directory: \texttt{check\_summaries} 9/9 PASS, \texttt{check\_numbers}
+PASS, \texttt{check\_withheld} PASS (withheld 0), \texttt{check\_halt} PASS (9 articles, 0 withheld, 19
+model calls, no limit crossed). No WARNING, ERROR or traceback in \texttt{run.log}; no \texttt{HALT.json}.
+Excerpt of \texttt{run.log} (11 of 20 lines; lines longer than 100 characters are wrapped):
+{\scriptsize\verbatiminput{night-log.txt}}
+
+\noindent\emph{Observations.}
+\begin{itemize}
+  \item Three of the nine notices are not in the 05.11 test set (one published 11.11, two whose titles name
+    people, published 14.10 and 01.12). They passed Level~1 only: there is no answer key for them, so we make
+    no Level~2 claim.
+  \item The retry worked live: the budget plan's attempt 1 failed on the untranslated ``startlån'';
+    attempt 2 passed.
+  \item Two real titles named people; both notices were anonymised and linked to the listing page.
+  \item Budget: 19 model calls for 9 articles, against the limit of 4 per article (36); the two passes
+    with no new notices used 0 calls.
+  \item The kill switch did not fire.
+\end{itemize}
+% Not in fixtures/hamar_news/live-2026-11-05/: begrenset-horing-av-spredt-bolig-bebyggelse-i-lnf-omrade
+% (2026-11-11), anon-2d9394d3150ba41d (2026-10-14), anon-e5c5a15ef6a7f70c (2026-12-01). Retry:
+% attempts/handlings-og-okonomiplan-2027-2030-hop-vedtatt/attempt-1.md, attempt-2.md; state.json attempts 2.
+% Anonymised: run.log lines 4 and 10; state.json url = listing page. Names: harness first-name list and
+% find_person_names over every stored file, 03.12: only "Hans" (his), "Finn" (find), "Hamar Prize".
 
 \end{document}

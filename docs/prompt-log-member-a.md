@@ -1553,3 +1553,21 @@ marked as a draft for Member B in Section 3.
   became 'in all three runs' (Qwen fails only in run 2). '15 rules' now and 'thirteen checks' at run 7
   are both right (unit_changed and deadline_matches_source added 30.11).
 - Committed as 30d2e47; Section 6 ends on page 8.
+
+## 2026-12-02/03 — An unattended night run (Appendix F)
+
+- Claude in the desktop app proposed the run, to replace "our reported runs are single passes or
+  replays" with evidence, and wrote the prompt for finishing it. Member A started it (02.12 20:20:48,
+  commit fb9d562, qwen3.5:9b-q4_K_M, profile prod, 21600 s) and approved the result.
+- The coding agent waited for pass 3 ("Run complete" 03.12 08:25:05), stopped the loop with
+  kill -TERM 84022 at 08:28:56 (84022 and 84024 confirmed gone; stop time in RUN-NOTES.md), and ran
+  check_summaries (9/9 PASS), check_numbers, check_withheld (0 withheld) and check_halt (19 calls, no
+  limit crossed): all PASS. No WARNING/ERROR/traceback, no HALT.json. Nothing was re-run or changed.
+- Passes: 9 found / 9 new / 19 model calls; then 9 found / 0 new / 0 calls twice. Live retry: the budget
+  plan failed attempt 1 on "startlån", attempt 2 passed. Two titles named people and were anonymised.
+  Three notices are not in the 05.11 test set: Level 1 only, no Level 2 claim (no answer key).
+- Personal names: the harness's first-name list over every stored file hit only "Hans" (his) and
+  "Finn" (find); find_person_names only "Hamar Prize". out/ is git-ignored (like out/compare), so the
+  run directory is not committed; the run.log excerpt is in report/final/night-log.txt.
+- Section 2 now says "one unattended night (02.-03.12, Appendix F) ran three passes without an error or
+  a halt". Section 6 still ends on page 8.
