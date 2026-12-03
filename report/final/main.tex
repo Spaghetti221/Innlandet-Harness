@@ -260,14 +260,15 @@ editing \texttt{eval/} or its own settings with its file-editing tool; changes t
 % section in all 21; red-first recorded in most, not 002, 003, 006, 007, 014; the numbers check, 008,
 % passed before repair); .claude/settings.json "deny" (Read .env, .venv; Edit settings.json, /eval/**).
 
-\paragraph{What runs without a person.} Within a pass, everything: the
-chain, the retries, the decision to withhold and the kill switch. The
-\texttt{prod} profile repeats the pass every six hours; one unattended night
-(02.--03.12, Appendix~\ref{app:night}) ran three passes without an error or a halt. The model comparison ran unattended: one
-script, both models, three runs on each test set, then four evaluation
-checks. Two steps need a person: sending the export to the app, and
-deleting \texttt{HALT.json} after a halt, so that a halted harness does
-not start again on its own.
+\paragraph{What runs without a person.} Everything within a pass runs on its own, including the retries, the
+decision to withhold and the kill switch. The \texttt{prod} profile
+repeats the pass every six hours, and one unattended night (02.--03.12,
+Appendix~\ref{app:night}) ran three passes without an error
+or a halt. The model comparison also ran unattended, with one script
+running both models three times on each test set before four evaluation
+checks. A person is needed only to send the export to the app, and to
+delete \texttt{HALT.json} after a halt, so that a halted harness does not
+restart by itself.
 % Comparison: scripts/compare_models.sh, checks check_summaries, check_numbers, check_withheld,
 % check_perturbations.
 % Sources: config.json profiles.prod.interval_seconds 21600; harness/hamar_news/killswitch.py;
